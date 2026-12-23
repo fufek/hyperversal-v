@@ -5,10 +5,9 @@ It models independent packet corruption events from a caller-supplied BER.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 import math
 import random
-from typing import Iterable
 
 from .interstellar_comms import LinkProfile, Packet, packetize, reassemble
 
