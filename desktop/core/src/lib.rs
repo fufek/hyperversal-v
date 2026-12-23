@@ -3,7 +3,7 @@
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -100,7 +100,7 @@ pub fn run_maxcut_experiment(config: &MaxCutConfig) -> Result<ExperimentOutcome,
     fs::create_dir(&output_dir).map_err(|e| format!("Cannot create unique experiment archive: {e}"))?;
     let report_path = output_dir.join("report.json");
 
-    let args = [
+    let args: Vec<String> = vec![
         "--vertices".to_string(), config.vertices.to_string(),
         "--instances".to_string(), config.instances.to_string(),
         "--seed".to_string(), config.seed.to_string(),
@@ -109,16 +109,15 @@ pub fn run_maxcut_experiment(config: &MaxCutConfig) -> Result<ExperimentOutcome,
         "--output".to_string(), report_path.to_string_lossy().into_owned(),
     ];
     let executable = root.join(".venv/bin/hv5-maxcut-study");
-    let (program, mut command_args) = if executable.is_file() {
+    let (program, command_args) = if executable.is_file() {
         (executable, args.clone())
     } else {
         let mut python_args = vec!["-m".to_string(), "hv5.research.maxcut_study".to_string()];
-        python_args.extend(args.clone());
+        python_args.extend(args);
         (PathBuf::from("python3"), python_args)
     };
     let output = Command::new(&program).args(&command_args).current_dir(&root).output()
         .map_err(|e| format!("Cannot start research engine: {e}"))?;
-    command_args.clear();
     if !output.status.success() {
         let _ = fs::remove_dir_all(&output_dir);
         return Err(format!("Research engine failed ({}): {}", output.status, String::from_utf8_lossy(&output.stderr)));
@@ -140,7 +139,10 @@ pub fn run_maxcut_experiment(config: &MaxCutConfig) -> Result<ExperimentOutcome,
         .output().ok().filter(|result| result.status.success())
         .map(|result| String::from_utf8_lossy(&result.stdout).trim().to_string());
     let python_version = Command::new("python3").arg("--version").output().ok()
-        .map(|result| String::from_utf8_lossy(&result.stdout).trim().to_string())
+        .map(|result| {
+            let stdout = String::from_utf8_lossy(&result.stdout).trim().to_string();
+            if stdout.is_empty() { String::from_utf8_lossy(&result.stderr).trim().to_string() } else { stdout }
+        })
         .unwrap_or_else(|| "unknown".to_string());
     let metadata = serde_json::json!({
         "experiment_id": experiment_id,
