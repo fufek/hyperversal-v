@@ -60,6 +60,10 @@ jobs:
 
       - name: Execute research data analyzer smoke test
         run: |
-          printf 'method,score,iterations\\nsa,0.91,120\\ntabu,0.88,95\\n' > "$RUNNER_TEMP/research-results.csv"
+          cat > "$RUNNER_TEMP/research-results.csv" <<'CSV'
+          method,score,iterations
+          sa,0.91,120
+          tabu,0.88,95
+          CSV
           hv5-analyze "$RUNNER_TEMP/research-results.csv" --output "$RUNNER_TEMP/research-analysis.json"
           python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'research-analysis.json'); d=json.load(open(p, encoding='utf-8')); assert d['row_count'] == 2; assert d['numeric_summary']['score']['count'] == 2"
