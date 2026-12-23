@@ -121,3 +121,21 @@ hv5-philosophical-critique --self-test \
 ```
 
 These are question-generating frameworks, not impersonations of historical philosophers or automated verdicts. In particular, the Freudian-inspired lens is not clinical and must not diagnose people or infer private unconscious motives. A question is not a finding; every suspected flaw requires evidence and review. See [Philosophical Adversarial Review](docs/PHILOSOPHICAL_CRITIQUE.md).
+
+
+## Integrated owner-controlled research cycle
+
+The integrated research runner composes the module registry, provenance-aware knowledge records, hypothesis planning, dialectical analysis, philosophical critique, counterfactual comparison, and optional bounded experiments. It requires the local owner-control latch to be explicitly resumed; reports remain local and append-only.
+
+See [Integrated Research Cycle](docs/INTEGRATED_RESEARCH_CYCLE.md) and [Owner-Controlled Autonomous Research](docs/OWNER_CONTROLLED_AUTONOMOUS_RESEARCH.md).
+
+```bash
+hv5-control init  # one-time setup; save the owner token securely
+export HV5_OWNER_TOKEN='...'
+hv5-control resume
+hv5-integrated-research request.json
+hv5-integrated-research request.json --run-experiments  # explicit finite experiments
+hv5-control stop
+```
+
+This is an experimental integration. The STOP latch gates the integrated runner and scheduler when explicitly wired; it does not yet preempt every already-running subprocess or provide a GTK/Qt STOP button. Proposed web searches are not executed automatically, and public export remains owner-approved.
