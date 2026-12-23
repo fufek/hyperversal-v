@@ -32,6 +32,7 @@ hv5-philosophical-critique = "hv5.research.philosophical_critique:main"
 hv5-voyager = "hv5.voyager.cli:main"
 hv5-astro = "hv5.astronomy.catalog:main"
 hv5-archive-search = "hv5.astronomy.unified_search:main"
+hv5-archive-schema = "hv5.astronomy.schema_discovery:main"
 
 [tool.setuptools.packages.find]
 include = ["hv5*"]
