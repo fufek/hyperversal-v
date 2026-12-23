@@ -42,13 +42,13 @@ function ensure_cli --argument-names root venv cli
     end
 end
 
-if test (count $argv) -eq 0
+if test (count $args) -eq 0
     usage
     exit 0
 end
 
 set -l action $argv[1]
-set -e argv[1]
+set -l args $argv[2..-1]
 
 switch $action
     case help -h --help
@@ -64,34 +64,34 @@ switch $action
     case countries
         ensure_cli "$ROOT" "$VENV" "$CLI"
         or exit $status
-        "$CLI" countries $argv
+        "$CLI" countries $args
         exit $status
 
     case verify
-        if test (count $argv) -ne 1
+        if test (count $args) -ne 1
             echo "Usage: scripts/hv5-data.fish verify REPORT.json" >&2
             exit 2
         end
         ensure_cli "$ROOT" "$VENV" "$CLI"
         or exit $status
-        "$CLI" verify "$argv[1]"
+        "$CLI" verify "$args[1]"
         exit $status
 
     case fetch
         ensure_cli "$ROOT" "$VENV" "$CLI"
         or exit $status
-        "$CLI" fetch $argv
+        "$CLI" fetch $args
         exit $status
 
     case run
         ensure_cli "$ROOT" "$VENV" "$CLI"
         or exit $status
         set -l output ""
-        for i in (seq (count $argv))
-            if test "$argv[$i]" = "--output"
+        for i in (seq (count $args))
+            if test "$args[$i]" = "--output"
                 set -l next (math $i + 1)
-                if test $next -le (count $argv)
-                    set output "$argv[$next]"
+                if test $next -le (count $args)
+                    set output "$args[$next]"
                 end
             end
         end
@@ -99,7 +99,7 @@ switch $action
             echo "ERROR: run requires --output FILE" >&2
             exit 2
         end
-        "$CLI" fetch $argv
+        "$CLI" fetch $args
         or exit $status
         echo ""
         echo "Verifying saved report and original source response..."
