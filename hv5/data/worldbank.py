@@ -64,6 +64,7 @@ def _select_countries(countries: str, region: str | None, timeout: float) -> tup
         if not matches:
             known = sorted({item["region"] for item in catalog if item["region"]})
             raise DataSourceError(f"unknown region {region!r}; available regions: {', '.join(known)}")
+        matches.sort()
         return ";".join(matches), matches
     if countries.strip().casefold() == "all":
         return "all", ["all"]
