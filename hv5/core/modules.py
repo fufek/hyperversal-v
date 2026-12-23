@@ -92,8 +92,9 @@ class ModuleRegistry:
     """Read-only catalog facade with dependency validation."""
 
     def __init__(self, modules: Iterable[ModuleSpec] = MODULES) -> None:
-        self._modules = {module.unit_id: module for module in modules}
-        if len(self._modules) != len(tuple(modules)) if not isinstance(modules, tuple) else False:
+        items = tuple(modules)
+        self._modules = {module.unit_id: module for module in items}
+        if len(self._modules) != len(items):
             raise ValueError("duplicate module unit_id")
         self.validate()
 
