@@ -9,7 +9,7 @@ from pathlib import Path
 from hv5.problems.knapsack import Knapsack
 from hv5.problems.maxcut import MaxCut
 from hv5.io.graphml import graph_info, validate_graphml
-from hv5.research.archive import initialize_experiment, list_experiments, verify_experiment
+from hv5.research.archive import initialize_experiment, list_experiments, read_experiment_manifest, verify_experiment
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -74,8 +74,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(result, indent=2))
                 return 0 if result["valid"] else 2
             if args.experiment_command == "show":
-                path = Path(args.archive_root) / args.experiment_id / "manifest.json"
-                print(path.read_text(encoding="utf-8"))
+                manifest = read_experiment_manifest(args.experiment_id, args.archive_root)
+                print(json.dumps(manifest, indent=2, sort_keys=True))
                 return 0
             if args.experiment_command == "list":
                 print(json.dumps(list_experiments(args.archive_root), indent=2))
