@@ -1,6 +1,8 @@
 name: Parallel research teams
 
 on:
+  pull_request:
+    branches: [integration/consolidated]
   workflow_dispatch:
     inputs:
       seed:
