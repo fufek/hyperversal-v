@@ -14,3 +14,12 @@ This file records validation evidence for the GitHub autonomy pipeline.
 ## Scope
 
 These results validate the automation plumbing and a synthetic quadratic objective only. They are not a real scientific benchmark, source-code self-modification, or a software release.
+
+## Successful end-to-end run
+
+- GitHub Actions run: [51386513754](https://github.com/fufek/hyperversal-v/actions/runs/51386513754) — success.
+- Source archive download, dependency installation, full tests, bounded evolution, artifact publication, and job completion all passed.
+- The report, promoted profile, and history were verified by reading them back from branch `autonomy/run-51386513754-1`.
+- Evidence PR: [#6](https://github.com/fufek/hyperversal-v/pull/6).
+- The Actions job could not open its own PR because the repository-level permission toggle is disabled. The workflow now emits a warning and leaves the published branch available instead of failing the run.
+- Pull Request #5 CI: [run 51386541623](https://github.com/fufek/hyperversal-v/actions/runs/51386541623) — all four Python versions passed, including the autonomy CLI execution step.
