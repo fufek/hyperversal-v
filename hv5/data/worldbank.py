@@ -194,12 +194,14 @@ def verify_data_report(report: Any, source_bytes: bytes | None = None) -> list[s
                 if not isinstance(item, dict):
                     continue
                 code, date, value = item.get("countryiso3code"), item.get("date"), item.get("value")
-                if isinstance(code, str) and ISO3.fullmatch(code) and isinstance(date, str) and re.fullmatch(r"\\d{4}", date):
+                if isinstance(code, str) and ISO3.fullmatch(code) and isinstance(date, str) and re.fullmatch(r"\d{4}", date):
                     if value is None or (not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(float(value))):
                         source_rows.append((code, int(date), value))
             report_rows = [(row.get("country_code"), row.get("year"), row.get("value"))
                            for row in records if isinstance(row, dict)]
-            if sorted(source_rows) != sorted(report_rows):
+            source_rows.sort(key=lambda item: (str(item[0]), str(item[1])))
+            report_rows.sort(key=lambda item: (str(item[0]), str(item[1])))
+            if source_rows != report_rows:
                 errors.append("reported observations do not match the archived source response")
     seen = set()
     for index, row in enumerate(records):
