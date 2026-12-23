@@ -187,6 +187,20 @@ def validate_unit_report(data: Any, *, expected_unit_id: str | None = None) -> l
     return errors
 
 
+def write_unit_report(data: dict[str, Any], destination: str | Path) -> Path:
+    """Validate and write one unit report without overwriting existing evidence."""
+    errors = validate_unit_report(data)
+    if errors:
+        raise ValueError("; ".join(errors))
+    path = Path(destination)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+    # Exclusive creation prevents accidental replacement of prior run evidence.
+    with path.open("x", encoding="utf-8") as handle:
+        handle.write(payload)
+    return path
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Inspect HYPERVERSAL autonomous units.")
     parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
