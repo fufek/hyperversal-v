@@ -19,13 +19,20 @@ INDICATOR = re.compile(r"^[A-Z0-9._-]{2,40}$")
 class DataSourceError(RuntimeError):
     """Raised when a source cannot be fetched or its response is invalid."""
 
+class _AllowlistedRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urllib.parse.urlparse(newurl)
+        if target.scheme != "https" or target.hostname != ALLOWED_HOST:
+            raise DataSourceError("refusing redirect outside the HTTPS source allowlist")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
 def _get_json(url: str, timeout: float = 30.0) -> tuple[Any, bytes]:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme != "https" or parsed.hostname != ALLOWED_HOST:
         raise DataSourceError("refusing non-allowlisted data source URL")
     request = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with urllib.request.build_opener(_AllowlistedRedirectHandler()).open(request, timeout=timeout) as response:
             if response.status != 200:
                 raise DataSourceError(f"source returned HTTP {response.status}")
             raw = response.read(MAX_RESPONSE_BYTES + 1)
