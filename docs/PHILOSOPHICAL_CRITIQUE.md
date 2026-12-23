@@ -38,3 +38,25 @@ lenses remain visible; the tool does not average them into an artificial consens
 
 No lens replaces empirical validation, domain expertise, independent replication,
 or formal proof.
+
+## Autonomous framework self-test
+
+Run the deterministic contract test:
+
+```bash
+hv5-philosophical-critique --self-test
+hv5-philosophical-critique --self-test \
+  --output research/dialectics/philosophical-self-test.json
+```
+
+The self-test checks eight software-contract assertions: required question coverage for
+each of the six lenses, the Freudian-inspired non-diagnostic safeguard, and the rule
+that question coverage cannot produce an automated truth verdict. It is also run in
+Python CI.
+
+**Interpretation:** a passing result means the prompts meet these implementation
+contracts. It does not show that the historical philosophers were right, that the
+lenses capture their full philosophies, or that applying the questions improves
+reasoning. Measuring practical efficacy requires a separate preregistered study with
+blinded human raters, adversarial benchmark cases, a control condition, and
+inter-rater agreement.
