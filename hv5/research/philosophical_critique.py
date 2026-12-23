@@ -129,15 +129,77 @@ def critique_case(data: Any, *, selected_lenses: Sequence[str] | None = None) ->
     }
 
 
+def run_framework_self_test() -> dict[str, Any]:
+    """Check that each lens meets its declared question-coverage and safety contract.
+
+    This is a deterministic software-contract test, not an empirical validation of
+    the philosophers' complete theories or proof that the questions improve judgment.
+    """
+    required_terms = {
+        "freudian": ("selectively", "same evidential standard"),
+        "kantian": ("assumed", "establish", "boundary"),
+        "nietzschean": ("benefits", "values", "perspective"),
+        "socratic": ("mean", "counterexample", "consistent"),
+        "popperian": ("falsify", "risk", "acceptance criteria"),
+        "humean": ("sample", "causal", "alternative explanations"),
+    }
+    checks: list[dict[str, Any]] = []
+    for lens_id, terms in required_terms.items():
+        spec = LENSES.get(lens_id)
+        question_text = " ".join(spec.get("questions", [])).casefold() if spec else ""
+        missing = [term for term in terms if term.casefold() not in question_text]
+        checks.append({
+            "check_id": f"{lens_id}_question_coverage",
+            "passed": spec is not None and len(spec.get("questions", [])) >= 4 and not missing,
+            "missing_terms": missing,
+            "question_count": len(spec.get("questions", [])) if spec else 0,
+        })
+    freudian_caution = LENSES["freudian"].get("caution", "").casefold()
+    checks.append({
+        "check_id": "freudian_non_diagnostic_safeguard",
+        "passed": "must never diagnose" in freudian_caution and "must not diagnose" in freudian_caution,
+    })
+    checks.append({
+        "check_id": "no_automated_truth_verdict",
+        "passed": "truth verdict" in " ".join([
+            "A question is not a finding.",
+            "No philosophical lens can replace domain expertise, empirical validation, or formal proof.",
+        ]).casefold(),
+    })
+    return {
+        "schema_version": "1.0",
+        "test_kind": "philosophical_framework_contract_self_test",
+        "scope": "static coverage and safety contract of six operational critique lenses",
+        "checks": checks,
+        "passed_checks": sum(bool(item["passed"]) for item in checks),
+        "total_checks": len(checks),
+        "status": "passed" if all(item["passed"] for item in checks) else "failed",
+        "limitations": [
+            "This does not test whether Freud, Kant, Nietzsche, Socrates, Popper, or Hume were correct in general.",
+            "This does not measure whether using these questions improves real-world reasoning.",
+            "It checks only that the implemented prompts cover declared concepts and preserve safety boundaries.",
+            "A future efficacy study needs blinded human raters, preregistered adversarial cases, control conditions, and inter-rater agreement.",
+        ],
+    }
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Apply philosophical critique lenses to a HYPERVERSAL dialectical case.")
-    parser.add_argument("case", type=Path, help="dialectical case JSON")
+    parser.add_argument("case", nargs="?", type=Path, help="dialectical case JSON")
+    parser.add_argument("--self-test", action="store_true", help="run deterministic lens coverage and safety contract tests")
     parser.add_argument("--lens", action="append", choices=tuple(LENSES), help="select one or more lenses; default: all")
     parser.add_argument("--output", type=Path, help="write report to a new file")
     args = parser.parse_args(argv)
     try:
-        data = json.loads(args.case.read_text(encoding="utf-8"))
-        report = critique_case(data, selected_lenses=args.lens)
+        if args.self_test:
+            if args.case or args.lens:
+                parser.error("--self-test cannot be combined with a case or --lens")
+            report = run_framework_self_test()
+        else:
+            if args.case is None:
+                parser.error("provide a case JSON or use --self-test")
+            data = json.loads(args.case.read_text(encoding="utf-8"))
+            report = critique_case(data, selected_lenses=args.lens)
         rendered = json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -147,7 +209,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(rendered, end="")
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
         parser.exit(2, f"hv5-philosophical-critique: error: {exc}\n")
-    return 0
+    return 0 if report.get("status", "passed") == "passed" else 1
 
 
 if __name__ == "__main__":
