@@ -17,8 +17,13 @@ from typing import Any, Iterable, Mapping, Sequence
 def _finite_number(value: Any) -> float | None:
     if isinstance(value, bool) or value is None:
         return None
-    if isinstance(value, (int, float)):
-        number = float(value)
+    if isinstance(value, (int, float, str)):
+        if isinstance(value, str) and not value.strip():
+            return None
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            return None
         return number if math.isfinite(number) else None
     return None
 
