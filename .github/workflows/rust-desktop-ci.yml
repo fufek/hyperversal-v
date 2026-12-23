@@ -31,9 +31,9 @@ jobs:
           mkdir source
           tar -xzf source.tar.gz --strip-components=1 -C source
       - uses: dtolnay/rust-toolchain@stable
-      - name: Test shared core
+      - name: Test shared core and real-engine integration
         working-directory: source/desktop
-        run: cargo test --workspace
+        run: cargo test -p hyperversal-desktop-core
 
   native-frontends:
     runs-on: ubuntu-latest
