@@ -1,0 +1,9 @@
+[package]
+name = "hyperversal-qt"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+qmetaobject = "0.2.10"
+hyperversal-desktop-core = { path = "../core" }

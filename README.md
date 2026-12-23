@@ -1,5 +1,7 @@
 # HYPERVERSAL V
 
+> **EXPERIMENTAL RESEARCH PROTOTYPE — NOT A STABLE RELEASE.** HYPERVERSAL Desktop is an ongoing software and scientific experiment. The Qt/GTK interfaces, Rust integration, and experiment launcher are under active development; compatibility, performance, and results have not yet been independently validated across environments. Use only for evaluation and reproducible research, inspect the archived configuration and evidence, and do not rely on outputs as proof of a theorem or as production-grade conclusions. This branch is a public pull request, not a released or merged build.
+
 A reproducible research engine with bounded evolutionary optimization and a
 review-gated GitHub automation path.
 
@@ -45,6 +47,10 @@ they can promote operational profiles.
 - `hv5.io` and `hv5.research`: dataset validation and reproducible archives
 - `docs`: architecture, research formats, safety, and roadmap
 
+
+## Native Rust desktop applications
+
+HYPERVERSAL provides **experimental, pre-release** native Qt Quick and GTK 4 desktop frontends in Rust. Both frontends share a core and can launch the seeded Max-Cut exact-reference research study, archiving per-instance results and SHA-256 provenance under `research/desktop-experiments/`. This is a research prototype, not a stable application or a validated scientific result. See [desktop build and experiment instructions](desktop/README.md).
 
 ## Autonomous module registry
 
