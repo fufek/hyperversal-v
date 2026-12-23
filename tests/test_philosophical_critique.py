@@ -45,3 +45,24 @@ def test_unknown_or_duplicate_lenses_are_rejected():
         critique_case(case(), selected_lenses=["oracle"])
     with pytest.raises(ValueError, match="unique"):
         critique_case(case(), selected_lenses=["kantian", "kantian"])
+
+
+def test_autonomous_framework_self_test_passes_all_contract_checks():
+    from hv5.research.philosophical_critique import run_framework_self_test
+
+    report = run_framework_self_test()
+    assert report["test_kind"] == "philosophical_framework_contract_self_test"
+    assert report["status"] == "passed"
+    assert report["passed_checks"] == report["total_checks"] == 8
+    assert all(check["passed"] for check in report["checks"])
+    assert "does not test whether" in report["limitations"][0]
+
+
+def test_self_test_cli_is_machine_readable_and_exit_zero(capsys):
+    from hv5.research.philosophical_critique import main
+
+    assert main(["--self-test"]) == 0
+    import json
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "passed"
+    assert report["total_checks"] == 8
