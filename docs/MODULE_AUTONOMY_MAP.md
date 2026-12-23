@@ -223,3 +223,17 @@ The registry validates duplicate identifiers, unknown dependencies, invalid stat
 The report validator checks structural metadata and evidence-level labels. It does not certify the scientific validity of outputs. A `theorem_proved` label is rejected by this generic envelope; formal proof claims require a separately reviewed proof artifact and proof-checking process.
 
 Automated coverage lives in `tests/test_module_registry.py`.
+
+
+## 10. Global data acquisition and provenance
+
+A29 is implemented by the initial World Bank adapter in \`hv5/data/worldbank.py\`:
+
+- \`hv5-data countries\` lists the provider's country/aggregate catalog.
+- \`hv5-data countries --region REGION\` filters that catalog by region name or provider region code.
+- \`hv5-data fetch\` selects all countries, explicit ISO-3 codes, or a region and downloads a named indicator over a year range.
+- \`hv5-data verify\` rechecks a saved report's source allowlist, metadata, record schema, finite values, duplicates, and record counts.
+
+The adapter stores the exact request URL, provider, indicator, retrieval timestamp, response SHA-256, pagination metadata, resolved geographic selection, and data-quality checks. Reports are append-only at the file level.
+
+The current provider is World Bank Open Data only. This is a working global selector over the World Bank catalog, not a universal connector to every national database. A second independent provider and value-level cross-source comparison remain future work. Source attribution and a matching digest prove provenance/integrity of the captured response, not the truth of its underlying measurements. See \`GLOBAL_DATA_VERIFICATION.md\`.
