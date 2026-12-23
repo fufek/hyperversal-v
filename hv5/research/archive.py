@@ -88,3 +88,13 @@ def list_experiments(archive_root: str | Path = "research/experiments") -> list[
         except (OSError, ValueError, json.JSONDecodeError):
             items.append({"experiment_id": manifest_path.parent.name, "status": "invalid"})
     return items
+
+
+def read_experiment_manifest(experiment_id: str, archive_root: str | Path = "research/experiments") -> dict:
+    """Read an experiment manifest after validating its archive identifier."""
+    exp_id = _safe_id(experiment_id)
+    root = Path(archive_root).resolve()
+    target = (root / exp_id).resolve()
+    if target.parent != root:
+        raise ValueError("Experiment directory escapes the archive root.")
+    return read_manifest(target / "manifest.json")
