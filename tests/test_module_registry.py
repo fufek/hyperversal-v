@@ -17,7 +17,12 @@ def test_registry_contains_all_documented_units():
     assert registry.get("A14").name == "Research verifier"
     assert registry.get("A29").name == "Global data ingestion and provenance"
     assert registry.get("A30").name == "Dialectical research engine"
-    assert registry.get("A39").name == "Philosophical adversarial review"
+    assert registry.get("A31").name == "Philosophical adversarial review"
+    assert registry.get("A32").status == "backlog"
+    assert registry.get("A33").status == "backlog"
+    assert registry.get("A34").name == "Global knowledge ledger"
+    assert registry.get("A35").name == "Alternative-world model registry"
+    assert registry.get("A39").name == "Evidence and reality adjudicator"
 
 
 def test_registry_rejects_unknown_dependency():
