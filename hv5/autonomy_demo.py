@@ -52,7 +52,7 @@ def run_demo(output_dir: str | Path, seed: int = 0) -> dict:
     }
     target = Path(output_dir) / "run_report.json"
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(report, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    target.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return report
 
 
