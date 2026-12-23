@@ -44,3 +44,17 @@ they can promote operational profiles.
 - `hv5.autonomy`: guarded profile promotion
 - `hv5.io` and `hv5.research`: dataset validation and reproducible archives
 - `docs`: architecture, research formats, safety, and roadmap
+
+
+## Autonomous module registry
+
+Inspect the independently managed program units and their dependency contracts:
+
+```bash
+hv5-modules
+hv5-modules --json
+hv5-modules --unit A14
+hv5-modules --validate-report path/to/unit-report.json
+```
+
+See [the module autonomy map](docs/MODULE_AUTONOMY_MAP.md) for the full decomposition and acceptance criteria. The registry is declarative and does not execute modules dynamically.
