@@ -1,9 +1,9 @@
 {
-  "file": "data/cli_chimera.graphml",
+  "file": "data/chimera_72.graphml",
   "vertices": 72,
   "edges": 192,
   "pt_score": 170,
-  "pt_ms": 1.33,
+  "pt_ms": 1.46,
   "replicas": 8,
   "curve": [
     {"temp": 0.3, "score": 137, "energy_per_spin": -1.903, "magnetization": 0.0},
