@@ -34,7 +34,7 @@ def _write_run(tmp_path):
         "riemann": {"status": "not_implemented"},
         "yang_mills_u1": {
             "status": "finite_lattice_invariance_check_only",
-            "wilson_action_before": 1.0, "wilson_action_after": 1.0,
+            "wilson_action_before": 1.0, "wilson_action_after_gauge_transform": 1.0,
             "gauge_invariant_within_tolerance": True,
         },
     }
