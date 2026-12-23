@@ -38,6 +38,7 @@ This document decomposes the existing program into independently understandable 
 | A26 | Documentation and operating policy | `docs/*`, `README.md` | Define interfaces, claims, setup, and limitations | Maintained project knowledge |
 | A27 | Regression and contract tests | `tests/*` | Guard module behavior and interfaces | Automated pass/fail evidence |
 | A28 | Historical research evidence | `research/results/**` | Preserve prior experiment inputs/results/reports | Traceable, non-overwritten evidence |
+| A29 | Executable module registry and report contract | `hv5/core/modules.py` | Expose unit metadata, validate dependency graph, and validate common report envelopes | Machine-readable unit catalog and validated report envelope |
 
 ## 2. Module contracts and autonomy boundaries
 
@@ -205,3 +206,19 @@ This map describes the repository's existing components; it does not imply that 
 ## 8. Maintenance rule
 
 When adding, removing, or changing a module, update this map in the same pull request. Every new autonomous unit must declare its owner/workstream, contract, dependencies, tests, output schema, failure behavior, and evidence level.
+
+
+## 9. Executable registry and report contract
+
+The decomposition is now exposed as a read-only runtime catalog in `hv5.core.modules`:
+
+- `hv5-modules` lists all registered units and their dependencies.
+- `hv5-modules --json` emits the catalog for automation.
+- `hv5-modules --unit A14` inspects one unit.
+- `hv5-modules --validate-report PATH` validates a version 1.0 unit-report envelope.
+
+The registry validates duplicate identifiers, unknown dependencies, invalid statuses, and dependency cycles. It does not dynamically import or execute registered code. This is intentional: discovery must not run arbitrary module code.
+
+The report validator checks structural metadata and evidence-level labels. It does not certify the scientific validity of outputs. A `theorem_proved` label is rejected by this generic envelope; formal proof claims require a separately reviewed proof artifact and proof-checking process.
+
+Automated coverage lives in `tests/test_module_registry.py`.
