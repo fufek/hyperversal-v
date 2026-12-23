@@ -114,6 +114,10 @@ hv5-philosophical-critique path/to/case.json
 hv5-philosophical-critique path/to/case.json \
   --lens freudian --lens kantian --lens nietzschean \
   --output research/dialectics/philosophical-review.json
+
+# Deterministic contract test of all six lenses and safety boundaries
+hv5-philosophical-critique --self-test \
+  --output research/dialectics/philosophical-self-test.json
 ```
 
 These are question-generating frameworks, not impersonations of historical philosophers or automated verdicts. In particular, the Freudian-inspired lens is not clinical and must not diagnose people or infer private unconscious motives. A question is not a finding; every suspected flaw requires evidence and review. See [Philosophical Adversarial Review](docs/PHILOSOPHICAL_CRITIQUE.md).
