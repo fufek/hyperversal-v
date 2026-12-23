@@ -121,3 +121,26 @@ hv5-philosophical-critique --self-test \
 ```
 
 These are question-generating frameworks, not impersonations of historical philosophers or automated verdicts. In particular, the Freudian-inspired lens is not clinical and must not diagnose people or infer private unconscious motives. A question is not a finding; every suspected flaw requires evidence and review. See [Philosophical Adversarial Review](docs/PHILOSOPHICAL_CRITIQUE.md).
+
+
+## Global knowledge and alternative-world research
+
+HYPERVERSAL is being extended toward a provenance-aware scientific knowledge ledger and explicit counterfactual model research. The first contracts validate sourced knowledge records and compare declared baseline/alternative assumptions:
+
+```bash
+hv5-knowledge-validate path/to/knowledge-record.json
+hv5-world-compare path/to/baseline.json path/to/alternative-world.json
+```
+
+See [Global Knowledge and Alternative-World Research Architecture](docs/KNOWLEDGE_AND_ALTERNATIVE_WORLDS.md). These tools validate record structure and assumption differences; they do not claim complete coverage of human knowledge, scientific truth, physical possibility, or the existence of other universes. Physics (A32) and biology (A33) are registered research tracks still in backlog pending domain-specific models, data, tests and independent review.
+
+
+### Autonomous research planning
+
+Create a research request JSON with a topic and domain, optionally adding sourced \`knowledge_records\` and competing \`candidate_hypotheses\`, then run:
+
+\`\`\`bash
+hv5-research-plan research/request.json --output research/attempts/attempt-001.json
+\`\`\`
+
+The first research-loop implementation generates evidence-gap questions, proposes source-search queries, preserves unverified candidate hypotheses, and archives a traceable plan without overwriting prior attempts. Proposed searches are **not executed searches**; this is a planning engine, not yet an autonomous web researcher. See [the architecture and boundaries](docs/KNOWLEDGE_AND_ALTERNATIVE_WORLDS.md).
