@@ -65,6 +65,7 @@ MODULES: tuple[ModuleSpec, ...] = (
     ModuleSpec("A26", "Documentation", "docs", "Document interfaces, limitations, and operating policy.", ("A01",), "infrastructure", ("public behavior and limitations documented",)),
     ModuleSpec("A27", "Regression tests", "tests", "Exercise unit contracts, boundaries, and regressions.", ("A01",), "infrastructure", ("tests use independent oracles where practical",)),
     ModuleSpec("A28", "Research evidence", "research/results", "Retain immutable experiment artifacts and reports.", ("A11", "A12", "A13"), "infrastructure", ("new runs never overwrite historical runs",)),
+    ModuleSpec("A29", "Global data ingestion and provenance", "hv5/data/worldbank.py", "Select, retrieve, attribute, and quality-check public global indicator data.", ("A11", "A12", "A14"), "implemented", ("source allowlist, provenance, region selectors, and data-quality tests pass",)),
 )
 
 
@@ -194,7 +195,7 @@ def write_unit_report(data: dict[str, Any], destination: str | Path) -> Path:
         raise ValueError("; ".join(errors))
     path = Path(destination)
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+    payload = json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     # Exclusive creation prevents accidental replacement of prior run evidence.
     with path.open("x", encoding="utf-8") as handle:
         handle.write(payload)
