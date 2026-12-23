@@ -216,6 +216,7 @@ The decomposition is now exposed as a read-only runtime catalog in `hv5.core.mod
 - `hv5-modules --json` emits the catalog for automation.
 - `hv5-modules --unit A14` inspects one unit.
 - `hv5-modules --validate-report PATH` validates a version 1.0 unit-report envelope.
+- `write_unit_report(report, path)` validates and writes a report using exclusive file creation, so prior evidence is not silently overwritten.
 
 The registry validates duplicate identifiers, unknown dependencies, invalid statuses, and dependency cycles. It does not dynamically import or execute registered code. This is intentional: discovery must not run arbitrary module code.
 
