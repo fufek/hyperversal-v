@@ -67,6 +67,7 @@ MODULES: tuple[ModuleSpec, ...] = (
     ModuleSpec("A28", "Research evidence", "research/results", "Retain immutable experiment artifacts and reports.", ("A11", "A12", "A13"), "infrastructure", ("new runs never overwrite historical runs",)),
     ModuleSpec("A29", "Global data ingestion and provenance", "hv5/data/worldbank.py", "Select, retrieve, attribute, and quality-check public global indicator data.", ("A11", "A12", "A14"), "implemented", ("source allowlist, provenance, region selectors, and data-quality tests pass",)),
     ModuleSpec("A30", "Dialectical research engine", "hv5/research/dialectic.py; hv5/research/dialectical_experiments.py", "Structure competing hypotheses, run bounded Max-Cut and SAT experiments, map evidence, and preserve falsification outcomes.", ("A14", "A17", "A20", "A26", "A27"), "experimental", ("both empirical hypotheses retained; bounded experiments reproducible; evidence digest recorded; theorem claims remain explicitly out of scope",)),
+    ModuleSpec("A31", "Philosophical adversarial review", "hv5/research/philosophical_critique.py", "Apply Freudian-inspired, Kantian, Nietzschean, Socratic, Popperian, and Humean critique questions to dialectical cases.", ("A14", "A26", "A27", "A30"), "experimental", ("questions are distinguished from findings; psychological diagnosis prohibited; lens disagreements retained; all conclusions remain evidence-gated",)),
 )
 
 
