@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import json
+import io
 import math
 from pathlib import Path
 from typing import Any
@@ -22,14 +22,14 @@ def ingest_csv(path: str | Path, *, source_url: str, retrieved_at: str,
     raw = source.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     text = raw.decode("utf-8-sig")
-    reader = csv.DictReader(text.splitlines())
+    reader = csv.DictReader(io.StringIO(text, newline=""))
     if not reader.fieldnames or any(not name for name in reader.fieldnames):
         raise ValueError("CSV must have a non-empty header")
     rows = list(reader)
-    if reader.fieldnames is None:
-        raise ValueError("CSV header missing")
     if any(None in row for row in rows):
         raise ValueError("CSV contains rows with more fields than the header")
+    if any(any(value is None for value in row.values()) for row in rows):
+        raise ValueError("CSV contains rows with fewer fields than the header")
     return {
         "kind": "dataset_ingest",
         "scope": "ground_side_local_file",
