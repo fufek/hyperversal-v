@@ -10,10 +10,18 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the triggering ref
+        uses: actions/checkout@v4
+        with:
+          # Fetch the advertised branch/PR ref instead of requesting the event
+          # commit by raw SHA. This avoids GitHub's unadvertised-object fetch
+          # failure for commits created through the Git database API.
+          ref: ${{ github.ref }}
+          fetch-depth: 1
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
