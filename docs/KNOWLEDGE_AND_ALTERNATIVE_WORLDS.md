@@ -82,3 +82,12 @@ Philosophy can expose assumptions and improve question design. Mathematics forma
 4. Add model-specific counterfactual simulators with numerical verification and sensitivity analysis.
 5. Evaluate whether philosophical/adversarial review improves error detection using blinded, preregistered human-rated benchmark cases.
 6. Require independent replication and domain review before promoting discoveries.
+
+
+## First autonomous research loop (A37)
+
+The initial loop accepts a research topic, domain, sourced knowledge records and optional competing candidate hypotheses. It deterministically generates open research questions from missing evidence and stated limitations, proposes primary-source/review/replication search queries, and records an event log plus input SHA-256. Each plan is explicitly \`planned_not_executed\`; proposed queries are not represented as searches that actually happened. Candidate hypotheses remain \`unverified\` and require measurable predictions and predeclared rejection criteria. Plans are written with exclusive creation so previous attempts are preserved.
+
+CLI: \`hv5-research-plan REQUEST.json --output research/attempts/ATTEMPT.json\`.
+
+Next stages: connect approved source providers to execute searches and archive exact responses; extract claims with source spans; update a queryable provenance graph; compare evidence and contradictions; design discriminating tests; archive results and independent replications. Never report a source as read or an experiment as run unless the corresponding artifact exists.
