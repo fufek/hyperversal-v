@@ -83,6 +83,7 @@ def main() -> int:
             "byte_count": dataset["byte_count"],
             "row_count": dataset["row_count"],
             "columns": dataset["columns"],
+            "rows": dataset["rows"],
             "numeric_summary": numeric_summary(dataset),
         }
         report["archive_record_hash"] = VoyagerArchive(args.archive).append(report)
