@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass
-from typing import Callable, Generic, TypeVar
+from typing import Callable, Generic, TypeVar\n\nfrom hv5.core.control import OwnerControl
 
 T = TypeVar("T")
 
@@ -25,10 +25,10 @@ class BudgetScheduler:
     when run_next() is called; no background workers or generated code run.
     """
 
-    def __init__(self, evaluation_budget: int) -> None:
+    def __init__(self, evaluation_budget: int, *, control: OwnerControl | None = None) -> None:
         if evaluation_budget < 0:
             raise ValueError("evaluation_budget must be >= 0")
-        self.evaluation_budget = evaluation_budget
+        self.evaluation_budget = evaluation_budget\n        self.control = control
         self.submitted = 0
         self.completed = 0
         self._queue: deque[tuple[str, Callable[[], object]]] = deque()
