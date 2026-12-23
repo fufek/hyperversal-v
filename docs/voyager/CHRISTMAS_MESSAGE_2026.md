@@ -19,7 +19,7 @@ From the repository root:
 
 ```bash
 python -m hv5.voyager.christmas_message
-python -m unittest tests.test_voyager_christmas_message
+python -m unittest discover -s tests -p 'test_voyager_christmas_message.py'
 ```
 
 The runner produces independent Voyager 1 and Voyager 2 result objects. Each contains the packetization report, payload digest, serialization estimate, one-way propagation estimate, source/provenance labels and limitations.
