@@ -40,3 +40,7 @@ jobs:
         run: python -m pytest
       - name: Run smoke experiment
         run: python -m hv5
+      - name: Execute bounded autonomy demonstration
+        run: |
+          python scripts/run_autonomy_cycle.py --output-dir "$RUNNER_TEMP/hv5-autonomy-smoke" --seed 42
+          python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'hv5-autonomy-smoke', 'run_report.json'); d=json.load(open(p, encoding='utf-8')); assert d['result']['promoted'] is True; assert d['kind'] == 'bounded-autonomy-demo'"
