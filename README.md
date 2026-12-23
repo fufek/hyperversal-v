@@ -46,6 +46,10 @@ they can promote operational profiles.
 - `docs`: architecture, research formats, safety, and roadmap
 
 
+## Native Rust desktop applications
+
+HYPERVERSAL provides native Qt Quick and GTK 4 desktop frontends in Rust. Both frontends share a core and can launch the seeded Max-Cut exact-reference research study, archiving per-instance results and SHA-256 provenance under `research/desktop-experiments/`. See [desktop build and experiment instructions](desktop/README.md).
+
 ## Autonomous module registry
 
 Inspect the independently managed program units and their dependency contracts:
