@@ -3,6 +3,8 @@ name: Three-Day Research Scheduler
 on:
   push:
     branches: [ops/three-day-scheduler]
+  schedule:
+    - cron: "23 4 24-26 12 *"
   workflow_dispatch:
     inputs:
       seed:
@@ -136,7 +138,6 @@ jobs:
       - name: Create manifest and Markdown report
         working-directory: ${{ runner.temp }}/hv-source
         env:
-          SOURCE_SHA: ${{ env.SOURCE_SHA }}
           RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
@@ -203,7 +204,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-          SOURCE_SHA: ${{ env.SOURCE_SHA }}
           REPOSITORY: ${{ github.repository }}
           TARGET_BASE: integration/consolidated
         run: |
