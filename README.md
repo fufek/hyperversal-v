@@ -104,3 +104,16 @@ hv5-dialectic-experiment --track all --seed 20261223 \
 ```
 
 Use `--track maxcut` or `--track pvsnp` for one line. See [Dialectical Research Engine](docs/DIALECTICAL_RESEARCH.md) and [Dialectical Experiments](docs/DIALECTICAL_EXPERIMENTS.md). The output preserves both hypotheses, finite experiment reports, falsification plans and a SHA-256 integrity digest. A digest is not proof of truth. Max-Cut observations do not establish universal algorithm superiority; bounded SAT experiments do not settle P vs NP.
+
+## Philosophical adversarial review
+
+Apply six structured critique lenses to a dialectical case: Freudian-inspired motivated-reasoning audit, Kantian epistemic limits, Nietzschean genealogy and values, Socratic questioning, Popperian falsifiability, and Humean scrutiny of induction and causation.
+
+```bash
+hv5-philosophical-critique path/to/case.json
+hv5-philosophical-critique path/to/case.json \
+  --lens freudian --lens kantian --lens nietzschean \
+  --output research/dialectics/philosophical-review.json
+```
+
+These are question-generating frameworks, not impersonations of historical philosophers or automated verdicts. In particular, the Freudian-inspired lens is not clinical and must not diagnose people or infer private unconscious motives. A question is not a finding; every suspected flaw requires evidence and review. See [Philosophical Adversarial Review](docs/PHILOSOPHICAL_CRITIQUE.md).
