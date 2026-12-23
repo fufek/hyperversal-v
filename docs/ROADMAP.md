@@ -1,34 +1,56 @@
-# Roadmap
+# HYPERVERSAL V Roadmap
 
-## v0.3 — Universal Research Core
+## v0.1 — Research prototype
+- Max-Cut baseline algorithms
+- Local experiment execution
+- Basic result archive and report
 
-- [x] Shared problem/evaluation contract
-- [x] Max-Cut and 0/1 Knapsack reference models
-- [x] Small-instance exact solvers
-- [x] FIFO scheduler with a strict global budget
-- [x] Unit tests for current foundation
-- [ ] Evolutionary hypothesis population
-- [ ] Train/validation/test/challenge orchestration
-- [ ] Falsification workflow
-- [ ] Append-only research memory
-- [ ] Reproducibility manifest and report generation
+## v0.2 — Adaptive prototype
+- Bounded parameter mutation
+- Challenge instances
+- Research memory
 
-## v0.4 — Meta-learning
+## v0.3 — Universal Research Core (in progress)
+- Common problem and hypothesis contracts
+- Max-Cut and 0/1 Knapsack problem families
+- Bounded evolutionary hypothesis search
+- Strict global evaluation budget
+- Train/validation/test/challenge separation
+- Exact checks for small instances
+- Falsification, run manifest, append-only memory and report
+- Automated CI evidence
 
-Learn which bounded hypothesis families work well for which problem characteristics. Preserve independent test data.
+## v0.4 — Reproducibility and usability
+- Stable CLI commands
+- Versioned experiment schema
+- Export/import of runs
+- Better error handling and docs
+- End-to-end reproducibility tests
 
-## v0.5 — Multi-agent research
+## v0.5 — Research dashboard
+- Browse experiments
+- Compare runs and candidate configurations
+- Inspect manifests and reports
+- Local-first deployment
 
-Separate hypothesis generation, experimentation and falsification roles. Agents exchange structured records rather than arbitrary executable code.
+## v0.6 — Multi-worker execution
+- Customer-controlled workers
+- Queue and resource limits
+- Failure recovery and worker health
 
-## v0.6 — Distributed research
+## v1.0 — Pilot-ready product
+- Installation and upgrade path
+- Security review and access controls appropriate to deployment
+- Documented support boundary
+- Three completed external design-partner pilots
+- Evidence of measurable user value
 
-Dispatch immutable experiment specifications to Hyperversal towers. Add worker identity, leases, timeouts and result verification.
+## Later — Commercial services
+- Team collaboration
+- Enterprise self-hosting
+- Optional managed compute
+- Billing only after usage, costs and demand are validated
 
-## v0.7–v0.9 — Controlled self-building
+## Release discipline
 
-Generate candidate modules in isolated workspaces, run static checks and tests, benchmark against baselines, and open pull requests. Require human approval for production merges and deployment.
-
-## v1.0 — Autonomous research loop
-
-The system may autonomously plan and execute bounded research/build/test cycles. Production changes remain governed by explicit policy, review and rollback.
+A milestone is complete only when acceptance tests pass, CI status is green, documentation matches implementation, and known limitations are recorded.
