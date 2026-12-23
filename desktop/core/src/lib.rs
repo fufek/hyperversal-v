@@ -93,9 +93,11 @@ pub fn run_maxcut_experiment(config: &MaxCutConfig) -> Result<ExperimentOutcome,
 
     let root = project_root()?;
     let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map_err(|e| e.to_string())?.as_millis();
-    let experiment_id = format!("maxcut-{}-{}-{}", config.seed, config.vertices, stamp);
-    let output_dir = root.join("research/desktop-experiments").join(&experiment_id);
-    fs::create_dir_all(&output_dir).map_err(|e| format!("Cannot create experiment archive: {e}"))?;
+    let experiment_id = format!("maxcut-{}-{}-{}-{}", config.seed, config.vertices, stamp, std::process::id());
+    let archive_root = root.join("research/desktop-experiments");
+    fs::create_dir_all(&archive_root).map_err(|e| format!("Cannot create experiment archive root: {e}"))?;
+    let output_dir = archive_root.join(&experiment_id);
+    fs::create_dir(&output_dir).map_err(|e| format!("Cannot create unique experiment archive: {e}"))?;
     let report_path = output_dir.join("report.json");
 
     let args = [
