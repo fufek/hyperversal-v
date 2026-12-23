@@ -1,5 +1,7 @@
 # HYPERVERSAL Desktop (Rust)
 
+> **EXPERIMENTAL RESEARCH PROTOTYPE — NOT A STABLE RELEASE.** HYPERVERSAL Desktop is an ongoing software and scientific experiment. The Qt/GTK interfaces, Rust integration, and experiment launcher are under active development; compatibility, performance, and results have not yet been independently validated across environments. Use only for evaluation and reproducible research, inspect the archived configuration and evidence, and do not rely on outputs as proof of a theorem or as production-grade conclusions. This branch is a public pull request, not a released or merged build.
+
 Two native desktop frontends share one UI-independent Rust model:
 
 - **Qt Quick**: `hyperversal-qt` (Rust + `qmetaobject` + QML).
