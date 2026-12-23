@@ -27,7 +27,7 @@ jobs:
     steps:
       - name: Download source archive (no git checkout)
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/hv5-source"
@@ -41,38 +41,38 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install and test
-        working-directory: \${{ runner.temp }}/hv5-source
+        working-directory: ${{ runner.temp }}/hv5-source
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
           python -m pytest
       - name: Run bounded evolution cycle
         id: evolve
-        working-directory: \${{ runner.temp }}/hv5-source
+        working-directory: ${{ runner.temp }}/hv5-source
         env:
-          RUN_SEED: \${{ github.event.inputs.seed || '42' }}
-          RUN_ID: \${{ github.run_id }}-\${{ github.run_attempt }}
+          RUN_SEED: ${{ github.event.inputs.seed || '42' }}
+          RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
           output="research/autonomy/runs/$RUN_ID"
           python scripts/run_autonomy_cycle.py --output-dir "$output" --seed "$RUN_SEED"
           echo "output=$output" >> "$GITHUB_OUTPUT"
       - name: Publish auditable result as a pull request
-        working-directory: \${{ runner.temp }}/hv5-source
+        working-directory: ${{ runner.temp }}/hv5-source
         env:
-          GH_TOKEN: \${{ github.token }}
-          OUTPUT_DIR: \${{ steps.evolve.outputs.output }}
-          RUN_ID: \${{ github.run_id }}-\${{ github.run_attempt }}
-          SOURCE_SHA: \${{ github.sha }}
-          REPOSITORY: \${{ github.repository }}
-          TARGET_BASE: \${{ github.event_name == 'push' && 'feature/reproducible-research-core' || 'main' }}
+          GH_TOKEN: ${{ github.token }}
+          OUTPUT_DIR: ${{ steps.evolve.outputs.output }}
+          RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+          SOURCE_SHA: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          TARGET_BASE: ${{ github.event_name == 'push' && 'feature/reproducible-research-core' || 'main' }}
         run: |
           set -euo pipefail
           branch="autonomy/run-$RUN_ID"
           gh api --method POST "repos/$REPOSITORY/git/refs" \
             -f "ref=refs/heads/$branch" -f "sha=$SOURCE_SHA"
           while IFS= read -r -d '' file; do
-            relative="\${file#./}"
+            relative="${file#./}"
             encoded="$(base64 -w 0 "$file")"
             gh api --method PUT "repos/$REPOSITORY/contents/$relative" \
               -f "message=Record autonomous evolution run $RUN_ID" \
