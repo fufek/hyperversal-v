@@ -31,6 +31,7 @@ hv5-dialectic-experiment = "hv5.research.dialectical_experiments:main"
 hv5-philosophical-critique = "hv5.research.philosophical_critique:main"
 hv5-voyager = "hv5.voyager.cli:main"
 hv5-astro = "hv5.astronomy.catalog:main"
+hv5-archive-heasarc = "hv5.astronomy.heasarc:main"
 
 [tool.setuptools.packages.find]
 include = ["hv5*"]

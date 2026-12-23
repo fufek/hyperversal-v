@@ -5,6 +5,7 @@ on:
     paths:
       - "hv5/voyager/**"
       - "hv5/astronomy/**"
+      - "tests/test_astronomy_tap_client.py"
       - "docs/ASTRONOMY_OBSERVATORIES.md"
       - "tests/test_voyager_*.py"
       - "examples/voyager/**"
@@ -46,7 +47,7 @@ jobs:
           python -m pip install -e ".[dev,voyager]"
 
       - name: Run Voyager unit and CLI tests
-        run: python -m pytest tests/test_voyager_simulator.py tests/test_voyager_cli.py tests/test_voyager_ingest.py tests/test_voyager_cdf_ingest.py tests/test_astronomy_catalog.py -q
+        run: python -m pytest tests/test_voyager_simulator.py tests/test_voyager_cli.py tests/test_voyager_ingest.py tests/test_voyager_cdf_ingest.py tests/test_astronomy_catalog.py tests/test_astronomy_tap_client.py -q
 
       - name: Run end-to-end demo
         run: |
