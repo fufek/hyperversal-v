@@ -67,11 +67,11 @@ jobs:
           mkdir -p "$RESULT_DIR"
           python -m hv5.research.millennium.p_vs_np_study \
             --min-pigeons 2 --max-pigeons 8 \
-            --output $RESULT_DIR/p_vs_np.json
+            --output "$RESULT_DIR/p_vs_np.json"
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
-          data = json.loads(Path(os.environ["RESULT_DIR"]) / "p_vs_np.json".read_text())
+          data = json.loads((Path(os.environ["RESULT_DIR"]) / "p_vs_np.json").read_text())
           assert len(data["records"]) == 7
           assert all(row["expectation_matches"] for row in data["records"])
           PY
@@ -88,11 +88,11 @@ jobs:
           python -m hv5.research.maxcut_study \
             --vertices 12 --instances 3 --seed "$seed" \
             --annealing-iterations 1000 --tabu-iterations 200 \
-            --output $RESULT_DIR/maxcut.json
+            --output "$RESULT_DIR/maxcut.json"
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
-          data = json.loads(Path(os.environ["RESULT_DIR"]) / "maxcut.json".read_text())
+          data = json.loads((Path(os.environ["RESULT_DIR"]) / "maxcut.json").read_text())
           assert len(data["records"]) == 3
           assert all("exact_optimum" in row for row in data["records"])
           PY
