@@ -19,14 +19,14 @@ from hv5.voyager.interstellar_comms import LinkProfile, report_json
 
 profile = LinkProfile(
     spacecraft="Voyager 1",
-    one_way_light_time_seconds= supplied_light_time_seconds,
-    bitrate_bps= supplied_bitrate_bps,
+    one_way_light_time_seconds=light_time_seconds,
+    bitrate_bps=bitrate_bps,
     max_payload_bytes=128,
 )
 print(report_json(b"HYPERVERSAL: hello from Earth", profile))
 ```
 
-Replace the two supplied values with explicitly sourced values for a dated scenario. The simulator intentionally does not embed stale or guessed spacecraft distance, light time or radio rate.
+Define `light_time_seconds` and `bitrate_bps` before constructing the profile, using explicitly sourced values for a dated scenario. The simulator intentionally does not embed stale or guessed spacecraft distance, light time or radio rate.
 
 ## Two independent experiment profiles
 
