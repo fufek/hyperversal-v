@@ -72,3 +72,17 @@ HYPERVERSAL can retrieve public World Bank indicators for selected countries, re
     hv5-data verify research/data/population.json
 
 See [Global Data Ingestion and Verification](docs/GLOBAL_DATA_VERIFICATION.md). The first adapter checks source attribution, response integrity, structure, duplicates, and missing values. It does not claim independent confirmation of the truth of measurements and does not yet compare multiple providers.
+
+
+### One-command Fish Shell runner
+
+On Linux/macOS with Fish 3.4+ and Python 3.10+, from the repository root:
+
+    fish scripts/hv5-data.fish setup
+    fish scripts/hv5-data.fish wizard
+
+The wizard installs the project into \`.venv\`, prompts for global/region/country selection, indicator, years and output path, then fetches and verifies the report in one run. For non-interactive use:
+
+    fish scripts/hv5-data.fish run --indicator SP.POP.TOTL --countries all --from-year 2020 --to-year 2025 --output research/data/world-population.json
+
+The script also provides \`countries\`, \`fetch\`, and \`verify\` subcommands. See \`scripts/hv5-data.fish\`.
