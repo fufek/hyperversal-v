@@ -85,7 +85,7 @@ def analyze_case(data: Any) -> dict[str, Any]:
 
     sides = {item["side"] for item in arguments}
     if sides != SIDES:
-        raise ValueError("case must contain at least one thesis and one antithesis argument")
+        raise ValueError("case must contain both thesis and antithesis arguments")
 
     coverage = []
     for side in ("thesis", "antithesis"):
