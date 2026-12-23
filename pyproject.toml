@@ -30,6 +30,7 @@ hv5-dialectic-experiment = "hv5.research.dialectical_experiments:main"
 hv5-philosophical-critique = "hv5.research.philosophical_critique:main"
 hv5-knowledge-validate = "hv5.research.knowledge:main"
 hv5-world-compare = "hv5.research.alternative_worlds:main"
+hv5-research-plan = "hv5.research.research_loop:main"
 
 [tool.setuptools.packages.find]
 include = ["hv5*"]
