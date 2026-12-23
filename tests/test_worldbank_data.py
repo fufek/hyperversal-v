@@ -1,36 +1,49 @@
+import hashlib
 import pytest
 from hv5.data.worldbank import DataSourceError, _select_countries, fetch_world_bank, verify_data_report
+
+SOURCE_BYTES = bytes([123, 34, 115, 111, 117, 114, 99, 101, 34, 58, 34, 116, 101, 115, 116, 34, 125])
+
+def check(report):
+    return verify_data_report(report, source_bytes=SOURCE_BYTES)
 
 def sample_report():
     return {"schema_version":"1.0","kind":"hv5-world-data-report",
       "source":{"provider":"World Bank","host":"api.worldbank.org",
         "url":"https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json",
-        "indicator":"SP.POP.TOTL","retrieved_at":"2026-12-23T00:00:00+00:00","response_sha256":"a"*64},
+        "indicator":"SP.POP.TOTL","retrieved_at":"2026-12-23T00:00:00+00:00",
+        "response_sha256":hashlib.sha256(SOURCE_BYTES).hexdigest(),"response_file":"sample.json.source.json"},
       "selection":{},"quality":{"record_count":1,"data_truth_independently_verified":False},
       "records":[{"country_code":"POL","year":2024,"value":36600000}],"limitations":[]}
 
 def test_valid_report_passes():
-    assert verify_data_report(sample_report()) == []
+    assert check(sample_report()) == []
 
 def test_rejects_non_allowlisted_source():
     report=sample_report(); report["source"]["url"]="https://example.com/data"
-    assert any("allowlist" in error for error in verify_data_report(report))
+    assert any("allowlist" in error for error in check(report))
 
 def test_rejects_claim_of_truth_verification():
     report=sample_report(); report["quality"]["data_truth_independently_verified"]=True
-    assert any("must not claim" in error for error in verify_data_report(report))
+    assert any("must not claim" in error for error in check(report))
 
 def test_rejects_duplicate_country_year():
     report=sample_report(); report["records"].append(dict(report["records"][0])); report["quality"]["record_count"]=2
-    assert any("duplicate" in error for error in verify_data_report(report))
+    assert any("duplicate" in error for error in check(report))
 
 def test_rejects_non_finite_values():
     report=sample_report(); report["records"][0]["value"]=float("nan")
-    assert any("non-finite" in error for error in verify_data_report(report))
+    assert any("non-finite" in error for error in check(report))
 
 def test_rejects_wrong_record_count():
     report=sample_report(); report["quality"]["record_count"]=9
-    assert any("record_count" in error for error in verify_data_report(report))
+    assert any("record_count" in error for error in check(report))
+
+def test_rejects_mismatched_archived_source_bytes():
+    assert any("does not match" in error for error in verify_data_report(sample_report(), source_bytes=b"tampered"))
+
+def test_requires_archived_source_bytes():
+    assert any("required" in error for error in verify_data_report(sample_report()))
 
 def test_country_selection_rejects_bad_codes(monkeypatch):
     monkeypatch.setattr("hv5.data.worldbank.list_world_bank_countries", lambda timeout: [
