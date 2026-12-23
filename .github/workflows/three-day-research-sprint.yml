@@ -1,6 +1,8 @@
 name: Three-Day Research Sprint
 
 on:
+  push:
+    branches: [integration/consolidated]
   workflow_dispatch:
     inputs:
       seed:
