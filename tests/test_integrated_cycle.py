@@ -51,3 +51,22 @@ def test_integrated_cycle_rejects_bad_world_scenarios(tmp_path):
     request["world_scenarios"] = [{"bad": True}, {"bad": True}]
     with pytest.raises(ValueError, match="invalid scenarios"):
         run_integrated_cycle(request, control=control, output_root=tmp_path / "runs")
+
+def test_integrated_cycle_audits_every_archived_run_without_claiming_unverified_data(tmp_path):
+    control = OwnerControl(tmp_path / "control")
+    token = control.bootstrap()
+    control.transition("RUNNING", token=token, reason="test")
+    archive_root = tmp_path / "daily"
+    bad_run = archive_root / "legacy-run"
+    bad_run.mkdir(parents=True)
+    (bad_run / "manifest.json").write_text(json.dumps({"schema_version": "0.0"}))
+    result = run_integrated_cycle(
+        _request(), control=control, output_root=tmp_path / "runs",
+        archive_root=archive_root,
+    )
+    report = json.loads((tmp_path / "runs" / result["cycle_id"] / "report.json").read_text())
+    audit = report["historical_archive_audit"]
+    assert audit["runs_discovered"] == 1
+    assert audit["runs_verified"] == 0
+    assert audit["runs_failed_or_unverified"] == 1
+    assert audit["runs"][0]["verified"] is False
