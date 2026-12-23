@@ -22,6 +22,8 @@ def test_registry_contains_all_documented_units():
     assert registry.get("A33").status == "backlog"
     assert registry.get("A34").name == "Global knowledge ledger"
     assert registry.get("A35").name == "Alternative-world model registry"
+    assert registry.get("A37").status == "experimental"
+    assert registry.get("A37").path == "hv5/research/research_loop.py"
     assert registry.get("A39").name == "Evidence and reality adjudicator"
 
 
