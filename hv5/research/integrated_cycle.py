@@ -20,7 +20,7 @@ from hv5.research.dialectic import analyze_case
 from hv5.research.dialectical_experiments import run_dialectical_experiments
 from hv5.research.knowledge import validate_knowledge_record
 from hv5.research.philosophical_critique import critique_case
-from hv5.research.research_loop import build_research_plan
+from hv5.research.research_loop import build_research_plan\nfrom hv5.research.verify import verify_run
 
 
 def _digest(value: Any) -> str:
@@ -121,7 +121,7 @@ def run_integrated_cycle(
             "epistemic_statuses": sorted({record["epistemic_status"] for record in records}),
             "note": "Schema/provenance fields validated; scientific truth and source contents were not independently verified.",
         },
-        "module_inventory": module_inventory,
+        "module_inventory": module_inventory,\n        "historical_archive_audit": {\n            "archive_root": str(archive_path),\n            "runs_discovered": len(archived_runs),\n            "runs_verified": sum(item["verified"] for item in archived_runs),\n            "runs_failed_or_unverified": sum(not item["verified"] for item in archived_runs),\n            "runs": archived_runs,\n            "scope": "Existing archived runs were checked with hv5.research.verify.verify_run; successful checks cover manifest hashes and selected finite invariants, not theorem proofs or independent reproduction.",\n        },
         "dialectical_analysis": dialectic,
         "philosophical_critique": critique,
         "counterfactual_comparison": world_comparison,
