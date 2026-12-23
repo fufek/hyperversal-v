@@ -22,7 +22,7 @@ python -m pytest
 python -m hv5
 ```
 
-See [Reproducible Research](docs/REPRODUCIBLE_RESEARCH.md),
+See [Research Artifact Verification](docs/RESEARCH_VERIFICATION.md),\n[Reproducible Research](docs/REPRODUCIBLE_RESEARCH.md),
 [Guarded Autonomous Evolution](docs/AUTONOMOUS_EVOLUTION.md), and
 [GitHub Autonomous Evolution](docs/GITHUB_AUTONOMY.md).
 
