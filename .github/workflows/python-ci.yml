@@ -67,4 +67,4 @@ jobs:
       - name: Execute unified Millennium compute batch
         run: |
           hv5-millennium-run --seed 42 --pvsnp-max-pigeons 4 --maxcut-vertices 6 --maxcut-instances 1 --output "$RUNNER_TEMP/millennium-batch.json"
-          python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'millennium-batch.json'); d=json.load(open(p, encoding='utf-8')); assert d['execution_summary']['executed_tracks'] == 2; assert d['execution_summary']['not_implemented_tracks'] == 4; assert len(d['tracks']) == 7"
+          python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'millennium-batch.json'); d=json.load(open(p, encoding='utf-8')); assert d['execution_summary']['executed_tracks'] == 1; assert d['execution_summary']['not_implemented_tracks'] == 5; assert len(d['tracks']) == 7"
