@@ -37,3 +37,23 @@ World Bank aggregates may be returned when selecting all. Review indicator metad
 ## Next provider adapters
 
 Additional providers should implement the same provenance envelope and quality contract, with explicit provider-specific allowlists and terms review. Candidate families include national statistics offices, UN Data, WHO, FAOSTAT, NOAA, and OpenStreetMap. They are not represented as implemented until their adapters and tests exist.
+
+
+## One-command Fish Shell runner
+
+From the repository root, with Fish 3.4+ and Python 3.10+ installed:
+
+    fish scripts/hv5-data.fish setup
+    fish scripts/hv5-data.fish wizard
+
+The interactive wizard prompts for:
+1. all World Bank countries/aggregates, one World Bank region, or selected ISO-3 country codes;
+2. the indicator code (default \`SP.POP.TOTL\`);
+3. the start and end years;
+4. the output report path.
+
+It then downloads the observations and immediately verifies the report against its archived original source response. For automation, use:
+
+    fish scripts/hv5-data.fish run --indicator NY.GDP.MKTP.CD --region "Europe & Central Asia" --from-year 2010 --to-year 2025 --output research/data/europe-gdp.json
+
+The runner creates a local \`.venv\` and installs the repository in editable mode. It uses only Python's standard library for data retrieval and verification. Existing report/source files are not overwritten; choose a new output name for each run. Run \`fish scripts/hv5-data.fish help\` for all commands.
