@@ -101,3 +101,26 @@ jobs:
         run: |
           hv5-millennium-run --seed 42 --pvsnp-max-pigeons 4 --maxcut-vertices 6 --maxcut-instances 1 --output "$RUNNER_TEMP/millennium-batch.json"
           python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'millennium-batch.json'); d=json.load(open(p, encoding='utf-8')); assert d['execution_summary']['executed_tracks'] == 1; assert d['execution_summary']['not_implemented_tracks'] == 5; assert len(d['tracks']) == 7"
+
+      - name: Validate knowledge provenance and counterfactual world contracts
+        run: |
+          cat > "$RUNNER_TEMP/knowledge-record.json" <<'JSON'
+          {"record_id":"K-CI-1","title":"CI fixture","claim":"A sourced claim is recorded.","domain":"physics","epistemic_status":"observation","source":{"kind":"fixture","locator":"fixture:ci","accessed_at":"2026-12-23"},"limitations":["Synthetic CI fixture."]}
+          JSON
+          hv5-knowledge-validate "$RUNNER_TEMP/knowledge-record.json"
+          cat > "$RUNNER_TEMP/world-baseline.json" <<'JSON'
+          {"scenario_id":"base","title":"Baseline","model_family":"toy","interpretation":"baseline","assumptions":{"g":9.81,"dimensions":3},"constraints":[],"predictions":[],"limitations":["Toy model only."]}
+          JSON
+          cat > "$RUNNER_TEMP/world-alternative.json" <<'JSON'
+          {"scenario_id":"alt","title":"Counterfactual","model_family":"toy","interpretation":"counterfactual","baseline_id":"base","assumptions":{"g":4.0,"dimensions":3},"constraints":[],"predictions":["Derive a model-specific test."],"limitations":["Not a claim about a real universe."]}
+          JSON
+          hv5-world-compare "$RUNNER_TEMP/world-baseline.json" "$RUNNER_TEMP/world-alternative.json" --output "$RUNNER_TEMP/world-diff.json"
+          python -c "import json, pathlib; d=json.loads(pathlib.Path('$RUNNER_TEMP/world-diff.json').read_text()); assert d['comparison_status']=='assumption_diff_only'; assert d['changed_parameter_count']==1"
+
+      - name: Generate and archive autonomous research plan
+        run: |
+          cat > "$RUNNER_TEMP/research-request.json" <<'JSON'
+          {"topic":"Origins of cellular life","domain":"biology","candidate_hypotheses":["Mechanism A explains observation X.","Mechanism B explains observation X."]}
+          JSON
+          hv5-research-plan "$RUNNER_TEMP/research-request.json" --output "$RUNNER_TEMP/research-plan.json"
+          python -c "import json, pathlib; p=json.loads(pathlib.Path('$RUNNER_TEMP/research-plan.json').read_text()); assert p['status']=='planned_not_executed'; assert len(p['questions']) >= 4; assert len(p['search_plan']) == 3; assert all(x['status']=='proposed_not_executed' for x in p['search_plan'])"
