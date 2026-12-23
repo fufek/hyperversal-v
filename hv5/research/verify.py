@@ -31,7 +31,7 @@ _SCOPE = (
     "Verifies manifest SHA-256 integrity, JSON validity, required research tracks, "
     "and selected finite-result invariants. It does not verify theorem proofs, "
     "asymptotic claims, or independently reproduce computations."
-}
+)
 
 
 def _reject_constant(value: str) -> None:

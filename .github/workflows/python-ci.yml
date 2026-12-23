@@ -2,7 +2,7 @@ name: Python CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, ops/parallel-research-teams]
   pull_request:
 
 permissions:

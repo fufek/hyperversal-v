@@ -21,3 +21,8 @@ Problem-specific engines implement a small deterministic contract. The research 
 ## Important limitations
 
 The current exact solvers are exponential and intended only for small instances. The current scheduler is synchronous and counts submitted evaluations; it is not a distributed worker queue.
+
+
+## Autonomous module decomposition
+
+The repository-wide component inventory, module contracts, dependency direction, workstream boundaries, acceptance gates, and implementation sequence are maintained in [MODULE_AUTONOMY_MAP.md](MODULE_AUTONOMY_MAP.md). Update that map whenever a module or public interface changes.

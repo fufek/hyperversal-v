@@ -44,3 +44,31 @@ they can promote operational profiles.
 - `hv5.autonomy`: guarded profile promotion
 - `hv5.io` and `hv5.research`: dataset validation and reproducible archives
 - `docs`: architecture, research formats, safety, and roadmap
+
+
+## Autonomous module registry
+
+Inspect the independently managed program units and their dependency contracts:
+
+```bash
+hv5-modules
+hv5-modules --json
+hv5-modules --unit A14
+hv5-modules --validate-report path/to/unit-report.json
+```
+
+See [the module autonomy map](docs/MODULE_AUTONOMY_MAP.md) for the full decomposition and acceptance criteria. The registry is declarative and does not execute modules dynamically.
+
+
+## Global data acquisition and verification
+
+HYPERVERSAL can retrieve public World Bank indicators for selected countries, regions, or the global catalog, while preserving source provenance and quality checks:
+
+    hv5-data countries
+    hv5-data countries --region "Europe & Central Asia"
+    hv5-data fetch --indicator SP.POP.TOTL --countries POL,DEU,JPN --from-year 2000 --to-year 2025 --output research/data/population.json
+    hv5-data fetch --indicator NY.GDP.MKTP.CD --region "Latin America & Caribbean" --from-year 2010 --to-year 2025 --output research/data/gdp.json
+    hv5-data fetch --indicator SP.POP.TOTL --countries all --from-year 2020 --to-year 2025 --output research/data/world-population.json
+    hv5-data verify research/data/population.json
+
+See [Global Data Ingestion and Verification](docs/GLOBAL_DATA_VERIFICATION.md). The first adapter checks source attribution, response integrity, structure, duplicates, and missing values. It does not claim independent confirmation of the truth of measurements and does not yet compare multiple providers.

@@ -1,0 +1,198 @@
+name: Parallel research teams
+
+on:
+  push:
+    branches: [ops/parallel-research-teams]
+  pull_request:
+    branches: [integration/consolidated]
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Deterministic experiment seed
+        required: false
+        default: "20261223"
+  schedule:
+    - cron: "41 5 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  research-team:
+    name: "Team — ${{ matrix.track }}"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - track: p-vs-np
+            mode: implemented
+          - track: maxcut
+            mode: implemented
+          - track: riemann
+            mode: backlog
+          - track: bsd-hodge
+            mode: backlog
+          - track: navier-stokes-yang-mills
+            mode: backlog
+          - track: verification
+            mode: verification
+    steps:
+      - name: Download exact source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1 -C "$GITHUB_WORKSPACE"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Execute assigned research work
+        env:
+          TRACK: ${{ matrix.track }}
+          MODE: ${{ matrix.mode }}
+          SEED: ${{ inputs.seed || '20261223' }}
+        run: |
+          set -euo pipefail
+          mkdir -p "research/team-results/$TRACK"
+          case "$MODE:$TRACK" in
+            implemented:p-vs-np)
+              python -m hv5.research.millennium.p_vs_np_study \
+                --min-pigeons 2 --max-pigeons 8 \
+                --output "research/team-results/$TRACK/results.json"
+              ;;
+            implemented:maxcut)
+              python -m hv5.research.maxcut_study \
+                --vertices 10 --instances 3 --seed "$SEED" \
+                --annealing-iterations 500 --tabu-iterations 100 \
+                --output "research/team-results/$TRACK/results.json"
+              ;;
+            backlog:*)
+              python - "$TRACK" <<'PY'
+          import json, sys
+          track = sys.argv[1]
+          next_steps = {
+              "riemann": "Implement interval-arithmetic zero enclosures with independently checkable certificates.",
+              "bsd-hodge": "Build separate exact arithmetic adapters and proof-boundary tests for BSD and Hodge fixtures.",
+              "navier-stokes-yang-mills": "Build validated PDE diagnostics and lattice gauge fixtures with convergence/invariance checks.",
+          }
+          payload = {
+              "schema_version": "1.0",
+              "kind": "research-team-report",
+              "track": track,
+              "status": "not_implemented",
+              "result": None,
+              "next_step": next_steps[track],
+              "note": "No computation is claimed; this report records an explicit implementation backlog.",
+          }
+          with open(f"research/team-results/{track}/results.json", "w", encoding="utf-8") as f:
+              json.dump(payload, f, indent=2, sort_keys=True, allow_nan=False)
+              f.write("\n")
+          PY
+              ;;
+            verification:verification)
+              hv5-verify research/results/daily/51406614244-1 \
+                --output "research/team-results/$TRACK/results.json"
+              ;;
+            *)
+              echo "Unknown research team configuration" >&2
+              exit 2
+              ;;
+          esac
+      - name: Upload team report
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-team-${{ matrix.track }}
+          path: research/team-results/${{ matrix.track }}/results.json
+          if-no-files-found: error
+          retention-days: 30
+
+  integration-audit:
+    name: Integrate and audit team reports
+    runs-on: ubuntu-latest
+    needs: research-team
+    if: always()
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: research-team-*
+          path: team-reports
+          merge-multiple: false
+      - name: Check that every team reported honestly
+        env:
+          TEAM_JOB_RESULT: ${{ needs.research-team.result }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          if os.environ["TEAM_JOB_RESULT"] != "success":
+              raise SystemExit(f"Research worker matrix did not succeed: {os.environ['TEAM_JOB_RESULT']}")
+
+          root = Path("team-reports")
+          expected = {
+              "research-team-p-vs-np": "p-vs-np",
+              "research-team-maxcut": "maxcut",
+              "research-team-riemann": "riemann",
+              "research-team-bsd-hodge": "bsd-hodge",
+              "research-team-navier-stokes-yang-mills": "navier-stokes-yang-mills",
+              "research-team-verification": "verification",
+          }
+          present = {p.name for p in root.iterdir() if p.is_dir()} if root.exists() else set()
+          missing = set(expected) - present
+          unexpected = present - set(expected)
+          if missing or unexpected:
+              raise SystemExit(f"Artifact set mismatch; missing={sorted(missing)}, unexpected={sorted(unexpected)}")
+
+          def load(team):
+              path = root / team / "results.json"
+              try:
+                  report = json.loads(path.read_text(encoding="utf-8"))
+              except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                  raise SystemExit(f"{team}: invalid or missing JSON: {exc}")
+              if not isinstance(report, dict):
+                  raise SystemExit(f"{team}: report must be an object")
+              return report
+
+          for team, track in expected.items():
+              report = load(team)
+              if track in {"riemann", "bsd-hodge", "navier-stokes-yang-mills"}:
+                  if report.get("schema_version") != "1.0" or report.get("kind") != "research-team-report":
+                      raise SystemExit(f"{team}: wrong report schema or kind")
+                  if report.get("track") != track:
+                      raise SystemExit(f"{team}: track identity mismatch")
+                  if report.get("status") != "not_implemented" or report.get("result") is not None:
+                      raise SystemExit(f"{team}: backlog track must not claim a result")
+                  if not isinstance(report.get("next_step"), str) or not report["next_step"].strip():
+                      raise SystemExit(f"{team}: backlog report must specify a next step")
+              elif track == "verification":
+                  if report.get("kind") != "research-run-verification" or report.get("verified") is not True:
+                      raise SystemExit(f"{team}: archived evidence did not verify with expected report kind")
+              elif track == "p-vs-np":
+                  records = report.get("records")
+                  if not isinstance(records, list) or not records:
+                      raise SystemExit(f"{team}: P-vs-NP report must contain records")
+                  if any(not isinstance(row, dict) or row.get("expectation_matches") is not True for row in records):
+                      raise SystemExit(f"{team}: P-vs-NP record failed its expected classification")
+              elif track == "maxcut":
+                  records = report.get("records")
+                  if not isinstance(records, list) or not records:
+                      raise SystemExit(f"{team}: Max-Cut report must contain records")
+                  for row in records:
+                      if not isinstance(row, dict) or not isinstance(row.get("algorithms"), dict) or not row["algorithms"]:
+                          raise SystemExit(f"{team}: malformed Max-Cut instance record")
+                      if not isinstance(row.get("instance"), str) or not row["instance"]:
+                          raise SystemExit(f"{team}: missing Max-Cut instance identity")
+          print("All six team reports passed identity, schema, status, and result checks.")
+          PY
