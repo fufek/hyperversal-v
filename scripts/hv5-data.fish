@@ -42,7 +42,7 @@ function ensure_cli --argument-names root venv cli
     end
 end
 
-if test (count $args) -eq 0
+if test (count $argv) -eq 0
     usage
     exit 0
 end
