@@ -25,7 +25,7 @@ jobs:
     steps:
       - name: Download exact source archive
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/hv-source"
@@ -41,7 +41,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install and run full test suite
-        working-directory: \${{ runner.temp }}/hv-source
+        working-directory: ${{ runner.temp }}/hv-source
         run: |
           set -euo pipefail
           python -m pip install --upgrade pip
@@ -49,9 +49,9 @@ jobs:
           python -m pytest
 
       - name: Run bounded P vs NP exploratory SAT batch
-        working-directory: \${{ runner.temp }}/hv-source
+        working-directory: ${{ runner.temp }}/hv-source
         env:
-          INPUT_SEED: \${{ github.event.inputs.seed || '' }}
+          INPUT_SEED: ${{ github.event.inputs.seed || '' }}
         run: |
           set -euo pipefail
           seed="$INPUT_SEED"
@@ -70,9 +70,9 @@ jobs:
           echo "$seed" > research/results/daily/seed.txt
 
       - name: Run exact-reference Max-Cut benchmark
-        working-directory: \${{ runner.temp }}/hv-source
+        working-directory: ${{ runner.temp }}/hv-source
         env:
-          INPUT_SEED: \${{ github.event.inputs.seed || '' }}
+          INPUT_SEED: ${{ github.event.inputs.seed || '' }}
         run: |
           set -euo pipefail
           seed="$INPUT_SEED"
@@ -90,14 +90,14 @@ jobs:
           PY
 
       - name: Verify domain-adapter invariants
-        working-directory: \${{ runner.temp }}/hv-source
+        working-directory: ${{ runner.temp }}/hv-source
         run: python -m pytest tests/test_millennium_domain_adapters.py -q
 
       - name: Create manifest and Markdown report
-        working-directory: \${{ runner.temp }}/hv-source
+        working-directory: ${{ runner.temp }}/hv-source
         env:
-          SOURCE_SHA: \${{ github.sha }}
-          RUN_ID: \${{ github.run_id }}-\${{ github.run_attempt }}
+          SOURCE_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -146,19 +146,19 @@ jobs:
       - name: Upload immutable run artifact
         uses: actions/upload-artifact@v4
         with:
-          name: hyperversal-daily-research-\${{ github.run_id }}-\${{ github.run_attempt }}
-          path: \${{ runner.temp }}/hv-source/research/results/daily/
+          name: hyperversal-daily-research-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hv-source/research/results/daily/
           if-no-files-found: error
           retention-days: 90
 
       - name: Publish report branch and pull request
-        working-directory: \${{ runner.temp }}/hv-source
+        working-directory: ${{ runner.temp }}/hv-source
         env:
-          GH_TOKEN: \${{ github.token }}
-          RUN_ID: \${{ github.run_id }}-\${{ github.run_attempt }}
-          SOURCE_SHA: \${{ github.sha }}
-          REPOSITORY: \${{ github.repository }}
-          TARGET_BASE: \${{ github.ref_name == 'main' && 'main' || 'integration/consolidated' }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+          SOURCE_SHA: ${{ github.sha }}
+          REPOSITORY: ${{ github.repository }}
+          TARGET_BASE: ${{ github.ref_name == 'main' && 'main' || 'integration/consolidated' }}
         run: |
           set -euo pipefail
           branch="research/daily-$RUN_ID"
