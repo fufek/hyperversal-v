@@ -168,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x", encoding="utf-8") as handle:
-            handle.write(rendered + "\\n")
+            handle.write(rendered + "\n")
     else:
         print(rendered)
     return 0
