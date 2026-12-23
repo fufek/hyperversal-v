@@ -1,6 +1,8 @@
 name: Parallel research teams
 
 on:
+  push:
+    branches: [ops/parallel-research-teams]
   pull_request:
     branches: [integration/consolidated]
   workflow_dispatch:
