@@ -2,7 +2,7 @@ import hashlib
 import pytest
 from hv5.data.worldbank import DataSourceError, _select_countries, fetch_world_bank, verify_data_report
 
-SOURCE_BYTES = bytes([123, 34, 115, 111, 117, 114, 99, 101, 34, 58, 34, 116, 101, 115, 116, 34, 125])
+SOURCE_BYTES = b'[{"page":1,"pages":1,"total":1},[{"countryiso3code":"POL","date":"2024","value":36600000,"country":{"value":"Poland"}}]]'
 
 def check(report):
     return verify_data_report(report, source_bytes=SOURCE_BYTES)
@@ -38,6 +38,11 @@ def test_rejects_non_finite_values():
 def test_rejects_wrong_record_count():
     report=sample_report(); report["quality"]["record_count"]=9
     assert any("record_count" in error for error in check(report))
+
+def test_rejects_report_value_not_matching_archived_source():
+    report=sample_report()
+    report["records"][0]["value"]=1
+    assert any("do not match" in error for error in check(report))
 
 def test_rejects_mismatched_archived_source_bytes():
     assert any("does not match" in error for error in verify_data_report(sample_report(), source_bytes=b"tampered"))
