@@ -61,6 +61,10 @@ jobs:
         run: |
           python -m hv5.research.millennium.p_vs_np_study --min-pigeons 2 --max-pigeons 7 --output "$RUNNER_TEMP/p-vs-np-study.json"
           python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'p-vs-np-study.json'); d=json.load(open(p, encoding='utf-8')); assert all(r['expectation_matches'] for r in d['records']); assert len(d['records']) == 6"
+      - name: Execute dialectical experiment orchestration
+        run: |
+          hv5-dialectic-experiment --track all --seed 42 --maxcut-vertices 7 --maxcut-instances 2 --annealing-iterations 60 --tabu-iterations 30 --min-pigeons 2 --max-pigeons 5 --output "$RUNNER_TEMP/dialectical-experiment.json"
+          python -c "import json, pathlib; d=json.loads(pathlib.Path('$RUNNER_TEMP/dialectical-experiment.json').read_text()); assert set(d['experiments']) == {'maxcut', 'pvsnp'}; assert set(d['dialectical_analyses']) == {'maxcut', 'pvsnp'}; assert len(d['evidence_digest_sha256']) == 64"
 
       - name: Execute research data analyzer smoke test
         run: |
