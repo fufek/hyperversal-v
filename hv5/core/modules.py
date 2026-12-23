@@ -66,7 +66,7 @@ MODULES: tuple[ModuleSpec, ...] = (
     ModuleSpec("A27", "Regression tests", "tests", "Exercise unit contracts, boundaries, and regressions.", ("A01",), "infrastructure", ("tests use independent oracles where practical",)),
     ModuleSpec("A28", "Research evidence", "research/results", "Retain immutable experiment artifacts and reports.", ("A11", "A12", "A13"), "infrastructure", ("new runs never overwrite historical runs",)),
     ModuleSpec("A29", "Global data ingestion and provenance", "hv5/data/worldbank.py", "Select, retrieve, attribute, and quality-check public global indicator data.", ("A11", "A12", "A14"), "implemented", ("source allowlist, provenance, region selectors, and data-quality tests pass",)),
-    ModuleSpec("A30", "Dialectical research engine", "hv5/research/dialectic.py", "Structure competing claims, evidence maps, contradictions, and falsification plans.", ("A14", "A26", "A27"), "experimental", ("both positions represented, evidence references validated, unsupported claims flagged, conclusions remain appropriately unresolved",)),
+    ModuleSpec("A30", "Dialectical research engine", "hv5/research/dialectic.py; hv5/research/dialectical_experiments.py", "Structure competing hypotheses, run bounded Max-Cut and SAT experiments, map evidence, and preserve falsification outcomes.", ("A14", "A17", "A20", "A26", "A27"), "experimental", ("both empirical hypotheses retained; bounded experiments reproducible; evidence digest recorded; theorem claims remain explicitly out of scope",)),
 )
 
 
@@ -197,7 +197,6 @@ def write_unit_report(data: dict[str, Any], destination: str | Path) -> Path:
     path = Path(destination)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
-    # Exclusive creation prevents accidental replacement of prior run evidence.
     with path.open("x", encoding="utf-8") as handle:
         handle.write(payload)
     return path
