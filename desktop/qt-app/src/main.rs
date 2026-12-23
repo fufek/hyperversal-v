@@ -1,13 +1,13 @@
 use hyperversal_desktop_core::{run_maxcut_experiment, MaxCutConfig, MODULES};
 use qmetaobject::prelude::*;
-use std::cell::RefCell;
 
 #[derive(QObject, Default)]
 struct ResearchBackend {
     base: qt_base_class!(trait QObject),
     result: qt_property!(QString; NOTIFY result_changed),
     result_changed: qt_signal!(),
-    run_study: qt_method!(fn run_study(&mut self, vertices: i32, instances: i32, seed: QString) {
+    run_study: qt_method!(fn run_study(&self, vertices: i32, instances: i32, seed: QString) {
+        let qptr = QPointer::from(&*self);
         let parsed_seed = seed.to_string().parse::<u64>();
         let outcome = parsed_seed.map_err(|e| e.to_string()).and_then(|seed_value| {
             run_maxcut_experiment(&MaxCutConfig {
@@ -17,14 +17,17 @@ struct ResearchBackend {
                 ..MaxCutConfig::default()
             })
         });
-        self.result = match outcome {
+        let result: QString = match outcome {
             Ok(run) => format!(
-                "{}\nExperiment: {}\nReport: {}\nSHA-256: {}",
+                "{}\\nExperiment: {}\\nReport: {}\\nSHA-256: {}",
                 run.summary, run.experiment_id, run.report_path.display(), run.report_sha256
             ).into(),
             Err(error) => format!("Experiment failed: {error}").into(),
-        };
-        self.result_changed();
+        }.into();
+        qptr.as_pinned().map(|this| {
+            this.borrow_mut().result = result;
+            this.borrow().result_changed();
+        });
     }),
 }
 
