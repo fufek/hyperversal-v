@@ -37,6 +37,10 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Run tests
         run: python -m pytest
+      - name: Verify archived research evidence
+        run: |
+          hv5-verify research/results/daily/51406614244-1 --output "$RUNNER_TEMP/archive-verification.json"
+          python -c "import json, pathlib; d=json.loads(pathlib.Path('$RUNNER_TEMP/archive-verification.json').read_text()); assert d['verified'], d['errors']; assert len(d['checks']) == 3"
       - name: Run smoke experiment
         run: python -m hv5
       - name: Execute bounded autonomy demonstration
