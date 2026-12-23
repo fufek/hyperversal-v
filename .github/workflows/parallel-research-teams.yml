@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   research-team:
-    name: "Team — \${{ matrix.track }}"
+    name: "Team — ${{ matrix.track }}"
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -38,7 +38,7 @@ jobs:
     steps:
       - name: Download exact source archive
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 \
@@ -56,9 +56,9 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Execute assigned research work
         env:
-          TRACK: \${{ matrix.track }}
-          MODE: \${{ matrix.mode }}
-          SEED: \${{ inputs.seed || '20261223' }}
+          TRACK: ${{ matrix.track }}
+          MODE: ${{ matrix.mode }}
+          SEED: ${{ inputs.seed || '20261223' }}
         run: |
           set -euo pipefail
           mkdir -p "research/team-results/$TRACK"
@@ -109,8 +109,8 @@ jobs:
       - name: Upload team report
         uses: actions/upload-artifact@v4
         with:
-          name: research-team-\${{ matrix.track }}
-          path: research/team-results/\${{ matrix.track }}/results.json
+          name: research-team-${{ matrix.track }}
+          path: research/team-results/${{ matrix.track }}/results.json
           if-no-files-found: error
           retention-days: 30
 
