@@ -61,6 +61,6 @@ def test_reject_bad_json_shape(tmp_path):
 
 def test_csv_numeric_columns_are_parsed(tmp_path):
     source = tmp_path / "measurements.csv"
-    source.write_text("method,score\\na,1.5\\nb,2.5\\n", encoding="utf-8")
+    source.write_text("method,score\na,1.5\nb,2.5\n", encoding="utf-8")
     report = analyze_file(source)
     assert report["numeric_summary"]["score"]["mean"] == pytest.approx(2.0)
