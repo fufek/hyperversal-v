@@ -17,7 +17,7 @@ dev = ["pytest>=7.4"]
 
 [project.scripts]
 hv5 = "hv5.__main__:main"
-hv5-control = "hv5.core.control:main"
+hv5-control = "hv5.core.control:main"\nhv5-integrated-research = "hv5.research.integrated_cycle:main"
 hv5-benchmark-evolve = "hv5.benchmarks.runner:main"
 hv5-maxcut-study = "hv5.research.maxcut_study:main"
 hv5-pvsnp-study = "hv5.research.millennium.p_vs_np_study:main"
