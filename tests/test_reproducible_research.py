@@ -96,3 +96,47 @@ def test_archive_does_not_overwrite(tmp_path):
     initialize_experiment(dataset, "demo", 1, tmp_path / "archive", experiment_id="fixed")
     with pytest.raises(FileExistsError):
         initialize_experiment(dataset, "demo", 1, tmp_path / "archive", experiment_id="fixed")
+
+
+def test_chimera_sized_graph_counts_72_nodes_192_edges(tmp_path):
+    nodes = "".join(f'<node id="n{i}"/>' for i in range(72))
+    pairs = [(i, j) for i in range(72) for j in range(i + 1, 72)][:192]
+    edges = "".join(f'<edge source="n{i}" target="n{j}"><data key="w">1</data></edge>'
+                    for i, j in pairs)
+    p = tmp_path / "chimera-sized.graphml"
+    p.write_text('<graphml><key id="w" for="edge" attr.name="weight" attr.type="double"/>'
+                 '<graph edgedefault="undirected">' + nodes + edges + '</graph></graphml>')
+    result = validate_graphml(p, ising_weights=True)
+    assert result.valid
+    assert (result.node_count, result.edge_count) == (72, 192)
+
+
+def test_strict_mode_rejects_undeclared_data_key(tmp_path):
+    p = tmp_path / "legacy.graphml"
+    p.write_text('<graphml><graph edgedefault="undirected"><node id="a"/><node id="b"/>'
+                 '<edge source="a" target="b"><data key="w">1</data></edge></graph></graphml>')
+    result = validate_graphml(p, allow_undeclared_keys=False)
+    assert not result.valid
+
+
+def test_cli_graph_and_experiment_commands(tmp_path, capsys):
+    from hv5.__main__ import main
+
+    dataset = tmp_path / "input.graphml"
+    dataset.write_text(graph_text('<edge source="a" target="b"><data key="w">1</data></edge>'))
+    assert main(["validate-graph", str(dataset)]) == 0
+    assert '"node_count": 2' in capsys.readouterr().out
+    root = tmp_path / "archive"
+    assert main(["experiment", "init", "--dataset", str(dataset), "--algorithm", "demo",
+                 "--seed", "9", "--id", "cli-test", "--archive-root", str(root)]) == 0
+    capsys.readouterr()
+    assert main(["experiment", "verify", "cli-test", "--archive-root", str(root)]) == 0
+    assert '"valid": true' in capsys.readouterr().out
+    assert main(["experiment", "show", "../escape", "--archive-root", str(root)]) == 2
+
+
+def test_manifest_rejects_path_traversal_id(tmp_path):
+    p = tmp_path / "input.graphml"
+    p.write_text(graph_text())
+    with pytest.raises(ValueError):
+        create_manifest(p, "demo", 1, experiment_id="../outside")
