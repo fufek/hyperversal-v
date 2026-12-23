@@ -29,7 +29,7 @@ def test_dispatch_isolates_provider_failures(monkeypatch):
 
     monkeypatch.setattr(search.importlib, "import_module", fake_import)
     report = search.federated_search(
-        providers=("mast", "noirlab"), ra=1.0, dec=2.0
+        providers=("mast", "noirlab"), ra=1.0, dec=2.0, object_name="M31"
     )
     assert report["archives"]["mast"]["status"] == "success"
     assert report["archives"]["noirlab"]["status"] == "error"
