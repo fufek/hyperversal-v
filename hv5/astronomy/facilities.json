@@ -1,0 +1,824 @@
+{
+  "schema_version": "1.0",
+  "description": "Curated starting registry of major astronomical observatories and their public data archive entry points. Not an exhaustive census of every telescope or instrument.",
+  "facilities": [
+    {
+      "id": "hubble",
+      "name": "Hubble Space Telescope",
+      "kind": "space",
+      "operator": "NASA/ESA/CSA",
+      "archive": [
+        "MAST"
+      ],
+      "wavelengths": [
+        "uv",
+        "optical",
+        "near_infrared"
+      ],
+      "products": [
+        "images",
+        "spectra",
+        "catalogs"
+      ],
+      "archive_url": "https://archive.stsci.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "jwst",
+      "name": "James Webb Space Telescope",
+      "kind": "space",
+      "operator": "NASA/ESA/CSA",
+      "archive": [
+        "MAST",
+        "ESA JWST Archive",
+        "CADC"
+      ],
+      "wavelengths": [
+        "near_infrared",
+        "mid_infrared"
+      ],
+      "products": [
+        "images",
+        "spectra",
+        "cubes"
+      ],
+      "archive_url": "https://archive.stsci.edu/jwst/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "roman",
+      "name": "Nancy Grace Roman Space Telescope",
+      "kind": "space",
+      "operator": "NASA",
+      "archive": [
+        "MAST"
+      ],
+      "wavelengths": [
+        "optical",
+        "near_infrared"
+      ],
+      "products": [
+        "images",
+        "catalogs"
+      ],
+      "archive_url": "https://archive.stsci.edu/roman/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "tess",
+      "name": "Transiting Exoplanet Survey Satellite",
+      "kind": "space",
+      "operator": "NASA",
+      "archive": [
+        "MAST"
+      ],
+      "wavelengths": [
+        "optical"
+      ],
+      "products": [
+        "light_curves",
+        "images"
+      ],
+      "archive_url": "https://archive.stsci.edu/missions-and-data/tess/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "kepler",
+      "name": "Kepler Space Telescope",
+      "kind": "space",
+      "operator": "NASA",
+      "archive": [
+        "MAST"
+      ],
+      "wavelengths": [
+        "optical"
+      ],
+      "products": [
+        "light_curves",
+        "images"
+      ],
+      "archive_url": "https://archive.stsci.edu/kepler/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "k2",
+      "name": "K2 Mission",
+      "kind": "space",
+      "operator": "NASA",
+      "archive": [
+        "MAST"
+      ],
+      "wavelengths": [
+        "optical"
+      ],
+      "products": [
+        "light_curves",
+        "images"
+      ],
+      "archive_url": "https://archive.stsci.edu/k2/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "chandra",
+      "name": "Chandra X-ray Observatory",
+      "kind": "space",
+      "operator": "NASA",
+      "archive": [
+        "HEASARC",
+        "Chandra Data Archive"
+      ],
+      "wavelengths": [
+        "x_ray"
+      ],
+      "products": [
+        "events",
+        "images",
+        "spectra"
+      ],
+      "archive_url": "https://cxc.harvard.edu/cda/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "xmm_newton",
+      "name": "XMM-Newton",
+      "kind": "space",
+      "operator": "ESA",
+      "archive": [
+        "HEASARC",
+        "XMM Science Archive"
+      ],
+      "wavelengths": [
+        "x_ray"
+      ],
+      "products": [
+        "events",
+        "images",
+        "spectra"
+      ],
+      "archive_url": "https://www.cosmos.esa.int/web/xmm-newton/xsa",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "fermi",
+      "name": "Fermi Gamma-ray Space Telescope",
+      "kind": "space",
+      "operator": "NASA",
+      "archive": [
+        "HEASARC",
+        "Fermi Science Support Center"
+      ],
+      "wavelengths": [
+        "gamma_ray"
+      ],
+      "products": [
+        "events",
+        "source_catalogs"
+      ],
+      "archive_url": "https://heasarc.gsfc.nasa.gov/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "swift",
+      "name": "Neil Gehrels Swift Observatory",
+      "kind": "space",
+      "operator": "NASA",
+      "archive": [
+        "HEASARC",
+        "UKSSDC"
+      ],
+      "wavelengths": [
+        "uv",
+        "x_ray",
+        "gamma_ray"
+      ],
+      "products": [
+        "events",
+        "images",
+        "spectra"
+      ],
+      "archive_url": "https://heasarc.gsfc.nasa.gov/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "nustar",
+      "name": "NuSTAR",
+      "kind": "space",
+      "operator": "NASA",
+      "archive": [
+        "HEASARC"
+      ],
+      "wavelengths": [
+        "hard_x_ray"
+      ],
+      "products": [
+        "events",
+        "images",
+        "spectra"
+      ],
+      "archive_url": "https://heasarc.gsfc.nasa.gov/",
+      "access_status": "vo_api"
+    },
+    {
+      "id": "nicer",
+      "name": "NICER",
+      "kind": "space",
+      "operator": "NASA",
+      "archive": [
+        "HEASARC"
+      ],
+      "wavelengths": [
+        "x_ray"
+      ],
+      "products": [
+        "timing",
+        "events",
+        "spectra"
+      ],
+      "archive_url": "https://heasarc.gsfc.nasa.gov/",
+      "access_status": "vo_api"
+    },
+    {
+      "id": "spitzer",
+      "name": "Spitzer Space Telescope",
+      "kind": "space",
+      "operator": "NASA",
+      "archive": [
+        "IRSA"
+      ],
+      "wavelengths": [
+        "infrared"
+      ],
+      "products": [
+        "images",
+        "spectra",
+        "catalogs"
+      ],
+      "archive_url": "https://irsa.ipac.caltech.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "wise",
+      "name": "Wide-field Infrared Survey Explorer (WISE)",
+      "kind": "space",
+      "operator": "NASA",
+      "archive": [
+        "IRSA"
+      ],
+      "wavelengths": [
+        "infrared"
+      ],
+      "products": [
+        "images",
+        "catalogs"
+      ],
+      "archive_url": "https://irsa.ipac.caltech.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "iras",
+      "name": "Infrared Astronomical Satellite (IRAS)",
+      "kind": "space",
+      "operator": "NASA/Netherlands/UK",
+      "archive": [
+        "IRSA"
+      ],
+      "wavelengths": [
+        "infrared"
+      ],
+      "products": [
+        "maps",
+        "catalogs"
+      ],
+      "archive_url": "https://irsa.ipac.caltech.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "planck",
+      "name": "Planck",
+      "kind": "space",
+      "operator": "ESA",
+      "archive": [
+        "IRSA",
+        "ESA Archives"
+      ],
+      "wavelengths": [
+        "microwave"
+      ],
+      "products": [
+        "maps",
+        "catalogs"
+      ],
+      "archive_url": "https://irsa.ipac.caltech.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "herschel",
+      "name": "Herschel Space Observatory",
+      "kind": "space",
+      "operator": "ESA",
+      "archive": [
+        "IRSA",
+        "ESA Archives"
+      ],
+      "wavelengths": [
+        "far_infrared",
+        "submillimeter"
+      ],
+      "products": [
+        "images",
+        "spectra",
+        "cubes"
+      ],
+      "archive_url": "https://irsa.ipac.caltech.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "euclid",
+      "name": "Euclid",
+      "kind": "space",
+      "operator": "ESA",
+      "archive": [
+        "ESA Archive",
+        "IRSA"
+      ],
+      "wavelengths": [
+        "optical",
+        "near_infrared"
+      ],
+      "products": [
+        "images",
+        "spectra",
+        "catalogs"
+      ],
+      "archive_url": "https://www.cosmos.esa.int/web/euclid",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "gaia",
+      "name": "Gaia",
+      "kind": "space",
+      "operator": "ESA",
+      "archive": [
+        "ESA Gaia Archive"
+      ],
+      "wavelengths": [
+        "optical",
+        "astrometry"
+      ],
+      "products": [
+        "catalogs",
+        "spectra",
+        "time_series"
+      ],
+      "archive_url": "https://gea.esac.esa.int/archive/",
+      "access_status": "tap"
+    },
+    {
+      "id": "alma",
+      "name": "Atacama Large Millimeter/submillimeter Array",
+      "kind": "ground",
+      "operator": "ESO;NRAO;NAOJ",
+      "archive": [
+        "ALMA Science Archive"
+      ],
+      "wavelengths": [
+        "millimeter",
+        "submillimeter"
+      ],
+      "products": [
+        "visibilities",
+        "cubes",
+        "images"
+      ],
+      "archive_url": "https://almascience.nrao.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "vlt",
+      "name": "Very Large Telescope (VLT)",
+      "kind": "ground",
+      "operator": "ESO",
+      "archive": [
+        "ESO Science Archive"
+      ],
+      "wavelengths": [
+        "optical",
+        "infrared"
+      ],
+      "products": [
+        "images",
+        "spectra"
+      ],
+      "archive_url": "https://archive.eso.org/",
+      "access_status": "ivoa_tap"
+    },
+    {
+      "id": "vlti",
+      "name": "Very Large Telescope Interferometer (VLTI)",
+      "kind": "ground",
+      "operator": "ESO",
+      "archive": [
+        "ESO Science Archive"
+      ],
+      "wavelengths": [
+        "optical",
+        "infrared"
+      ],
+      "products": [
+        "interferometry"
+      ],
+      "archive_url": "https://archive.eso.org/",
+      "access_status": "ivoa_tap"
+    },
+    {
+      "id": "eso_3p6",
+      "name": "ESO 3.6-m Telescope",
+      "kind": "ground",
+      "operator": "ESO",
+      "archive": [
+        "ESO Science Archive"
+      ],
+      "wavelengths": [
+        "optical",
+        "infrared"
+      ],
+      "products": [
+        "images",
+        "spectra"
+      ],
+      "archive_url": "https://archive.eso.org/",
+      "access_status": "ivoa_tap"
+    },
+    {
+      "id": "ntt",
+      "name": "New Technology Telescope (NTT)",
+      "kind": "ground",
+      "operator": "ESO",
+      "archive": [
+        "ESO Science Archive"
+      ],
+      "wavelengths": [
+        "optical",
+        "infrared"
+      ],
+      "products": [
+        "images",
+        "spectra"
+      ],
+      "archive_url": "https://archive.eso.org/",
+      "access_status": "ivoa_tap"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini North and South",
+      "kind": "ground",
+      "operator": "NOIRLab",
+      "archive": [
+        "NOIRLab Astro Data Archive"
+      ],
+      "wavelengths": [
+        "optical",
+        "infrared"
+      ],
+      "products": [
+        "images",
+        "spectra"
+      ],
+      "archive_url": "https://astroarchive.noirlab.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "ctio",
+      "name": "Cerro Tololo Inter-American Observatory",
+      "kind": "ground",
+      "operator": "NOIRLab",
+      "archive": [
+        "NOIRLab Astro Data Archive"
+      ],
+      "wavelengths": [
+        "optical",
+        "infrared"
+      ],
+      "products": [
+        "images",
+        "spectra"
+      ],
+      "archive_url": "https://astroarchive.noirlab.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "kpno",
+      "name": "Kitt Peak National Observatory",
+      "kind": "ground",
+      "operator": "NOIRLab",
+      "archive": [
+        "NOIRLab Astro Data Archive"
+      ],
+      "wavelengths": [
+        "optical",
+        "infrared"
+      ],
+      "products": [
+        "images",
+        "spectra"
+      ],
+      "archive_url": "https://astroarchive.noirlab.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "decam",
+      "name": "Dark Energy Camera (DECam)",
+      "kind": "ground",
+      "operator": "DOE;NOIRLab",
+      "archive": [
+        "NOIRLab Astro Data Archive"
+      ],
+      "wavelengths": [
+        "optical",
+        "near_infrared"
+      ],
+      "products": [
+        "images",
+        "catalogs"
+      ],
+      "archive_url": "https://astroarchive.noirlab.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "keck",
+      "name": "W. M. Keck Observatory",
+      "kind": "ground",
+      "operator": "Keck Observatory",
+      "archive": [
+        "Keck Observatory Archive"
+      ],
+      "wavelengths": [
+        "optical",
+        "infrared"
+      ],
+      "products": [
+        "images",
+        "spectra"
+      ],
+      "archive_url": "https://koa.ipac.caltech.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "subaru",
+      "name": "Subaru Telescope",
+      "kind": "ground",
+      "operator": "NAOJ",
+      "archive": [
+        "SMOKA",
+        "Subaru Telescope Archive"
+      ],
+      "wavelengths": [
+        "optical",
+        "infrared"
+      ],
+      "products": [
+        "images",
+        "spectra"
+      ],
+      "archive_url": "https://smoka.nao.ac.jp/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "sma",
+      "name": "Submillimeter Array",
+      "kind": "ground",
+      "operator": "SAO;ASIAA",
+      "archive": [
+        "SMA Archive"
+      ],
+      "wavelengths": [
+        "submillimeter"
+      ],
+      "products": [
+        "visibilities",
+        "spectra"
+      ],
+      "archive_url": "https://lweb.cfa.harvard.edu/sma/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "vla",
+      "name": "Karl G. Jansky Very Large Array",
+      "kind": "ground",
+      "operator": "NRAO",
+      "archive": [
+        "NRAO Science Data Archive"
+      ],
+      "wavelengths": [
+        "radio"
+      ],
+      "products": [
+        "visibilities",
+        "cubes",
+        "images"
+      ],
+      "archive_url": "https://data.nrao.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "vlba",
+      "name": "Very Long Baseline Array",
+      "kind": "ground",
+      "operator": "NRAO",
+      "archive": [
+        "NRAO Science Data Archive"
+      ],
+      "wavelengths": [
+        "radio"
+      ],
+      "products": [
+        "visibilities"
+      ],
+      "archive_url": "https://data.nrao.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "fast",
+      "name": "Five-hundred-meter Aperture Spherical Telescope",
+      "kind": "ground",
+      "operator": "NAOC",
+      "archive": [
+        "FAST data services"
+      ],
+      "wavelengths": [
+        "radio"
+      ],
+      "products": [
+        "spectra",
+        "time_series"
+      ],
+      "archive_url": "https://fast.bao.ac.cn/",
+      "access_status": "provider_portal"
+    },
+    {
+      "id": "effelsberg",
+      "name": "Effelsberg 100-m Radio Telescope",
+      "kind": "ground",
+      "operator": "MPIfR",
+      "archive": [
+        "MPIfR data services"
+      ],
+      "wavelengths": [
+        "radio"
+      ],
+      "products": [
+        "spectra",
+        "continuum"
+      ],
+      "archive_url": "https://www.mpifr-bonn.mpg.de/",
+      "access_status": "provider_portal"
+    },
+    {
+      "id": "lofar",
+      "name": "LOFAR",
+      "kind": "ground",
+      "operator": "ILT",
+      "archive": [
+        "LOFAR Long Term Archive"
+      ],
+      "wavelengths": [
+        "radio"
+      ],
+      "products": [
+        "visibilities",
+        "images"
+      ],
+      "archive_url": "https://lta.lofar.eu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "meerkat",
+      "name": "MeerKAT",
+      "kind": "ground",
+      "operator": "SARAO",
+      "archive": [
+        "SARAO Archive"
+      ],
+      "wavelengths": [
+        "radio"
+      ],
+      "products": [
+        "visibilities",
+        "images"
+      ],
+      "archive_url": "https://archive.sarao.ac.za/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "chime",
+      "name": "Canadian Hydrogen Intensity Mapping Experiment",
+      "kind": "ground",
+      "operator": "CHIME Collaboration",
+      "archive": [
+        "CHIME data releases"
+      ],
+      "wavelengths": [
+        "radio"
+      ],
+      "products": [
+        "time_series",
+        "maps"
+      ],
+      "archive_url": "https://www.chime-frb.ca/",
+      "access_status": "data_release"
+    },
+    {
+      "id": "panstarrs",
+      "name": "Pan-STARRS",
+      "kind": "ground",
+      "operator": "University of Hawaii",
+      "archive": [
+        "MAST"
+      ],
+      "wavelengths": [
+        "optical"
+      ],
+      "products": [
+        "images",
+        "catalogs"
+      ],
+      "archive_url": "https://archive.stsci.edu/panstarrs/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "ztf",
+      "name": "Zwicky Transient Facility",
+      "kind": "ground",
+      "operator": "Caltech;IPAC",
+      "archive": [
+        "IRSA"
+      ],
+      "wavelengths": [
+        "optical"
+      ],
+      "products": [
+        "time_series",
+        "images",
+        "catalogs"
+      ],
+      "archive_url": "https://irsa.ipac.caltech.edu/",
+      "access_status": "archive_api"
+    },
+    {
+      "id": "rubin",
+      "name": "Vera C. Rubin Observatory",
+      "kind": "ground",
+      "operator": "NSF;DOE",
+      "archive": [
+        "Rubin Science Platform"
+      ],
+      "wavelengths": [
+        "optical"
+      ],
+      "products": [
+        "images",
+        "catalogs",
+        "time_series"
+      ],
+      "archive_url": "https://rubinobservatory.org/",
+      "access_status": "planned"
+    },
+    {
+      "id": "lsst",
+      "name": "Legacy Survey of Space and Time",
+      "kind": "ground",
+      "operator": "Vera C. Rubin Observatory",
+      "archive": [
+        "Rubin Science Platform"
+      ],
+      "wavelengths": [
+        "optical"
+      ],
+      "products": [
+        "images",
+        "catalogs",
+        "time_series"
+      ],
+      "archive_url": "https://rubinobservatory.org/",
+      "access_status": "planned"
+    },
+    {
+      "id": "ska",
+      "name": "Square Kilometre Array",
+      "kind": "ground",
+      "operator": "SKAO",
+      "archive": [
+        "SKAO Science Archive"
+      ],
+      "wavelengths": [
+        "radio"
+      ],
+      "products": [
+        "visibilities",
+        "cubes"
+      ],
+      "archive_url": "https://www.skao.int/",
+      "access_status": "planned"
+    }
+  ]
+}

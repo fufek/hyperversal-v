@@ -14,6 +14,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=7.4"]
+voyager = ["cdflib>=1.3.6"]
 
 [project.scripts]
 hv5 = "hv5.__main__:main"
@@ -28,6 +29,8 @@ hv5-data = "hv5.data.worldbank:main"
 hv5-dialectic = "hv5.research.dialectic:main"
 hv5-dialectic-experiment = "hv5.research.dialectical_experiments:main"
 hv5-philosophical-critique = "hv5.research.philosophical_critique:main"
+hv5-voyager = "hv5.voyager.cli:main"
+hv5-astro = "hv5.astronomy.catalog:main"
 
 [tool.setuptools.packages.find]
 include = ["hv5*"]
@@ -35,3 +38,6 @@ include = ["hv5*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.setuptools.package-data]
+"hv5.astronomy" = ["facilities.json"]

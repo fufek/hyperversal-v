@@ -121,3 +121,18 @@ hv5-philosophical-critique --self-test \
 ```
 
 These are question-generating frameworks, not impersonations of historical philosophers or automated verdicts. In particular, the Freudian-inspired lens is not clinical and must not diagnose people or infer private unconscious motives. A question is not a finding; every suspected flaw requires evidence and review. See [Philosophical Adversarial Review](docs/PHILOSOPHICAL_CRITIQUE.md).
+
+
+## Astronomy observatory and telescope registry
+
+HYPERVERSAL includes a curated catalog of major space- and ground-based observatories, archive providers, wavelength domains, and common data products. Search it with:
+
+```bash
+hv5-astro
+hv5-astro --kind space
+hv5-astro --kind ground --wavelength radio
+hv5-astro "James Webb"
+hv5-astro ALMA --json
+```
+
+See [Astronomy Observatories and Data Archives](docs/ASTRONOMY_OBSERVATORIES.md). The registry is a discovery layer, not a claim that every archive connector or telescope-control interface is already implemented. It distinguishes official archive entry points from planned adapters and preserves the boundary between public science-data access and live observatory control.
