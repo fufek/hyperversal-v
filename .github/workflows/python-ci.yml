@@ -82,6 +82,10 @@ jobs:
           JSON
           hv5-philosophical-critique "$RUNNER_TEMP/philosophical-case.json" --output "$RUNNER_TEMP/philosophical-review.json"
           python -c "import json, pathlib; d=json.loads(pathlib.Path('$RUNNER_TEMP/philosophical-review.json').read_text()); ids={x['lens_id'] for x in d['critique_lenses']}; assert {'freudian','kantian','nietzschean','socratic','popperian','humean'} <= ids; assert d['overall_verdict']=='undetermined_pending_evidence_and_human_review'"
+      - name: Run autonomous philosophical framework self-test
+        run: |
+          hv5-philosophical-critique --self-test --output "$RUNNER_TEMP/philosophical-self-test.json"
+          python -c "import json, pathlib; d=json.loads(pathlib.Path('$RUNNER_TEMP/philosophical-self-test.json').read_text()); assert d['status']=='passed', d; assert d['passed_checks']==d['total_checks']==8"
 
       - name: Execute research data analyzer smoke test
         run: |
