@@ -43,3 +43,9 @@ jobs:
         run: |
           python scripts/run_autonomy_cycle.py --output-dir "$RUNNER_TEMP/hv5-autonomy-smoke" --seed 42
           python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'hv5-autonomy-smoke', 'run_report.json'); d=json.load(open(p, encoding='utf-8')); assert d['result']['promoted'] is True; assert d['kind'] == 'bounded-autonomy-demo'"
+      - name: Execute all real-problem benchmark demonstrations
+        run: |
+          for problem in maxcut knapsack parallel-tempering; do
+            python -m hv5.benchmarks.runner --problem "$problem" --seed 42 --output-dir "$RUNNER_TEMP/hv5-benchmarks" --population-size 4 --generations 2 --evaluation-budget 12
+          done
+          python -c "import json, pathlib; root=pathlib.Path('$RUNNER_TEMP/hv5-benchmarks/runs'); names=('maxcut','knapsack','parallel-tempering'); reports=[json.loads((root/f'{name}-42.json').read_text()) for name in names]; assert all(r['kind']=='real-problem-benchmark-evolution' for r in reports)"
