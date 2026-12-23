@@ -48,7 +48,7 @@ jobs:
         id: evolve
         working-directory: ${{ runner.temp }}/hv5-source
         env:
-          RUN_SEED: ${{ inputs.seed || '42' }}
+          RUN_SEED: ${{ github.event.inputs.seed || '42' }}
           RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
