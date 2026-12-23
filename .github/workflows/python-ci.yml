@@ -53,3 +53,7 @@ jobs:
         run: |
           python -m hv5.research.maxcut_study --vertices 8 --instances 2 --seed 42 --annealing-iterations 100 --tabu-iterations 50 --output "$RUNNER_TEMP/maxcut-study.json"
           python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'maxcut-study.json'); d=json.load(open(p, encoding='utf-8')); assert len(d['records']) == 2; assert set(d['summary']) == {'simulated_annealing', 'tabu_search'}"
+      - name: Execute P vs NP exploratory SAT study
+        run: |
+          python -m hv5.research.millennium.p_vs_np_study --min-pigeons 2 --max-pigeons 7 --output "$RUNNER_TEMP/p-vs-np-study.json"
+          python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'p-vs-np-study.json'); d=json.load(open(p, encoding='utf-8')); assert all(r['expectation_matches'] for r in d['records']); assert len(d['records']) == 6"
