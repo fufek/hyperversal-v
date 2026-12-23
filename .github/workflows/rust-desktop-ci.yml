@@ -33,7 +33,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Test shared core
         working-directory: source/desktop
-        run: cargo test -p hyperversal-desktop-core
+        run: cargo test --workspace
 
   native-frontends:
     runs-on: ubuntu-latest
