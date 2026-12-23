@@ -116,3 +116,11 @@ jobs:
           JSON
           hv5-world-compare "$RUNNER_TEMP/world-baseline.json" "$RUNNER_TEMP/world-alternative.json" --output "$RUNNER_TEMP/world-diff.json"
           python -c "import json, pathlib; d=json.loads(pathlib.Path('$RUNNER_TEMP/world-diff.json').read_text()); assert d['comparison_status']=='assumption_diff_only'; assert d['changed_parameter_count']==1"
+
+      - name: Generate and archive autonomous research plan
+        run: |
+          cat > "$RUNNER_TEMP/research-request.json" <<'JSON'
+          {"topic":"Origins of cellular life","domain":"biology","candidate_hypotheses":["Mechanism A explains observation X.","Mechanism B explains observation X."]}
+          JSON
+          hv5-research-plan "$RUNNER_TEMP/research-request.json" --output "$RUNNER_TEMP/research-plan.json"
+          python -c "import json, pathlib; p=json.loads(pathlib.Path('$RUNNER_TEMP/research-plan.json').read_text()); assert p['status']=='planned_not_executed'; assert len(p['questions']) >= 4; assert len(p['search_plan']) == 3; assert all(x['status']=='proposed_not_executed' for x in p['search_plan'])"
