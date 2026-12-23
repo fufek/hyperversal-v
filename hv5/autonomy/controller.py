@@ -155,9 +155,34 @@ def run_evolution_cycle(
     )
     root = Path(output_dir)
     history_path = root / "history" / f"{name}-{seed}-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')}.json"
+    active_path = root / "profiles" / f"{name}.json"
+    if promoted and active_path.exists():
+        try:
+            active_profile = json.loads(active_path.read_text(encoding="utf-8"))
+            active_fitness = float(active_profile["fitness"])
+        except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
+            promoted = False
+            reason = "existing_active_profile_is_invalid"
+        else:
+            if not math.isfinite(active_fitness) or candidate_confirm <= active_fitness:
+                promoted = False
+                reason = "candidate_not_better_than_active_profile"
+        result = AutonomyResult(
+            profile_name=result.profile_name,
+            baseline_parameters=result.baseline_parameters,
+            candidate_parameters=result.candidate_parameters,
+            search_fitness=result.search_fitness,
+            baseline_confirmation=result.baseline_confirmation,
+            candidate_confirmation=result.candidate_confirmation,
+            promoted=promoted,
+            reason=reason,
+            evaluations=result.evaluations,
+            generations_completed=result.generations_completed,
+            seed=result.seed,
+            created_at=result.created_at,
+        )
     _atomic_json(history_path, result.to_dict(), overwrite=False)
     if promoted:
-        active_path = root / "profiles" / f"{name}.json"
         profile_payload = {
             "schema_version": "1.0",
             "profile_name": name,
