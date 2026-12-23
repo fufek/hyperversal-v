@@ -1,0 +1,61 @@
+name: Rust desktop CI
+
+on:
+  pull_request:
+    branches: [integration/consolidated]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/rust-desktop-ci.yml"
+  push:
+    branches: [feature/rust-qt-gtk-desktop]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/rust-desktop-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shared-core:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download repository archive (SHA-256 Git repository compatibility)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}" \
+            -o source.tar.gz
+          mkdir source
+          tar -xzf source.tar.gz --strip-components=1 -C source
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test shared core
+        working-directory: source/desktop
+        run: cargo test -p hyperversal-desktop-core
+
+  native-frontends:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install native GUI development libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-4-dev qtbase5-dev qtdeclarative5-dev qtquickcontrols2-5-dev
+      - name: Download repository archive (SHA-256 Git repository compatibility)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}" \
+            -o source.tar.gz
+          mkdir source
+          tar -xzf source.tar.gz --strip-components=1 -C source
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compile GTK frontend
+        working-directory: source/desktop
+        run: cargo check -p hyperversal-gtk
+      - name: Compile Qt frontend
+        working-directory: source/desktop
+        run: cargo check -p hyperversal-qt
