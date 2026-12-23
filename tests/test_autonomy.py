@@ -69,3 +69,25 @@ def test_profile_name_path_traversal_rejected(tmp_path):
                             family="demo", baseline=(0, 0),
                             bounds=((0, 5), (0, 5)), quality_gate=lambda h: True,
                             output_dir=tmp_path)
+
+
+def test_autonomy_never_replaces_a_better_active_profile(tmp_path):
+    config = EvolutionConfig(population_size=10, generations=8,
+                             elite_count=2, evaluation_budget=80)
+    run_evolution_cycle(
+        objective, confirmation, profile_name="stable", family="demo",
+        baseline=(0, 0), bounds=((0, 5), (0, 5)), seed=19,
+        evolution_config=config, quality_gate=lambda candidate: True,
+        output_dir=tmp_path,
+    )
+    before = json.loads((tmp_path / "profiles" / "stable.json").read_text())
+    result = run_evolution_cycle(
+        objective, confirmation, profile_name="stable", family="demo",
+        baseline=(4, 2), bounds=((0, 5), (0, 5)), seed=20,
+        evolution_config=config, quality_gate=lambda candidate: True,
+        output_dir=tmp_path,
+    )
+    after = json.loads((tmp_path / "profiles" / "stable.json").read_text())
+    assert not result.promoted
+    assert result.reason == "candidate_not_better_than_active_profile"
+    assert after == before
