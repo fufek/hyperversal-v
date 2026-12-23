@@ -168,10 +168,15 @@ def validate_unit_report(data: Any, *, expected_unit_id: str | None = None) -> l
     for field in ("outputs", "checks", "limitations"):
         if not isinstance(data.get(field), list):
             errors.append(f"{field} must be an array")
+    failed_checks = False
     if isinstance(data.get("checks"), list):
         for index, check in enumerate(data["checks"]):
             if not isinstance(check, dict) or not isinstance(check.get("name"), str) or check.get("status") not in {"passed", "failed", "skipped"}:
                 errors.append(f"checks[{index}] must contain a name and a valid status")
+            elif check.get("status") == "failed":
+                failed_checks = True
+    if data.get("status") == "success" and failed_checks:
+        errors.append("a successful report cannot contain failed checks")
     for field in ("started_at", "finished_at", "next_step"):
         if not isinstance(data.get(field), str) or not data[field].strip():
             errors.append(f"{field} must be a non-empty string")
