@@ -40,4 +40,4 @@ def test_benchmark_evolution_writes_auditable_report(problem, tmp_path):
     assert report["confirmation_seed"] == 10009
     assert report["quality_gate_seed"] == 20009
     saved = json.loads((tmp_path / "runs" / f"{problem}-9.json").read_text())
-    assert saved == report
+    assert saved == json.loads(json.dumps(report))
