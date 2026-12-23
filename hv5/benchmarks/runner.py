@@ -30,6 +30,8 @@ def _demo_adapter(name: str):
 def run_benchmark(problem: str, *, seed: int = 42, output_dir: str | Path = "research/autonomy/benchmarks",
                   population_size: int = 6, generations: int = 5, evaluation_budget: int = 40):
     adapter = _demo_adapter(problem)
+    if population_size < 2:
+        raise ValueError("population_size must be >= 2")
     config = EvolutionConfig(population_size=population_size, generations=generations,
         elite_count=max(1, population_size // 3), evaluation_budget=evaluation_budget,
         mutation_probability=0.35)
@@ -39,7 +41,7 @@ def run_benchmark(problem: str, *, seed: int = 42, output_dir: str | Path = "res
         profile_name=f"{problem}-demo", family=adapter.family,
         baseline=adapter.baseline_parameters, bounds=adapter.bounds, seed=seed,
         evolution_config=config,
-        promotion_policy=PromotionPolicy(minimum_improvement=0.0, require_quality_gate=True),
+        promotion_policy=PromotionPolicy(minimum_improvement=1e-9, require_quality_gate=True),
         quality_gate=lambda h: adapter.quality_gate(h.parameters, seed + 20_000),
         output_dir=output_dir)
     report = {"kind": "real-problem-benchmark-evolution", "problem": problem,
