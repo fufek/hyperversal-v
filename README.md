@@ -121,3 +121,15 @@ hv5-philosophical-critique --self-test \
 ```
 
 These are question-generating frameworks, not impersonations of historical philosophers or automated verdicts. In particular, the Freudian-inspired lens is not clinical and must not diagnose people or infer private unconscious motives. A question is not a finding; every suspected flaw requires evidence and review. See [Philosophical Adversarial Review](docs/PHILOSOPHICAL_CRITIQUE.md).
+
+
+## Global knowledge and alternative-world research
+
+HYPERVERSAL is being extended toward a provenance-aware scientific knowledge ledger and explicit counterfactual model research. The first contracts validate sourced knowledge records and compare declared baseline/alternative assumptions:
+
+```bash
+hv5-knowledge-validate path/to/knowledge-record.json
+hv5-world-compare path/to/baseline.json path/to/alternative-world.json
+```
+
+See [Global Knowledge and Alternative-World Research Architecture](docs/KNOWLEDGE_AND_ALTERNATIVE_WORLDS.md). These tools validate record structure and assumption differences; they do not claim complete coverage of human knowledge, scientific truth, physical possibility, or the existence of other universes. Physics (A32) and biology (A33) are registered research tracks still in backlog pending domain-specific models, data, tests and independent review.
