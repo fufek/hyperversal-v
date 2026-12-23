@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .archive import VoyagerArchive
 from .ingest import ingest_csv, numeric_summary
+from .cdf_ingest import ingest_cdf
 from .link import LinkConfig, LinkEmulator
 
 
@@ -30,6 +31,16 @@ def main() -> int:
     ingest.add_argument("--license-note", required=True)
     ingest.add_argument("--dataset-id", required=True)
     ingest.add_argument("--archive", type=Path, required=True)
+
+    cdf = sub.add_parser("ingest-cdf", help="ingest a local NASA CDF file with provenance and metadata")
+    cdf.add_argument("file", type=Path)
+    cdf.add_argument("--source-url", required=True)
+    cdf.add_argument("--retrieved-at", required=True, help="ISO-8601 retrieval timestamp")
+    cdf.add_argument("--license-note", required=True)
+    cdf.add_argument("--dataset-id", required=True)
+    cdf.add_argument("--archive", type=Path, required=True)
+    cdf.add_argument("--max-records", type=int, help="explicit per-variable record limit; omit to ingest all records")
+    cdf.add_argument("--variable", action="append", dest="variables", help="CDF variable to ingest; repeat to select multiple")
 
     verify = sub.add_parser("verify", help="verify a Voyager JSONL archive")
     verify.add_argument("archive", type=Path)
@@ -86,6 +97,16 @@ def main() -> int:
             "rows": dataset["rows"],
             "numeric_summary": numeric_summary(dataset),
         }
+        report["archive_record_hash"] = VoyagerArchive(args.archive).append(report)
+        print(json.dumps(report, indent=2, sort_keys=True))
+        return 0
+
+    if args.command == "ingest-cdf":
+        report = ingest_cdf(
+            args.file, source_url=args.source_url, retrieved_at=args.retrieved_at,
+            license_note=args.license_note, dataset_id=args.dataset_id,
+            max_records=args.max_records, variables=args.variables,
+        )
         report["archive_record_hash"] = VoyagerArchive(args.archive).append(report)
         print(json.dumps(report, indent=2, sort_keys=True))
         return 0
