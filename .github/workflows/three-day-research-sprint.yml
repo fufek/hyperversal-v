@@ -129,7 +129,7 @@ jobs:
           assert result["yang_mills_u1"]["gauge_invariant_within_tolerance"]
           out = Path("research/results/daily")
           out.mkdir(parents=True, exist_ok=True)
-          (out / "finite_domain_checks.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n")
+          (out / "finite_domain_checks.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
           PY
 
       - name: Create manifest and Markdown report
