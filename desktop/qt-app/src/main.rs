@@ -31,7 +31,7 @@ struct ResearchBackend {
 fn main() {
     qml_register_type::<ResearchBackend>(cstr!("Hyperversal"), 1, 0, cstr!("ResearchBackend"));
     let modules = MODULES.iter().map(|m| format!(
-        "                ListItem {{ code: \"{}\"; title: \"{}\"; detail: \"{}\"; state: \"{}\" }}",
+        "                ListElement {{ code: \"{}\"; title: \"{}\"; detail: \"{}\"; state: \"{}\" }}",
         m.id, m.name, m.description, m.state
     )).collect::<Vec<_>>().join("\n");
     let qml = format!(r#"
@@ -72,7 +72,7 @@ ApplicationWindow {{
             model: ListModel {{
 {modules}
             }}
-            delegate: ListItem {{ code: model.code; title: model.title; detail: model.detail; state: model.state }}
+            delegate: ListElement {{ code: model.code; title: model.title; detail: model.detail; state: model.state }}
         }}
         Label {{ text: "Reproducible Max-Cut experiment"; color: "#f1f5f9"; font.pixelSize: 19; font.bold: true }}
         RowLayout {{
