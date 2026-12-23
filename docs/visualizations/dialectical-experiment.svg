@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+<title id="title">HYPERVERSAL dialectical experiment workflow</title><desc id="desc">A workflow from research question through competing hypotheses, bounded experiments, exact reference comparison, falsification and evidence archive.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101827"/><stop offset="1" stop-color="#1b2940"/></linearGradient><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L9 3 L0 6" fill="#9fb4d0"/></marker><style>text{font-family:Inter,Arial,sans-serif;fill:#edf4ff}.h{font-size:30px;font-weight:700}.s{font-size:17px;fill:#b9c9df}.t{font-size:20px;font-weight:650}.b{font-size:15px;fill:#d7e3f3}.node{fill:#243750;stroke:#7692b5;stroke-width:2}.hyp{fill:#233c55;stroke:#62b7e8;stroke-width:2}.test{fill:#403750;stroke:#c49ae8;stroke-width:2}.archive{fill:#23453e;stroke:#73c9a8;stroke-width:2}.arrow{stroke:#9fb4d0;stroke-width:3;fill:none;marker-end:url(#arr)}</style></defs>
+<rect width="1200" height="680" rx="24" fill="url(#bg)"/>
+<text x="60" y="65" class="h">HYPERVERSAL · Eksperyment dialektyczny</text><text x="60" y="98" class="s">Od sprzecznych hipotez do ograniczonego, sprawdzalnego wyniku</text>
+<rect class="node" x="60" y="235" width="190" height="130" rx="16"/><text class="t" x="155" y="280" text-anchor="middle">Pytanie</text><text class="b" x="155" y="310" text-anchor="middle">badawcze</text><text class="b" x="155" y="336" text-anchor="middle">i zakres testu</text>
+<path class="arrow" d="M250 300 H315"/>
+<rect class="hyp" x="325" y="145" width="235" height="125" rx="16"/><text class="t" x="442" y="190" text-anchor="middle">Teza</text><text class="b" x="442" y="220" text-anchor="middle">Hipoteza A</text><text class="b" x="442" y="244" text-anchor="middle">przewidywanie</text>
+<rect class="hyp" x="325" y="340" width="235" height="125" rx="16"/><text class="t" x="442" y="385" text-anchor="middle">Antyteza</text><text class="b" x="442" y="415" text-anchor="middle">Hipoteza B</text><text class="b" x="442" y="439" text-anchor="middle">konkurencyjne przewidywanie</text>
+<path class="arrow" d="M560 208 H635 V290 H680"/><path class="arrow" d="M560 402 H635 V320 H680"/>
+<rect class="test" x="690" y="235" width="220" height="145" rx="16"/><text class="t" x="800" y="280" text-anchor="middle">Eksperyment</text><text class="b" x="800" y="312" text-anchor="middle">te same instancje</text><text class="b" x="800" y="337" text-anchor="middle">ustalone parametry</text><text class="b" x="800" y="362" text-anchor="middle">seed + konfiguracja</text>
+<path class="arrow" d="M910 307 H965"/>
+<rect class="archive" x="975" y="215" width="175" height="185" rx="16"/><text class="t" x="1062" y="260" text-anchor="middle">Ocena</text><text class="b" x="1062" y="292" text-anchor="middle">wynik vs.</text><text class="b" x="1062" y="317" text-anchor="middle">referencja</text><text class="b" x="1062" y="342" text-anchor="middle">próba obalenia</text><text class="b" x="1062" y="367" text-anchor="middle">archiwum + hash</text>
+<path class="arrow" d="M1062 400 V500 H800 V435"/>
+<text class="s" x="600" y="545" text-anchor="middle">Wynik może wspierać hipotezę, osłabić ją albo pozostać nierozstrzygający.</text>
+<text class="s" x="600" y="580" text-anchor="middle">Ograniczone eksperymenty nie stanowią automatycznie dowodu ogólnego.</text>
+<text class="b" x="60" y="640">Schemat procesu · nie przedstawia wyników konkretnego uruchomienia</text>
+</svg>
