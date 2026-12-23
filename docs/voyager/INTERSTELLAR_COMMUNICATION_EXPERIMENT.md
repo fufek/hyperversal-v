@@ -81,3 +81,60 @@ Sources:
 - https://www.nasa.gov/directorates/somd/space-communications-navigation-program/contact-scan/
 
 The date 2026-12-19 is personally significant to the project contributor as their name day. The coincidence with the first science-data arrival is recorded as a personal project motivation only; it is not evidence that the spacecraft received a personal message.
+
+
+## Expanded channel model
+
+The `hv5.voyager.channel` module adds a reproducible stop-and-wait channel experiment:
+
+- Caller-supplied bit-error rate (BER), frame overhead, retry budget and random seed.
+- Per-frame corruption probability derived from the assumed independent bit-error model.
+- Retransmission accounting and elapsed-time estimate including round-trip propagation.
+- Exact reassembly only when all packets arrive.
+- Explicit ideal-ACK assumptions: acknowledgements consume no modeled bits, have no processing delay and are never lost.
+
+Example:
+
+```python
+from hv5.voyager.channel import ChannelProfile, simulate_noisy_channel
+from hv5.voyager.interstellar_comms import LinkProfile
+
+result = simulate_noisy_channel(
+    b"HYPERVERSAL: hello from Earth",
+    LinkProfile(
+        spacecraft="Voyager 1",
+        one_way_light_time_seconds=86400.0,
+        bitrate_bps=160.0,
+        max_payload_bytes=128,
+    ),
+    ChannelProfile(
+        bit_error_rate=1e-7,  # hypothetical; not a measured Voyager BER
+        frame_overhead_bytes=8,
+        max_retries=3,
+        random_seed=20261219,
+    ),
+)
+```
+
+The example values are illustrative scenario assumptions. In particular, BER is not an observed Voyager channel measurement, and 86,400 seconds is a rounded one-light-day reference, not a current ephemeris result. NASA reported that Voyager 1 reached one light-day from Earth on 2026-11-18. NASA's interstellar-science page describes science data return at 160 bit/s in real time and an average of 6–8 hours of DSN tracking per spacecraft per day. These facts motivate scenarios but do not establish a guaranteed continuous contact window or identical current operating parameters for every pass.
+
+## Authoritative reference data and ephemeris
+
+Use the JPL Horizons API for dated geometry rather than hard-coding a present-day distance or light time:
+
+- Voyager 1 Horizons object ID: `-31`.
+- Voyager 2 Horizons object ID: `-32`.
+- Horizons trajectories are documented as available through 2049.
+- API documentation: https://ssd-api.jpl.nasa.gov/doc/horizons.html
+- Object/time-span reference: https://ssd.jpl.nasa.gov/horizons/news.html
+
+Every imported ephemeris record should preserve the exact request parameters, UTC epoch, target ID, observer/center, time scale, units, raw response, retrieval timestamp and SHA-256 digest. Do not silently substitute a different time scale, observer center or output quantity. A live API fetcher should be a separate, opt-in data acquisition component; the deterministic simulator itself remains offline.
+
+## Mission-specific facts used as model boundaries
+
+- NASA's Voyager interstellar-science page states that science data are returned in real time at 160 bit/s and that the DSN provides an average of 6–8 hours of real-time tracking per spacecraft per day: https://science.nasa.gov/mission/voyager/interstellar-science/
+- NASA reported Voyager 1's one-light-day milestone on 2026-11-18: https://science.nasa.gov/mission/voyager/voyager-1/voyager-1-what-is-a-light-day/
+- NASA reported on 2026-12-22 that Voyager 1 science data transmission resumed on 2026-12-17 and the first science data reached the DSN on 2026-12-19: https://science.nasa.gov/blogs/voyager/2026/12/22/nasas-voyager-1-returns-science-data-to-earth-again/
+- NASA's instrument overview gives additional historical/mission-context rates and frequency bands; these vary by operating mode and should not be collapsed into one universal bitrate: https://science.nasa.gov/mission/voyager/instruments/
+
+The model must label each value as one of: `measured`, `officially_published_reference`, `scenario_assumption`, or `derived`. Do not label an illustrative BER, retry policy, contact window, or framing overhead as measured mission data.
