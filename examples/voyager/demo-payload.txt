@@ -1,0 +1,4 @@
+HYPERVERSAL VOYAGER GROUND-SIDE SIMULATOR
+Demonstration payload only; not spacecraft telemetry.
+Experiment: link throughput and propagation delay.
+Dataset class: synthetic text fixture.
