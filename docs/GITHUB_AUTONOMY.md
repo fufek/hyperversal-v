@@ -22,12 +22,16 @@ anything. A human must review and merge every generated PR.
 
 ## Triggering
 
-- Pushes to the integration branch `feature/github-autonomous-evolution` run an end-to-end integration cycle and open a results PR against `feature/reproducible-research-core`.
+- Pushes to the integration branch `feature/github-autonomous-evolution` run an end-to-end integration cycle. The workflow publishes a dedicated results branch and attempts to open a PR against `feature/reproducible-research-core`.
 - Manual: Actions → Autonomous Evolution → Run workflow.
 - Scheduled: once weekly (Monday at 04:23 UTC).
 - The run has a 15-minute timeout, an 80-call search budget, and serialized
   concurrency. GitHub token permissions are limited to repository contents and
   pull requests.
+
+## Repository permission required for automatic PR creation
+
+The workflow token has `contents: write` and `pull-requests: write`, but GitHub also enforces a repository-level Actions policy. If the run reports that Actions is not permitted to create PRs, enable **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests**. Until then, each run still publishes its report/profile/history branch; a maintainer can open the review PR manually.
 
 ## Next engineering gate
 
