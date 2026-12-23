@@ -15,6 +15,7 @@ def _write_run(tmp_path):
     }
     maxcut = {
         "records": [{
+            "instance": "fixture-1", "vertices": 3, "edges": 2,
             "exact_optimum": 5.0,
             "algorithms": {
                 "tabu_search": {
@@ -102,4 +103,33 @@ def test_rejects_path_traversal_in_manifest(tmp_path):
 def test_missing_manifest_fails_closed(tmp_path):
     report = verify_run(tmp_path)
     assert report["verified"] is False
-    assert report["errors"] == ["manifest.json is missing"]
+    assert report["errors"] == ["manifest.json is missing or is not a regular file"]
+
+
+def test_rejects_missing_required_track_even_if_remaining_hashes_match(tmp_path):
+    root = _write_run(tmp_path)
+    manifest_path = root / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    del manifest["datasets_sha256"]["finite_domain_checks.json"]
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    report = verify_run(root)
+    assert report["verified"] is False
+    assert any("required research dataset is not listed" in error for error in report["errors"])
+
+
+def test_rejects_pigeonhole_expectation_mismatch_even_with_valid_hash(tmp_path):
+    root = _write_run(tmp_path)
+    path = root / "p_vs_np.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["records"][0]["expected_satisfiable"] = True
+    data["records"][0]["satisfiable"] = True
+    data["records"][0]["expectation_matches"] = True
+    payload = (json.dumps(data, sort_keys=True, indent=2) + "\n").encode()
+    path.write_bytes(payload)
+    manifest_path = root / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["datasets_sha256"]["p_vs_np.json"] = hashlib.sha256(payload).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    report = verify_run(root)
+    assert report["verified"] is False
+    assert any("pigeonhole principle" in error for error in report["errors"])
