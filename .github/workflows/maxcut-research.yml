@@ -1,0 +1,65 @@
+name: Max-Cut Research
+
+on:
+  push:
+    branches: [research/maxcut-algorithm-study]
+  workflow_dispatch:
+    inputs:
+      vertices:
+        description: "Graph vertices (exact solver capped at 20)"
+        required: false
+        default: "14"
+      instances:
+        description: "Number of seeded graph instances"
+        required: false
+        default: "5"
+      seed:
+        description: "Base random seed"
+        required: false
+        default: "2026"
+
+permissions:
+  contents: read
+
+jobs:
+  run-study:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/hyperversal-v.tar.gz"
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \
+            --output "$archive"
+          mkdir -p "$GITHUB_WORKSPACE"
+          tar -xzf "$archive" --strip-components=1 -C "$GITHUB_WORKSPACE"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install .
+      - name: Run exact-reference study
+        env:
+          VERTICES: ${{ github.event.inputs.vertices || '14' }}
+          INSTANCES: ${{ github.event.inputs.instances || '5' }}
+          SEED: ${{ github.event.inputs.seed || '2026' }}
+        run: |
+          python -m hv5.research.maxcut_study \
+            --vertices "$VERTICES" \
+            --instances "$INSTANCES" \
+            --seed "$SEED" \
+            --output "$RUNNER_TEMP/maxcut_exact_reference.json"
+      - name: Publish research report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: maxcut-exact-reference-${{ github.run_id }}
+          path: ${{ runner.temp }}/maxcut_exact_reference.json
+          if-no-files-found: error
+          retention-days: 90
