@@ -122,7 +122,7 @@ def _check_finite_domain(data: Any) -> list[str]:
                 errors.append(f"Navier-Stokes diagnostic {key} must be finite numeric data")
     ym = data.get("yang_mills_u1")
     if isinstance(ym, dict):
-        before, after = ym.get("wilson_action_before"), ym.get("wilson_action_after")
+        before = ym.get("wilson_action_before")\n        after = ym.get("wilson_action_after_gauge_transform", ym.get("wilson_action_after"))
         if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in (before, after)):
             errors.append("Yang-Mills fixture Wilson actions must be finite")
         elif ym.get("gauge_invariant_within_tolerance") is True and not math.isclose(before, after, rel_tol=1e-8, abs_tol=1e-8):
