@@ -1,0 +1,16 @@
+{
+  "file": "data/cli_sherrington_kirkpatrick.graphml",
+  "vertices": 64,
+  "edges": 2016,
+  "pt_score": 1024,
+  "pt_ms": 3.83,
+  "replicas": 8,
+  "curve": [
+    {"temp": 0.3, "score": 1024, "energy_per_spin": -16.0, "magnetization": 0.0},
+    {"temp": 0.7, "score": 1024, "energy_per_spin": -16.0, "magnetization": 0.0},
+    {"temp": 1.2, "score": 1024, "energy_per_spin": -16.0, "magnetization": 0.0},
+    {"temp": 1.8, "score": 1024, "energy_per_spin": -16.0, "magnetization": 0.0},
+    {"temp": 2.5, "score": 1024, "energy_per_spin": -16.0, "magnetization": 0.0},
+    {"temp": 3.5, "score": 1024, "energy_per_spin": -16.0, "magnetization": 0.0}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "file": "data/chimera_72.graphml",
+  "vertices": 72,
+  "edges": 192,
+  "pt_score": 170,
+  "pt_ms": 1.46,
+  "replicas": 8,
+  "curve": [
+    {"temp": 0.3, "score": 137, "energy_per_spin": -1.903, "magnetization": 0.0},
+    {"temp": 0.7, "score": 130, "energy_per_spin": -1.806, "magnetization": 0.056},
+    {"temp": 1.2, "score": 127, "energy_per_spin": -1.764, "magnetization": 0.028},
+    {"temp": 1.8, "score": 124, "energy_per_spin": -1.722, "magnetization": 0.056},
+    {"temp": 2.5, "score": 124, "energy_per_spin": -1.722, "magnetization": 0.028},
+    {"temp": 3.5, "score": 109, "energy_per_spin": -1.514, "magnetization": 0.0}
+  ]
+}

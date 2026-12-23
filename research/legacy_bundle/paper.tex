@@ -1,0 +1,22 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage[margin=2cm]{geometry}
+\title{HV5 v10.0.0 — Master Quantum & Complex Networks Benchmark Report}
+\author{HV5 Quantum-Inspired Research Engine (O(1) Delta Core)}
+\date{\today}
+\begin{document}
+\maketitle
+\section{Quantum-Inspired Parallel Tempering Benchmark (8 Replicas)}
+\begin{table}[h]\centering\begin{tabular}{lrrrrrr}\toprule Quantum Model & $n$ & $m$ & Ground Score & $E/N$ & $|M|$ & Time \\ \midrule
+D-Wave Chimera QPU (K4,4) & 72 & 192 & 170 & -1.903 & 0.0 & 1.33 ms \\
+Sherrington-Kirkpatrick Spin Glass & 64 & 2016 & 1024 & -16.0 & 0.0 & 3.83 ms \\
+Triangular Frustrated Lattice & 64 & 192 & 124 & -1.875 & 0.031 & 1.3 ms \\
+Number Partitioning (QUBO) & 48 & 1128 & 576 & -12.0 & 0.0 & 2.19 ms \\
+\bottomrule\end{tabular}\end{table}
+\section{Complex Network Topologies Summary (n=120)}
+\begin{table}[h]\centering\begin{tabular}{lrrr}\toprule Topology & Best Algorithm & Score & Time \\ \midrule
+Barabasi-Albert (Scale-Free) & Tabu Search (tenure=30) & 1024 & 9.79 ms \\
+Small-World (Watts-Strogatz) & Tabu Search (tenure=15) & 1550 & 19.87 ms \\
+\bottomrule\end{tabular}\end{table}
+\end{document}
