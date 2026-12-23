@@ -18,6 +18,7 @@ dev = ["pytest>=7.4"]
 [project.scripts]
 hv5 = "hv5.__main__:main"
 hv5-benchmark-evolve = "hv5.benchmarks.runner:main"
+hv5-maxcut-study = "hv5.research.maxcut_study:main"
 
 [tool.setuptools.packages.find]
 include = ["hv5*"]
