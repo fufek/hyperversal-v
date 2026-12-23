@@ -195,7 +195,7 @@ def write_unit_report(data: dict[str, Any], destination: str | Path) -> Path:
         raise ValueError("; ".join(errors))
     path = Path(destination)
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+    payload = json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     # Exclusive creation prevents accidental replacement of prior run evidence.
     with path.open("x", encoding="utf-8") as handle:
         handle.write(payload)
