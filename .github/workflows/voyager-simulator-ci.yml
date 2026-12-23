@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "hv5/voyager/**"
+      - "hv5/astronomy/**"
+      - "docs/ASTRONOMY_OBSERVATORIES.md"
       - "tests/test_voyager_*.py"
       - "examples/voyager/**"
       - "pyproject.toml"
@@ -44,9 +46,11 @@ jobs:
           python -m pip install -e ".[dev,voyager]"
 
       - name: Run Voyager unit and CLI tests
-        run: python -m pytest tests/test_voyager_simulator.py tests/test_voyager_cli.py tests/test_voyager_ingest.py tests/test_voyager_cdf_ingest.py -q
+        run: python -m pytest tests/test_voyager_simulator.py tests/test_voyager_cli.py tests/test_voyager_ingest.py tests/test_voyager_cdf_ingest.py tests/test_astronomy_catalog.py -q
 
       - name: Run end-to-end demo
         run: |
           hv5-voyager simulate examples/voyager/demo-payload.txt --archive "$RUNNER_TEMP/voyager-demo.jsonl"
           hv5-voyager verify "$RUNNER_TEMP/voyager-demo.jsonl"
+          hv5-astro --kind space --json > "$RUNNER_TEMP/space-observatories.json"
+          hv5-astro --kind ground --wavelength radio --json > "$RUNNER_TEMP/radio-observatories.json"
