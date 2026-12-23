@@ -1,0 +1,16 @@
+{
+  "baseline_fitness": -58.0,
+  "family": "quadratic_demo",
+  "fitness": -0.0,
+  "history_file": "history/quadratic-demo-42-20261223T164714937512Z.json",
+  "improvement": 58.0,
+  "parameters": [
+    7,
+    3
+  ],
+  "profile_name": "quadratic-demo",
+  "promoted_at": "2026-12-23T16:47:14.937478+00:00",
+  "promotion_reason": "candidate_promoted",
+  "schema_version": "1.0",
+  "seed": 42
+}
