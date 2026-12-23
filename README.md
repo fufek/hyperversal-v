@@ -22,7 +22,8 @@ python -m pytest
 python -m hv5
 ```
 
-See [Research Artifact Verification](docs/RESEARCH_VERIFICATION.md),\n[Reproducible Research](docs/REPRODUCIBLE_RESEARCH.md),
+See [Research Artifact Verification](docs/RESEARCH_VERIFICATION.md),
+[Reproducible Research](docs/REPRODUCIBLE_RESEARCH.md),
 [Guarded Autonomous Evolution](docs/AUTONOMOUS_EVOLUTION.md), and
 [GitHub Autonomous Evolution](docs/GITHUB_AUTONOMY.md).
 
@@ -45,7 +46,6 @@ they can promote operational profiles.
 - `hv5.io` and `hv5.research`: dataset validation and reproducible archives
 - `docs`: architecture, research formats, safety, and roadmap
 
-
 ## Autonomous module registry
 
 Inspect the independently managed program units and their dependency contracts:
@@ -58,7 +58,6 @@ hv5-modules --validate-report path/to/unit-report.json
 ```
 
 See [the module autonomy map](docs/MODULE_AUTONOMY_MAP.md) for the full decomposition and acceptance criteria. The registry is declarative and does not execute modules dynamically.
-
 
 ## Global data acquisition and verification
 
@@ -73,7 +72,6 @@ HYPERVERSAL can retrieve public World Bank indicators for selected countries, re
 
 See [Global Data Ingestion and Verification](docs/GLOBAL_DATA_VERIFICATION.md). The first adapter checks source attribution, response integrity, structure, duplicates, and missing values. It does not claim independent confirmation of the truth of measurements and does not yet compare multiple providers.
 
-
 ### One-command Fish Shell runner
 
 On Linux/macOS with Fish 3.4+ and Python 3.10+, from the repository root:
@@ -81,8 +79,45 @@ On Linux/macOS with Fish 3.4+ and Python 3.10+, from the repository root:
     fish scripts/hv5-data.fish setup
     fish scripts/hv5-data.fish wizard
 
-The wizard installs the project into \`.venv\`, prompts for global/region/country selection, indicator, years and output path, then fetches and verifies the report in one run. For non-interactive use:
+The wizard installs the project into `.venv`, prompts for global/region/country selection, indicator, years and output path, then fetches and verifies the report in one run. For non-interactive use:
 
     fish scripts/hv5-data.fish run --indicator SP.POP.TOTL --countries all --from-year 2020 --to-year 2025 --output research/data/world-population.json
 
-The script also provides \`countries\`, \`fetch\`, and \`verify\` subcommands. See \`scripts/hv5-data.fish\`.
+The script also provides `countries`, `fetch`, and `verify` subcommands. See `scripts/hv5-data.fish`.
+
+## Dialectical research engine
+
+Structure competing claims as a testable thesis/antithesis case, map each argument to traceable evidence, identify unsupported claims, and record falsification steps:
+
+```bash
+hv5-dialectic path/to/case.json
+hv5-dialectic path/to/case.json --output research/dialectics/case-result.json
+```
+
+The experimental orchestration layer connects this method to the existing Max-Cut and bounded SAT/P-vs-NP research tracks:
+
+```bash
+hv5-dialectic-experiment --track all --seed 20261223 \
+  --maxcut-vertices 10 --maxcut-instances 4 \
+  --min-pigeons 2 --max-pigeons 7 \
+  --output research/dialectics/experiment.json
+```
+
+Use `--track maxcut` or `--track pvsnp` for one line. See [Dialectical Research Engine](docs/DIALECTICAL_RESEARCH.md) and [Dialectical Experiments](docs/DIALECTICAL_EXPERIMENTS.md). The output preserves both hypotheses, finite experiment reports, falsification plans and a SHA-256 integrity digest. A digest is not proof of truth. Max-Cut observations do not establish universal algorithm superiority; bounded SAT experiments do not settle P vs NP.
+
+## Philosophical adversarial review
+
+Apply six structured critique lenses to a dialectical case: Freudian-inspired motivated-reasoning audit, Kantian epistemic limits, Nietzschean genealogy and values, Socratic questioning, Popperian falsifiability, and Humean scrutiny of induction and causation.
+
+```bash
+hv5-philosophical-critique path/to/case.json
+hv5-philosophical-critique path/to/case.json \
+  --lens freudian --lens kantian --lens nietzschean \
+  --output research/dialectics/philosophical-review.json
+
+# Deterministic contract test of all six lenses and safety boundaries
+hv5-philosophical-critique --self-test \
+  --output research/dialectics/philosophical-self-test.json
+```
+
+These are question-generating frameworks, not impersonations of historical philosophers or automated verdicts. In particular, the Freudian-inspired lens is not clinical and must not diagnose people or infer private unconscious motives. A question is not a finding; every suspected flaw requires evidence and review. See [Philosophical Adversarial Review](docs/PHILOSOPHICAL_CRITIQUE.md).

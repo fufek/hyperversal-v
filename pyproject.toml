@@ -25,6 +25,9 @@ hv5-analyze = "hv5.analysis.dataset:main"
 hv5-verify = "hv5.research.verify:main"
 hv5-modules = "hv5.core.modules:main"
 hv5-data = "hv5.data.worldbank:main"
+hv5-dialectic = "hv5.research.dialectic:main"
+hv5-dialectic-experiment = "hv5.research.dialectical_experiments:main"
+hv5-philosophical-critique = "hv5.research.philosophical_critique:main"
 
 [tool.setuptools.packages.find]
 include = ["hv5*"]

@@ -13,9 +13,11 @@ from hv5.core.modules import (
 
 def test_registry_contains_all_documented_units():
     registry = ModuleRegistry()
-    assert len(registry.list()) == 29
+    assert len(registry.list()) == 31
     assert registry.get("A14").name == "Research verifier"
     assert registry.get("A29").name == "Global data ingestion and provenance"
+    assert registry.get("A30").name == "Dialectical research engine"
+    assert registry.get("A31").name == "Philosophical adversarial review"
 
 
 def test_registry_rejects_unknown_dependency():

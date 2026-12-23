@@ -61,6 +61,31 @@ jobs:
         run: |
           python -m hv5.research.millennium.p_vs_np_study --min-pigeons 2 --max-pigeons 7 --output "$RUNNER_TEMP/p-vs-np-study.json"
           python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'p-vs-np-study.json'); d=json.load(open(p, encoding='utf-8')); assert all(r['expectation_matches'] for r in d['records']); assert len(d['records']) == 6"
+      - name: Execute dialectical experiment orchestration
+        run: |
+          hv5-dialectic-experiment --track all --seed 42 --maxcut-vertices 7 --maxcut-instances 2 --annealing-iterations 60 --tabu-iterations 30 --min-pigeons 2 --max-pigeons 5 --output "$RUNNER_TEMP/dialectical-experiment.json"
+          python -c "import json, pathlib; d=json.loads(pathlib.Path('$RUNNER_TEMP/dialectical-experiment.json').read_text()); assert set(d['experiments']) == {'maxcut', 'pvsnp'}; assert set(d['dialectical_analyses']) == {'maxcut', 'pvsnp'}; assert len(d['evidence_digest_sha256']) == 64"
+      - name: Execute philosophical adversarial review
+        run: |
+          cat > "$RUNNER_TEMP/philosophical-case.json" <<'JSON'
+          {
+            "proposition": "Algorithm A outperforms algorithm B on this benchmark.",
+            "scope": "A fixed, bounded benchmark sample.",
+            "arguments": [
+              {"argument_id": "T1", "side": "thesis", "claim": "A has lower error.", "reasoning": "The observed mean error is lower.", "evidence_ids": ["E1"]},
+              {"argument_id": "A1", "side": "antithesis", "claim": "The sample may be biased.", "reasoning": "Only one dataset family was used.", "evidence_ids": ["E1"]}
+            ],
+            "evidence": [
+              {"evidence_id": "E1", "description": "Benchmark summary", "source": "fixture:benchmark", "method": "paired bounded experiment", "limitations": "One dataset family"}
+            ]
+          }
+          JSON
+          hv5-philosophical-critique "$RUNNER_TEMP/philosophical-case.json" --output "$RUNNER_TEMP/philosophical-review.json"
+          python -c "import json, pathlib; d=json.loads(pathlib.Path('$RUNNER_TEMP/philosophical-review.json').read_text()); ids={x['lens_id'] for x in d['critique_lenses']}; assert {'freudian','kantian','nietzschean','socratic','popperian','humean'} <= ids; assert d['overall_verdict']=='undetermined_pending_evidence_and_human_review'"
+      - name: Run autonomous philosophical framework self-test
+        run: |
+          hv5-philosophical-critique --self-test --output "$RUNNER_TEMP/philosophical-self-test.json"
+          python -c "import json, pathlib; d=json.loads(pathlib.Path('$RUNNER_TEMP/philosophical-self-test.json').read_text()); assert d['status']=='passed', d; assert d['passed_checks']==d['total_checks']==8"
 
       - name: Execute research data analyzer smoke test
         run: |
