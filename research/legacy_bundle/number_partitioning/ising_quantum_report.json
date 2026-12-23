@@ -1,0 +1,16 @@
+{
+  "file": "data/cli_number_partitioning.graphml",
+  "vertices": 48,
+  "edges": 1128,
+  "pt_score": 576,
+  "pt_ms": 2.19,
+  "replicas": 8,
+  "curve": [
+    {"temp": 0.3, "score": 576, "energy_per_spin": -12.0, "magnetization": 0.0},
+    {"temp": 0.7, "score": 576, "energy_per_spin": -12.0, "magnetization": 0.0},
+    {"temp": 1.2, "score": 576, "energy_per_spin": -12.0, "magnetization": 0.0},
+    {"temp": 1.8, "score": 576, "energy_per_spin": -12.0, "magnetization": 0.0},
+    {"temp": 2.5, "score": 576, "energy_per_spin": -12.0, "magnetization": 0.0},
+    {"temp": 3.5, "score": 576, "energy_per_spin": -12.0, "magnetization": 0.0}
+  ]
+}
