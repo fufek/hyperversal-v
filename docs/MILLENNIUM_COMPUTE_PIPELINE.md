@@ -18,7 +18,7 @@ The shared data analyzer computes descriptive summaries, correlations, anomaly f
 
 ## Honest coverage
 
-The registry includes all six open Millennium problems. Four tracks (Riemann, Navier-Stokes, Hodge, BSD, Yang-Mills — five domains when Max-Cut is treated as an auxiliary benchmark rather than a Millennium problem) are explicitly marked `not_implemented` until a validated domain-specific adapter exists. The Poincare Conjecture is recorded as solved historical reference.
+The registry includes all six open Millennium problems. Only P vs NP has an implemented Millennium-specific experiment in this batch. The other five open tracks (Riemann, Navier-Stokes, Hodge, BSD, Yang-Mills) are explicitly marked `not_implemented` until validated domain-specific adapters exist. The Poincare Conjecture is recorded as solved historical reference.
 
 The Max-Cut study is an algorithm benchmark, not a Millennium Prize problem. It is included as a useful research workload, not counted among the six open tracks. The current executed Millennium track is P vs NP; the other five open tracks remain unimplemented.
 
