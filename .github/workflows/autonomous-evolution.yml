@@ -1,6 +1,8 @@
 name: Autonomous Evolution
 
 on:
+  push:
+    branches: [feature/github-autonomous-evolution]
   workflow_dispatch:
     inputs:
       seed:
@@ -63,6 +65,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           SOURCE_SHA: ${{ github.sha }}
           REPOSITORY: ${{ github.repository }}
+          TARGET_BASE: ${{ github.event_name == 'push' && 'feature/reproducible-research-core' || 'main' }}
         run: |
           set -euo pipefail
           branch="autonomy/run-$RUN_ID"
@@ -77,7 +80,7 @@ jobs:
           done < <(find "$OUTPUT_DIR" -type f -print0 | sort -z)
           gh pr create \
             --repo "$REPOSITORY" \
-            --base main \
+            --base "$TARGET_BASE" \
             --head "$branch" \
             --title "Autonomy run $RUN_ID — bounded candidate report" \
             --body "Automated, bounded HYPERVERSAL evolution run.\n\n- Source commit: $SOURCE_SHA\n- The workflow ran the full test suite before evaluation.\n- The report and history are committed under `$OUTPUT_DIR/`.\n- This run optimizes a synthetic quadratic demonstration objective only; it does not modify program source code.\n- Review the report and CI before merging. No automatic merge or release is performed."
