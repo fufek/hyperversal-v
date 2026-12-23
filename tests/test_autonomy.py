@@ -83,7 +83,7 @@ def test_autonomy_never_replaces_a_better_active_profile(tmp_path):
     before = json.loads((tmp_path / "profiles" / "stable.json").read_text())
     result = run_evolution_cycle(
         objective, confirmation, profile_name="stable", family="demo",
-        baseline=(4, 2), bounds=((0, 5), (0, 5)), seed=20,
+        baseline=(0, 0), bounds=((0, 5), (0, 5)), seed=20,
         evolution_config=config, quality_gate=lambda candidate: True,
         output_dir=tmp_path,
     )
