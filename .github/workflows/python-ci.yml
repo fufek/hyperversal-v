@@ -57,3 +57,9 @@ jobs:
         run: |
           python -m hv5.research.millennium.p_vs_np_study --min-pigeons 2 --max-pigeons 7 --output "$RUNNER_TEMP/p-vs-np-study.json"
           python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'p-vs-np-study.json'); d=json.load(open(p, encoding='utf-8')); assert all(r['expectation_matches'] for r in d['records']); assert len(d['records']) == 6"
+
+      - name: Execute research data analyzer smoke test
+        run: |
+          printf 'method,score,iterations\\nsa,0.91,120\\ntabu,0.88,95\\n' > "$RUNNER_TEMP/research-results.csv"
+          hv5-analyze "$RUNNER_TEMP/research-results.csv" --output "$RUNNER_TEMP/research-analysis.json"
+          python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'research-analysis.json'); d=json.load(open(p, encoding='utf-8')); assert d['row_count'] == 2; assert d['numeric_summary']['score']['count'] == 2"
