@@ -1,0 +1,42 @@
+[
+  {
+    "kind": "chimera",
+    "label": "D-Wave Chimera QPU (K4,4)",
+    "vertices": 72,
+    "edges": 192,
+    "pt_score": 170,
+    "pt_ms": 1.33,
+    "energy_per_spin": -1.903,
+    "magnetization": 0.0
+  },
+  {
+    "kind": "sherrington_kirkpatrick",
+    "label": "Sherrington-Kirkpatrick Spin Glass",
+    "vertices": 64,
+    "edges": 2016,
+    "pt_score": 1024,
+    "pt_ms": 3.83,
+    "energy_per_spin": -16.0,
+    "magnetization": 0.0
+  },
+  {
+    "kind": "triangular_frustrated",
+    "label": "Triangular Frustrated Lattice",
+    "vertices": 64,
+    "edges": 192,
+    "pt_score": 124,
+    "pt_ms": 1.3,
+    "energy_per_spin": -1.875,
+    "magnetization": 0.031
+  },
+  {
+    "kind": "number_partitioning",
+    "label": "Number Partitioning (QUBO)",
+    "vertices": 48,
+    "edges": 1128,
+    "pt_score": 576,
+    "pt_ms": 2.19,
+    "energy_per_spin": -12.0,
+    "magnetization": 0.0
+  }
+]
