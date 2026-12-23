@@ -1,0 +1,186 @@
+name: Three-Day Research Sprint
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Deterministic seed (defaults to UTC date)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "23 4 24-26 12 *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: hyperversal-three-day-research
+  cancel-in-progress: false
+
+jobs:
+  reproducible-research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Enforce three-day schedule window
+        if: github.event_name == 'schedule'
+        run: |
+          set -euo pipefail
+          today="$(date -u +%F)"
+          if [[ "$today" < "2026-12-24" || "$today" > "2026-12-26" ]]; then
+            echo "Three-day sprint window has ended; no scheduled work will run."
+            exit 0
+          fi
+
+      - name: Download exact source archive
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/hv-source"
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \
+            -o "$RUNNER_TEMP/hv-source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/hv-source.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/hv-source"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install and run full test suite
+        working-directory: \${{ runner.temp }}/hv-source
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+          python -m pytest
+
+      - name: Run bounded P vs NP exploratory SAT batch
+        working-directory: \${{ runner.temp }}/hv-source
+        env:
+          INPUT_SEED: \${{ github.event.inputs.seed || '' }}
+        run: |
+          set -euo pipefail
+          seed="$INPUT_SEED"
+          if [[ -z "$seed" ]]; then seed="$(date -u +%Y%m%d)"; fi
+          mkdir -p research/results/daily
+          python -m hv5.research.millennium.p_vs_np_study \
+            --min-pigeons 2 --max-pigeons 8 \
+            --output research/results/daily/p_vs_np.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("research/results/daily/p_vs_np.json").read_text())
+          assert len(data["records"]) == 7
+          assert all(row["expectation_matches"] for row in data["records"])
+          PY
+          echo "$seed" > research/results/daily/seed.txt
+
+      - name: Run exact-reference Max-Cut benchmark
+        working-directory: \${{ runner.temp }}/hv-source
+        env:
+          INPUT_SEED: \${{ github.event.inputs.seed || '' }}
+        run: |
+          set -euo pipefail
+          seed="$INPUT_SEED"
+          if [[ -z "$seed" ]]; then seed="$(date -u +%Y%m%d)"; fi
+          python -m hv5.research.maxcut_study \
+            --vertices 12 --instances 3 --seed "$seed" \
+            --annealing-iterations 1000 --tabu-iterations 200 \
+            --output research/results/daily/maxcut.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("research/results/daily/maxcut.json").read_text())
+          assert len(data["records"]) == 3
+          assert all("exact_optimum" in row for row in data["records"])
+          PY
+
+      - name: Verify domain-adapter invariants
+        working-directory: \${{ runner.temp }}/hv-source
+        run: python -m pytest tests/test_millennium_domain_adapters.py -q
+
+      - name: Create manifest and Markdown report
+        working-directory: \${{ runner.temp }}/hv-source
+        env:
+          SOURCE_SHA: \${{ github.sha }}
+          RUN_ID: \${{ github.run_id }}-\${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import datetime, hashlib, json, os
+          from pathlib import Path
+          root = Path("research/results/daily")
+          pvsnp = json.loads((root / "p_vs_np.json").read_text())
+          maxcut = json.loads((root / "maxcut.json").read_text())
+          seed = (root / "seed.txt").read_text().strip()
+          hashes = {name: hashlib.sha256((root / name).read_bytes()).hexdigest()
+                    for name in ("p_vs_np.json", "maxcut.json")}
+          manifest = {
+              "schema_version": "1.0", "run_id": os.environ["RUN_ID"],
+              "source_commit": os.environ["SOURCE_SHA"],
+              "utc_date": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+              "seed": seed, "python": os.sys.version, "datasets_sha256": hashes,
+              "tests": {"full_suite": "passed", "domain_adapter_invariants": "passed"},
+              "scope": "bounded finite-instance experiments; not a proof of any Millennium problem"
+          }
+          (root / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+          lines = [
+              "# HYPERVERSAL — daily research report", "",
+              "- UTC date: " + manifest["utc_date"],
+              "- Run: " + manifest["run_id"],
+              "- Source commit: " + manifest["source_commit"],
+              "- Reproducibility seed: " + seed,
+              "- Full pytest suite: PASSED",
+              "- Domain-adapter invariant tests: PASSED", "",
+              "## P vs NP — bounded DPLL / pigeonhole instances", "",
+              "- Instances: " + str(len(pvsnp["records"])),
+              "- Expected UNSAT classifications matched: " + str(all(x["expectation_matches"] for x in pvsnp["records"])),
+              "- No independently checked proof certificates are emitted.", "",
+              "## Max-Cut — comparison against exact optima", "",
+              "- Instances: " + str(len(maxcut["records"]))
+          ]
+          for name, summary in maxcut["summary"].items():
+              lines.append("- " + name + ": " + str(summary["optimality_hits"]) + "/" +
+                           str(summary["instances"]) + " exact-optimum hits; mean relative gap " +
+                           format(summary["mean_relative_gap"], ".6f"))
+          lines += ["", "## Integrity", ""] + [
+              "- SHA-256 " + name + ": " + digest for name, digest in hashes.items()
+          ] + ["", "Finite experiments do not establish P vs NP or solve any Millennium problem.", ""]
+          (root / "report.md").write_text("\n".join(lines))
+          PY
+
+      - name: Upload immutable run artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hyperversal-daily-research-\${{ github.run_id }}-\${{ github.run_attempt }}
+          path: \${{ runner.temp }}/hv-source/research/results/daily/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish report branch and pull request
+        working-directory: \${{ runner.temp }}/hv-source
+        env:
+          GH_TOKEN: \${{ github.token }}
+          RUN_ID: \${{ github.run_id }}-\${{ github.run_attempt }}
+          SOURCE_SHA: \${{ github.sha }}
+          REPOSITORY: \${{ github.repository }}
+          TARGET_BASE: \${{ github.ref_name == 'main' && 'main' || 'integration/consolidated' }}
+        run: |
+          set -euo pipefail
+          branch="research/daily-$RUN_ID"
+          gh api --method POST "repos/$REPOSITORY/git/refs" \
+            -f "ref=refs/heads/$branch" -f "sha=$SOURCE_SHA"
+          for name in manifest.json p_vs_np.json maxcut.json report.md; do
+            file="research/results/daily/$name"
+            encoded="$(base64 -w 0 "$file")"
+            gh api --method PUT "repos/$REPOSITORY/contents/$file" \
+              -f "message=Publish verified daily research report $RUN_ID" \
+              -f "content=$encoded" -f "branch=$branch" >/dev/null
+          done
+          gh pr create --repo "$REPOSITORY" --base "$TARGET_BASE" --head "$branch" \
+            --title "Daily research results $RUN_ID" \
+            --body "Automated bounded research report. Source: $SOURCE_SHA. Full test suite and adapter invariant tests passed before publication. JSON outputs, SHA-256 manifest and Markdown report are committed under research/results/daily/. Finite experiments only; no Millennium-problem proof claim. Human review required; no automatic merge."
