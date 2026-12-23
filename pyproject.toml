@@ -23,6 +23,7 @@ hv5-pvsnp-study = "hv5.research.millennium.p_vs_np_study:main"
 hv5-millennium-run = "hv5.research.millennium.orchestrator:main"
 hv5-analyze = "hv5.analysis.dataset:main"
 hv5-verify = "hv5.research.verify:main"
+hv5-modules = "hv5.core.modules:main"
 
 [tool.setuptools.packages.find]
 include = ["hv5*"]
