@@ -47,4 +47,17 @@ cargo run --manifest-path desktop/Cargo.toml -p hyperversal-gtk
 cargo run --manifest-path desktop/Cargo.toml -p hyperversal-qt
 ```
 
-The current GUI experiment call is synchronous; larger workloads may temporarily block the interface. A subsequent iteration should move execution to a worker thread and stream progress/cancellation while preserving the same archive contract.
+## Next engineering steps
+
+The next iteration should make long-running studies responsive and their evidence easier to inspect. These are planned capabilities, not implemented features in this PR:
+
+1. **Background execution:** run the research engine on a worker thread/process so neither native UI freezes; keep UI state changes on the GUI thread.
+2. **Progress and cancellation:** emit structured progress events (current instance, algorithm/stage, completed/total) and support cooperative cancellation. A cancelled run must be marked explicitly and must never be presented as a complete result.
+3. **Result visualisation:** add charts for per-instance cut values, exact-reference gaps, and aggregate distributions; always show the seed, configuration, instance count and exact-reference status alongside plots.
+4. **Independent archive verification:** verify the archived report against its manifest/hash and semantic invariants using the repository verifier (or a dedicated Rust verifier), and display a clear verified/failed/incomplete status. Hash verification establishes integrity, not scientific truth or a theorem proof.
+
+Suggested delivery order: background worker and typed event channel; progress/cancel lifecycle tests; archive verification and tamper tests; charts driven only by verified report data. Preserve unique, non-overwriting archives and the existing Python engine as the computational source of truth.
+
+## Current limitations
+
+The current GUI experiment call is synchronous; larger workloads may temporarily block the interface. Progress reporting, cancellation, charts and independent archive verification are roadmap items and are not implemented by this PR.
