@@ -86,3 +86,15 @@ The wizard installs the project into \`.venv\`, prompts for global/region/countr
     fish scripts/hv5-data.fish run --indicator SP.POP.TOTL --countries all --from-year 2020 --to-year 2025 --output research/data/world-population.json
 
 The script also provides \`countries\`, \`fetch\`, and \`verify\` subcommands. See \`scripts/hv5-data.fish\`.
+
+
+## Dialectical research engine
+
+Structure competing claims as a testable thesis/antithesis case, map each argument to traceable evidence, identify unsupported claims, and record falsification steps:
+
+```bash
+hv5-dialectic path/to/case.json
+hv5-dialectic path/to/case.json --output research/dialectics/case-result.json
+```
+
+See [Dialectical Research Engine](docs/DIALECTICAL_RESEARCH.md). The engine organizes evidence and keeps unsupported conclusions unresolved; it does not automatically determine truth.
