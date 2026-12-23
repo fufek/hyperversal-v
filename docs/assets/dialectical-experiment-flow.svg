@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">HYPERVERSAL — eksperyment dialektyczny</title>
+<desc id="desc">Schemat rzeczywistego przepływu eksperymentu: hipotezy, instancje Max-Cut i pigeonhole, obliczenia, porównanie z odniesieniem, analiza dialektyczna oraz archiwizacja wyników.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#071426"/><stop offset="1" stop-color="#101d36"/></linearGradient>
+ <linearGradient id="cyan" x2="1"><stop stop-color="#087eaa"/><stop offset="1" stop-color="#18c9ef"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <style>
+ .h{font:700 38px sans-serif;fill:#effaff}.sub{font:20px sans-serif;fill:#9dbbd0}
+ .t{font:700 23px sans-serif;fill:#f1f8ff}.p{font:18px sans-serif;fill:#bfd2e3}
+ .small{font:15px sans-serif;fill:#8faabe}.cyan{stroke:#27c9f3}.orange{stroke:#ffad42}
+ .card{fill:#0c1e34;stroke:#1c7195;stroke-width:2}.line{fill:none;stroke:#38c9ef;stroke-width:3;filter:url(#glow)}
+ </style>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<circle cx="1420" cy="120" r="220" fill="#087eaa" opacity=".08"/><circle cx="160" cy="780" r="250" fill="#087eaa" opacity=".07"/>
+<text x="70" y="82" class="h">HYPERVERSAL</text><text x="72" y="119" class="sub">EKSPERYMENT DIALEKTYCZNY · SCHEMAT METODY</text>
+<rect x="70" y="160" width="1460" height="105" rx="18" class="card"/>
+<text x="105" y="205" class="t">PYTANIE BADAWCZE</text><text x="105" y="239" class="p">Która metoda uzyskuje mniejszy średni błąd względny na zadanym, skończonym zbiorze instancji Max-Cut?</text>
+<path d="M800 265 V310 M800 310 H420 V350 M800 310 H1180 V350" class="line"/>
+<rect x="105" y="350" width="630" height="160" rx="18" class="card"/>
+<rect x="865" y="350" width="630" height="160" rx="18" class="card"/>
+<text x="145" y="398" class="t" fill="#32c9f3">TEZA · H1</text><text x="145" y="440" class="p">Symulowane wyżarzanie ma niższy</text><text x="145" y="470" class="p">średni błąd względny na tej próbce.</text>
+<text x="905" y="398" class="t" fill="#ffb24c">ANTYTEZA · H2</text><text x="905" y="440" class="p">Tabu Search ma niższy błąd</text><text x="905" y="470" class="p">lub wyniki obu metod są równe.</text>
+<path d="M420 510 V555 H800 V590 M1180 510 V555 H800" class="line"/>
+<rect x="255" y="590" width="1090" height="125" rx="18" class="card"/>
+<text x="300" y="635" class="t">EKSPERYMENT OBLICZENIOWY</text>
+<text x="300" y="674" class="p">Te same ważone grafy · ustalony seed · oba algorytmy · dokładne wyliczenie referencyjne</text>
+<path d="M800 715 V755" class="line"/>
+<rect x="70" y="755" width="700" height="95" rx="16" class="card"/>
+<rect x="830" y="755" width="700" height="95" rx="16" class="card"/>
+<text x="105" y="795" class="t">WYNIK I FALSYFIKACJA</text><text x="105" y="826" class="small">Różnica, remis lub wynik nierozstrzygający; plan dalszych testów.</text>
+<text x="865" y="795" class="t">ARCHIWUM DOWODÓW</text><text x="865" y="826" class="small">Raporty, konfiguracja, ograniczenia i SHA-256; bez wniosku o uniwersalnej przewadze.</text>
+<text x="800" y="885" text-anchor="middle" class="small">Uwaga: schemat metody, nie wykres wyników ani dowód naukowy. Eksperymenty są ograniczone do zadanych instancji.</text>
+</svg>
