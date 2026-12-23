@@ -134,8 +134,17 @@ pub fn run_maxcut_experiment(config: &MaxCutConfig) -> Result<ExperimentOutcome,
         config.instances,
         report["summary"]["tabu_search"]["mean_relative_gap"].as_f64().unwrap_or(f64::NAN),
     );
+    let source_commit = Command::new("git").args(["rev-parse", "HEAD"]).current_dir(&root)
+        .output().ok().filter(|result| result.status.success())
+        .map(|result| String::from_utf8_lossy(&result.stdout).trim().to_string());
+    let python_version = Command::new("python3").arg("--version").output().ok()
+        .map(|result| String::from_utf8_lossy(&result.stdout).trim().to_string())
+        .unwrap_or_else(|| "unknown".to_string());
     let metadata = serde_json::json!({
         "experiment_id": experiment_id,
+        "created_at_unix_ms": stamp,
+        "source_commit": source_commit,
+        "python_version": python_version,
         "engine": "hv5.research.maxcut_study",
         "config": {
             "vertices": config.vertices, "instances": config.instances, "seed": config.seed,
