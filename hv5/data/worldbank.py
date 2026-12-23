@@ -123,7 +123,8 @@ def fetch_world_bank(indicator: str, *, countries: str = "all", region: str | No
     report = {
         "schema_version": "1.0", "kind": "hv5-world-data-report",
         "source": {"provider": "World Bank", "host": ALLOWED_HOST, "url": url, "indicator": indicator,
-            "indicator_name": str(metadata.get("sourceid") or indicator),
+            "indicator_name": indicator,
+            "response_body": raw.decode("utf-8"),
             "retrieved_at": datetime.now(timezone.utc).isoformat(),
             "response_sha256": hashlib.sha256(raw).hexdigest(),
             "api_pagination": {"page": metadata.get("page"), "pages": metadata.get("pages"), "total": metadata.get("total")}},
@@ -143,7 +144,7 @@ def fetch_world_bank(indicator: str, *, countries: str = "all", region: str | No
         raise DataSourceError("generated report failed self-verification: " + "; ".join(errors))
     return report
 
-def verify_data_report(report: Any) -> list[str]:
+def verify_data_report(report: Any, source_bytes: bytes | None = None) -> list[str]:
     errors = []
     if not isinstance(report, dict):
         return ["report must be a JSON object"]
@@ -161,6 +162,10 @@ def verify_data_report(report: Any) -> list[str]:
             errors.append("response_sha256 must be a SHA-256 hex digest")
         if source.get("provider") != "World Bank" or not isinstance(source.get("indicator"), str):
             errors.append("provider or indicator metadata is missing")
+        if source_bytes is None:
+            errors.append("original source response bytes are required to verify the response digest")
+        elif isinstance(source.get("response_sha256"), str) and hashlib.sha256(source_bytes).hexdigest() != source["response_sha256"]:
+            errors.append("source response SHA-256 does not match the archived source bytes")
     quality = report.get("quality")
     records = report.get("records")
     if not isinstance(quality, dict):
@@ -220,14 +225,25 @@ def main(argv: list[str] | None = None) -> int:
                 start_year=args.from_year, end_year=args.to_year)
             destination = Path(args.output)
             destination.parent.mkdir(parents=True, exist_ok=True)
+            source_body = report["source"].pop("response_body").encode("utf-8")
+            source_path = destination.with_name(destination.name + ".source.json")
+            with source_path.open("xb") as source_handle:
+                source_handle.write(source_body)
+            report["source"]["response_file"] = source_path.name
             with destination.open("x", encoding="utf-8") as handle:
                 json.dump(report, handle, ensure_ascii=False, indent=2, allow_nan=False)
                 handle.write("\n")
             print(json.dumps({"written": str(destination), "records": report["quality"]["record_count"],
                 "assessment": report["quality"]["assessment"]}, ensure_ascii=False))
             return 0
-        report = json.loads(Path(args.report).read_text(encoding="utf-8"))
-        errors = verify_data_report(report)
+        report_path = Path(args.report)
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        source_name = report.get("source", {}).get("response_file") if isinstance(report.get("source"), dict) else None
+        if not isinstance(source_name, str) or Path(source_name).name != source_name:
+            source_bytes = None
+        else:
+            source_bytes = (report_path.parent / source_name).read_bytes()
+        errors = verify_data_report(report, source_bytes=source_bytes)
         print(json.dumps({"verified": not errors, "errors": errors}, ensure_ascii=False, indent=2))
         return 0 if not errors else 2
     except (DataSourceError, OSError, UnicodeError, json.JSONDecodeError) as exc:
