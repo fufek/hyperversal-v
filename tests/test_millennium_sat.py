@@ -41,3 +41,8 @@ def test_study_is_deterministic_and_records_expected_status():
     second = run_study(2, 6)
     assert first == second
     assert all(row["expectation_matches"] for row in first["records"])
+
+
+def test_empty_clause_is_unsatisfiable():
+    result = solve_dpll(((),))
+    assert not result.satisfiable

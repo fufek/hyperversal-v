@@ -78,6 +78,8 @@ def solve_dpll(cnf: Sequence[Sequence[int]]) -> SATResult:
     formula = validate_cnf(cnf)
     variables = sorted({abs(lit) for clause in formula for lit in clause})
     stats = {"decisions": 0, "propagations": 0, "conflicts": 0}
+    if any(not clause for clause in formula):
+        return SATResult(False, (), 0, 0, 1, len(variables), len(formula))
 
     def simplify(clauses: tuple[tuple[int, ...], ...], assignment: dict[int, bool]):
         reduced = []
