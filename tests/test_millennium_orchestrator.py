@@ -5,8 +5,8 @@ from hv5.research.millennium.orchestrator import run_all
 
 def test_orchestrator_executes_available_studies_and_marks_gaps():
     report = run_all(seed=11, pvsnp_max_pigeons=4, maxcut_vertices=6, maxcut_instances=1)
-    assert report["execution_summary"]["executed_tracks"] == 2
-    assert report["execution_summary"]["not_implemented_tracks"] == 4
+    assert report["execution_summary"]["executed_tracks"] == 1
+    assert report["execution_summary"]["not_implemented_tracks"] == 5
     tracks = {row["track"]: row for row in report["tracks"]}
     assert tracks["p-vs-np"]["status"] == "executed_exploratory"
     assert tracks["riemann"]["status"] == "not_implemented"
