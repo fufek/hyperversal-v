@@ -22,6 +22,7 @@ anything. A human must review and merge every generated PR.
 
 ## Triggering
 
+- Pushes to the integration branch `feature/github-autonomous-evolution` run an end-to-end integration cycle and open a results PR against `feature/reproducible-research-core`.
 - Manual: Actions → Autonomous Evolution → Run workflow.
 - Scheduled: once weekly (Monday at 04:23 UTC).
 - The run has a 15-minute timeout, an 80-call search budget, and serialized
