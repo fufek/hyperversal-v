@@ -7,6 +7,7 @@ from hv5.core.modules import (
     ModuleRegistry,
     ModuleSpec,
     validate_unit_report,
+    write_unit_report,
 )
 
 
@@ -74,3 +75,19 @@ def test_unit_report_rejects_failed_check_in_success_report():
     report = valid_report()
     report["checks"] = [{"name": "hashes", "status": "failed"}]
     assert any("cannot contain failed checks" in error for error in validate_unit_report(report))
+
+
+def test_unit_report_writer_validates_and_preserves_existing_file(tmp_path):
+    destination = tmp_path / "unit" / "report.json"
+    written = write_unit_report(valid_report(), destination)
+    assert written == destination
+    assert json.loads(destination.read_text(encoding="utf-8"))["unit_id"] == "A14"
+    with pytest.raises(FileExistsError):
+        write_unit_report(valid_report(), destination)
+
+
+def test_unit_report_writer_rejects_invalid_report(tmp_path):
+    report = valid_report()
+    report["source_commit"] = "not-a-commit"
+    with pytest.raises(ValueError, match="source_commit"):
+        write_unit_report(report, tmp_path / "report.json")
