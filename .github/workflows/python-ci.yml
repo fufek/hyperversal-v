@@ -63,3 +63,8 @@ jobs:
           printf 'method,score,iterations\\nsa,0.91,120\\ntabu,0.88,95\\n' > "$RUNNER_TEMP/research-results.csv"
           hv5-analyze "$RUNNER_TEMP/research-results.csv" --output "$RUNNER_TEMP/research-analysis.json"
           python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'research-analysis.json'); d=json.load(open(p, encoding='utf-8')); assert d['row_count'] == 2; assert d['numeric_summary']['score']['count'] == 2"
+
+      - name: Execute unified Millennium compute batch
+        run: |
+          hv5-millennium-run --seed 42 --pvsnp-max-pigeons 4 --maxcut-vertices 6 --maxcut-instances 1 --output "$RUNNER_TEMP/millennium-batch.json"
+          python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'millennium-batch.json'); d=json.load(open(p, encoding='utf-8')); assert d['execution_summary']['executed_tracks'] == 2; assert d['execution_summary']['not_implemented_tracks'] == 4; assert len(d['tracks']) == 7"
