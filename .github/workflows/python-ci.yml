@@ -49,3 +49,7 @@ jobs:
             python -m hv5.benchmarks.runner --problem "$problem" --seed 42 --output-dir "$RUNNER_TEMP/hv5-benchmarks" --population-size 4 --generations 2 --evaluation-budget 12
           done
           python -c "import json, pathlib; root=pathlib.Path('$RUNNER_TEMP/hv5-benchmarks/runs'); names=('maxcut','knapsack','parallel-tempering'); reports=[json.loads((root/f'{name}-42.json').read_text()) for name in names]; assert all(r['kind']=='real-problem-benchmark-evolution' for r in reports)"
+      - name: Execute exact-reference Max-Cut study
+        run: |
+          python -m hv5.research.maxcut_study --vertices 8 --instances 2 --seed 42 --annealing-iterations 100 --tabu-iterations 50 --output "$RUNNER_TEMP/maxcut-study.json"
+          python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'maxcut-study.json'); d=json.load(open(p, encoding='utf-8')); assert len(d['records']) == 2; assert set(d['summary']) == {'simulated_annealing', 'tabu_search'}"
