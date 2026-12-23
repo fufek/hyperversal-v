@@ -51,7 +51,7 @@ jobs:
         working-directory: ${{ runner.temp }}/hv5-source
         env:
           RUN_SEED: ${{ github.event.inputs.seed || '42' }}
-          RUN_ID: ${{ github.run_id }}
+          RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
           output="research/autonomy/runs/$RUN_ID"
