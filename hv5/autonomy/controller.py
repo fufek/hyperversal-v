@@ -129,10 +129,10 @@ def run_evolution_cycle(
 
     gate_passed = bool(quality_gate(search.best)) if quality_gate is not None else False
     improvement = candidate_confirm - baseline_confirm
-    promoted = improvement >= promotion_policy.minimum_improvement and (
+    promoted = improvement > promotion_policy.minimum_improvement and (
         gate_passed or not promotion_policy.require_quality_gate
     )
-    if improvement < promotion_policy.minimum_improvement:
+    if improvement <= promotion_policy.minimum_improvement:
         reason = "candidate_failed_independent_improvement_threshold"
     elif not gate_passed and promotion_policy.require_quality_gate:
         reason = "candidate_failed_quality_gate"
