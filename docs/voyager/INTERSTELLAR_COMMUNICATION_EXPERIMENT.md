@@ -64,3 +64,20 @@ The model is deliberately incomplete. It does not simulate the full radio link: 
 - Every output includes the input digest, parameters and limitations.
 - Tests make clear that this is a simulation, not a live spacecraft connection.
 - No credentials, mission endpoints or command transmission functionality are included.
+
+## Dated mission research — 2026-12-23
+
+Official NASA reporting provides an unusually meaningful date connection for this project:
+
+- NASA reported on 2026-12-22 that the Voyager 1 team commanded science-instrument data transmission to resume on 2026-12-17 and that the first science data reached the Deep Space Network on 2026-12-19.
+- NASA reported on 2026-11-19 that Voyager 1 reached one light-day from Earth on 2026-11-18. A one-way radio travel time of about 24 hours therefore applies to that dated milestone, not as a timeless constant.
+- NASA describes the Deep Space Network as the system used to command, track and monitor distant spacecraft. This is mission infrastructure, not a public message relay.
+- NASA's SCaN public contact page lists scan@nasa.gov for general questions and comments. This is an appropriate channel for an inquiry about educational/outreach guidance, not a route to request unauthorized spacecraft transmission.
+
+Sources:
+- https://science.nasa.gov/blogs/voyager/2026/12/22/nasas-voyager-1-returns-science-data-to-earth-again/
+- https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/
+- https://www.nasa.gov/communicating-with-missions/dsn/
+- https://www.nasa.gov/directorates/somd/space-communications-navigation-program/contact-scan/
+
+The date 2026-12-19 is personally significant to the project contributor as their name day. The coincidence with the first science-data arrival is recorded as a personal project motivation only; it is not evidence that the spacecraft received a personal message.
