@@ -4,7 +4,6 @@ on:
   push:
     branches: [main, develop]
   pull_request:
-    branches: [main, develop, feature/reproducible-research-core]
 
 permissions:
   contents: read
@@ -40,3 +39,36 @@ jobs:
         run: python -m pytest
       - name: Run smoke experiment
         run: python -m hv5
+      - name: Execute bounded autonomy demonstration
+        run: |
+          python scripts/run_autonomy_cycle.py --output-dir "$RUNNER_TEMP/hv5-autonomy-smoke" --seed 42
+          python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'hv5-autonomy-smoke', 'run_report.json'); d=json.load(open(p, encoding='utf-8')); assert d['result']['promoted'] is True; assert d['kind'] == 'bounded-autonomy-demo'"
+      - name: Execute all real-problem benchmark demonstrations
+        run: |
+          for problem in maxcut knapsack parallel-tempering; do
+            python -m hv5.benchmarks.runner --problem "$problem" --seed 42 --output-dir "$RUNNER_TEMP/hv5-benchmarks" --population-size 4 --generations 2 --evaluation-budget 12
+          done
+          python -c "import json, pathlib; root=pathlib.Path('$RUNNER_TEMP/hv5-benchmarks/runs'); names=('maxcut','knapsack','parallel-tempering'); reports=[json.loads((root/f'{name}-42.json').read_text()) for name in names]; assert all(r['kind']=='real-problem-benchmark-evolution' for r in reports)"
+      - name: Execute exact-reference Max-Cut study
+        run: |
+          python -m hv5.research.maxcut_study --vertices 8 --instances 2 --seed 42 --annealing-iterations 100 --tabu-iterations 50 --output "$RUNNER_TEMP/maxcut-study.json"
+          python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'maxcut-study.json'); d=json.load(open(p, encoding='utf-8')); assert len(d['records']) == 2; assert set(d['summary']) == {'simulated_annealing', 'tabu_search'}"
+      - name: Execute P vs NP exploratory SAT study
+        run: |
+          python -m hv5.research.millennium.p_vs_np_study --min-pigeons 2 --max-pigeons 7 --output "$RUNNER_TEMP/p-vs-np-study.json"
+          python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'p-vs-np-study.json'); d=json.load(open(p, encoding='utf-8')); assert all(r['expectation_matches'] for r in d['records']); assert len(d['records']) == 6"
+
+      - name: Execute research data analyzer smoke test
+        run: |
+          cat > "$RUNNER_TEMP/research-results.csv" <<'CSV'
+          method,score,iterations
+          sa,0.91,120
+          tabu,0.88,95
+          CSV
+          hv5-analyze "$RUNNER_TEMP/research-results.csv" --output "$RUNNER_TEMP/research-analysis.json"
+          python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'research-analysis.json'); d=json.load(open(p, encoding='utf-8')); assert d['row_count'] == 2; assert d['numeric_summary']['score']['count'] == 2"
+
+      - name: Execute unified Millennium compute batch
+        run: |
+          hv5-millennium-run --seed 42 --pvsnp-max-pigeons 4 --maxcut-vertices 6 --maxcut-instances 1 --output "$RUNNER_TEMP/millennium-batch.json"
+          python -c "import json, os; p=os.path.join(os.environ['RUNNER_TEMP'], 'millennium-batch.json'); d=json.load(open(p, encoding='utf-8')); assert d['execution_summary']['executed_tracks'] == 1; assert d['execution_summary']['not_implemented_tracks'] == 5; assert len(d['tracks']) == 7"

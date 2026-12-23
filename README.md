@@ -1,37 +1,46 @@
 # HYPERVERSAL V
 
-Universal, reproducible research engine. This repository starts with the v0.3 foundation: typed problem contracts, bounded FIFO scheduling, small-instance exact solvers, and tests. It is **not yet a complete autonomous self-building system**.
+A reproducible research engine with bounded evolutionary optimization and a
+review-gated GitHub automation path.
 
-## Current status
+## Current capabilities
 
-- [x] Repository foundation and project layout
-- [x] Max-Cut and 0/1 Knapsack reference problem models
-- [x] Deterministic exact solvers for small instances
-- [x] FIFO evaluation scheduler with a global budget
-- [ ] Evolutionary hypothesis engine
-- [ ] Train/validation/test/challenge orchestration
-- [ ] Append-only research memory and run manifests
-- [ ] Sandboxed module builder and pull-request workflow
+- Typed research contracts, deterministic reference problems, and bounded scheduling.
+- Bounded evolutionary search over data-only integer parameter spaces.
+- GraphML validation, SHA-256 dataset integrity, experiment manifests, and archives.
+- Guarded profile promotion with independent confirmation, a quality gate, and audit history.
+- A GitHub Actions autonomy demonstration that runs tests, records a bounded candidate
+  profile, and opens a Pull Request for human review.
 
-## Requirements
+## Quick start
 
-Python 3.10+. The core uses only the Python standard library. Install development tools:
+Python 3.10+:
 
 ```bash
 python -m pip install -e ".[dev]"
-pytest
+python -m pytest
 python -m hv5
 ```
 
-## Safety model
+See [Reproducible Research](docs/REPRODUCIBLE_RESEARCH.md),
+[Guarded Autonomous Evolution](docs/AUTONOMOUS_EVOLUTION.md), and
+[GitHub Autonomous Evolution](docs/GITHUB_AUTONOMY.md).
 
-Research candidates are data/configuration, not executable generated code. The scheduler executes only registered Python callables supplied by trusted application code. Future self-building features must use isolated workspaces, resource limits, tests, and human approval before production changes.
+## Important scope and safety boundary
+
+The GitHub automation currently exercises the pipeline with a synthetic quadratic
+demonstration objective. It does **not** rewrite or execute generated source code,
+and it is not evidence of autonomous software self-development. Automated runs
+publish auditable result artifacts through Pull Requests; they never merge their
+own changes or publish releases. Production evaluator adapters must be reviewed,
+tested on real workloads, and supplied with independent confirmation data before
+they can promote operational profiles.
 
 ## Architecture
 
-- `hv5.core`: shared contracts and experiment scheduling
+- `hv5.core`: shared contracts and scheduling
 - `hv5.problems`: optimization problem models and exact reference solvers
-- `tests`: deterministic unit tests
-- `docs`: architecture and engineering roadmap
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+- `hv5.evolution`: deterministic bounded evolutionary search
+- `hv5.autonomy`: guarded profile promotion
+- `hv5.io` and `hv5.research`: dataset validation and reproducible archives
+- `docs`: architecture, research formats, safety, and roadmap
