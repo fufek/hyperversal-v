@@ -123,6 +123,13 @@ def federated_search(*, providers: tuple[str, ...] = PROVIDERS,
                 "results": normalized,
             }
             merged.extend({"archive": provider, **row} for row in normalized)
+        except ModuleNotFoundError as exc:
+            per_archive[provider] = {
+                "status": "unavailable",
+                "error_type": type(exc).__name__,
+                "error": str(exc),
+                "reason": "The corresponding archive adapter is not present on this branch yet.",
+            }
         except Exception as exc:  # provider failures must not erase other archive results
             per_archive[provider] = {
                 "status": "error",
