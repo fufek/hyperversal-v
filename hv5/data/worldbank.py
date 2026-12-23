@@ -139,7 +139,7 @@ def fetch_world_bank(indicator: str, *, countries: str = "all", region: str | No
             "No independent second-source comparison is performed by this adapter.",
             "World Bank country and regional aggregates may appear in the all-country selection.",
             "Indicator definitions, revisions, coverage and missingness must be reviewed before scientific use."]}
-    errors = verify_data_report(report)
+    errors = verify_data_report(report, source_bytes=raw)
     if errors:
         raise DataSourceError("generated report failed self-verification: " + "; ".join(errors))
     return report
@@ -178,6 +178,29 @@ def verify_data_report(report: Any, source_bytes: bytes | None = None) -> list[s
     if not isinstance(records, list):
         errors.append("records must be an array")
         return errors
+    if source_bytes is not None:
+        try:
+            def reject_constant(token: str) -> None:
+                raise ValueError(f"non-standard JSON constant: {token}")
+            original = json.loads(source_bytes.decode("utf-8"), parse_constant=reject_constant)
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+            errors.append(f"archived source response is not strict JSON: {exc}")
+            original = None
+        if not isinstance(original, list) or len(original) < 2 or not isinstance(original[1], list):
+            errors.append("archived source response has an unexpected World Bank schema")
+        else:
+            source_rows = []
+            for item in original[1]:
+                if not isinstance(item, dict):
+                    continue
+                code, date, value = item.get("countryiso3code"), item.get("date"), item.get("value")
+                if isinstance(code, str) and ISO3.fullmatch(code) and isinstance(date, str) and re.fullmatch(r"\\d{4}", date):
+                    if value is None or (not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(float(value))):
+                        source_rows.append((code, int(date), value))
+            report_rows = [(row.get("country_code"), row.get("year"), row.get("value"))
+                           for row in records if isinstance(row, dict)]
+            if sorted(source_rows) != sorted(report_rows):
+                errors.append("reported observations do not match the archived source response")
     seen = set()
     for index, row in enumerate(records):
         if not isinstance(row, dict):
