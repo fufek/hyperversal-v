@@ -25,7 +25,8 @@ The country selector accepts all or comma-separated ISO-3 codes. Region selectio
 - Non-finite values, malformed records, duplicate country/year keys, and missing observations.
 - Provenance: provider, exact request URL, indicator, retrieval timestamp, response SHA-256, API pagination metadata, selection, and year range.
 - Saved report structure and consistency when hv5-data verify is run later.
-- Reports are created in exclusive mode; an existing report is never silently overwritten.
+- The exact source response is stored beside the report as REPORT_NAME.source.json; the verifier re-hashes those bytes and compares normalized observations with the report.
+- Both the report and source-response file are created in exclusive mode; existing evidence is never silently overwritten. Keep the two files together when moving or archiving a report.
 
 ## Trust boundaries
 
