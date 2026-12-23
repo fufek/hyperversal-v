@@ -24,6 +24,10 @@ Each workstream has its own branch, scope, and research record. Open a branch to
 | Cross-disciplinary experiments | `research/experiments` | [Open workstream](https://github.com/fufek/hyperversal-v/tree/research/experiments/research) |
 | Visualizations | `visuals/hyperversal-lab-gallery` | [Open visualization gallery](https://github.com/fufek/hyperversal-v/tree/visuals/hyperversal-lab-gallery/docs/visualizations) |
 
+## Platform architecture
+
+The modular platform architecture and workstream contract are proposed in [PR #41](https://github.com/fufek/hyperversal-v/pull/41). They define the shared kernel, independent domain workstreams, evidence flow, and owner-governed integration. The proposal is under review and is not yet an accepted platform specification.
+
 ## How the hub is intended to work
 
 1. **Explore independently.** Workstreams develop experiments, tools, datasets, and documentation without mixing unrelated changes.
