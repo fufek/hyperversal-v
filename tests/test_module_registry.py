@@ -73,6 +73,4 @@ def test_unit_report_checks_expected_unit():
 def test_unit_report_rejects_failed_check_in_success_report():
     report = valid_report()
     report["checks"] = [{"name": "hashes", "status": "failed"}]
-    # The envelope remains structurally valid; semantic status consistency is
-    # checked by the workflow/auditor consuming the report.
-    assert validate_unit_report(report) == []
+    assert any("cannot contain failed checks" in error for error in validate_unit_report(report))
