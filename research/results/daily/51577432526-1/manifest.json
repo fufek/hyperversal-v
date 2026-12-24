@@ -1,0 +1,18 @@
+{
+  "datasets_sha256": {
+    "finite_domain_checks.json": "c4e55d6eeb096e60dbbfa4e98c2797e09b6c65d794c2f811fdce2b968184c280",
+    "maxcut.json": "de5a10cdfeb650314a16df4cfd15712d8acb2c9078c6642c7f1afd7140af07e1",
+    "p_vs_np.json": "9fc4f53ea13dd52ed2df136ceef7ff0310153e888d6be3e826de1b3e0431223e"
+  },
+  "python": "3.12.16 (main, Oct 26 2026, 02:48:44) [GCC 15.2.0]",
+  "run_id": "51577432526-1",
+  "schema_version": "1.0",
+  "scope": "bounded finite-instance experiments; not a proof of any Millennium problem",
+  "seed": "20261224",
+  "source_commit": "cad05ecbefde9a655898896bc8fe2470ddb40a4bb401ec563d9aa90edd518d09",
+  "tests": {
+    "domain_adapter_invariants": "passed",
+    "full_suite": "passed"
+  },
+  "utc_date": "2026-12-24"
+}
