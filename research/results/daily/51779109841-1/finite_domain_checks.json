@@ -1,0 +1,44 @@
+{
+  "bsd_finite_field": {
+    "curve": "y^2=x^3-x",
+    "field": "F_5",
+    "point_count_including_infinity": 8,
+    "status": "exact_finite_field_count_only"
+  },
+  "hodge_test_case": {
+    "classes": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "intersection": 1,
+    "status": "exact_test_case_only",
+    "variety": "P1 x P1"
+  },
+  "navier_stokes_diagnostic": {
+    "divergence_l2": 0.0,
+    "divergence_linf": 0.0,
+    "fixture": "constant periodic velocity field",
+    "grid_size": 4.0,
+    "kinetic_energy_mean": 2.5,
+    "spacing": 1.0,
+    "status": "finite_grid_diagnostic_only"
+  },
+  "riemann": {
+    "reason": "No certified interval zero verifier in this release.",
+    "status": "not_implemented"
+  },
+  "yang_mills_u1": {
+    "beta": 1.7,
+    "gauge_invariant_within_tolerance": true,
+    "lattice": "periodic 3x3 U(1)",
+    "status": "finite_lattice_invariance_check_only",
+    "wilson_action_after_gauge_transform": 1.2956040512637013,
+    "wilson_action_before": 1.2956040512637008
+  }
+}
