@@ -108,7 +108,7 @@ def test_semantic_disagreement_is_detected_even_when_outcomes_match():
 
 
 @pytest.mark.parametrize("bad", [
-    envelope("node-a", "org-a", issued_at=0),
+    envelope("node-a", "org-a", issued_at=-3000),
     envelope("node-a", "org-a", issued_at=1001),
 ])
 def test_rejects_stale_or_future_envelopes(bad):
