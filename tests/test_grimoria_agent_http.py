@@ -67,6 +67,9 @@ def test_http_health_is_public_and_balance_requires_authenticated_bearer():
     assert response["status"] == "200 OK"
     assert response["body"]["balances"] == {"agent:one": 0}
     assert response["headers"]["Cache-Control"] == "no-store"
+    denied = invoke(app, "/v1/balances", token="bad-token")
+    assert denied["status"] == "401 Unauthorized"
+    assert denied["body"]["error"] == "actor authentication failed"
 
 
 def test_http_task_assignment_submission_review_and_approval_routes():
