@@ -241,7 +241,7 @@ class DurableMessageQueue:
                         )
                         continue
                     next_count = attempt_count + 1
-                    delay = min(max_delay, base_delay * (2 ** min(next_count - 1, 30)))
+                    delay = min(max_delay, base_delay * (2 ** min(next_count, 30)))
                     connection.execute("""
                         UPDATE delivery_attempts
                         SET attempt_count=?, last_attempt_at=?, next_attempt_at=?
