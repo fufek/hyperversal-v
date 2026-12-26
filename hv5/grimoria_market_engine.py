@@ -163,6 +163,7 @@ class GrimoriaMarketEngine:
         stamp = int(time.time()) if now is None else now
         agents = self._agents(stamp)
         load = self._active_load()
+        planned_load = dict(load)
         plans: list[dict[str, Any]] = []
         for order in self.exchange.order_book(status="open"):
             req = self._requirements(order["order_id"])
@@ -177,7 +178,7 @@ class GrimoriaMarketEngine:
                 aid = agent["agent_id"]
                 if aid == order["buyer_id"]:
                     continue
-                active = load.get(aid, 0)
+                active = planned_load.get(aid, 0)
                 if active >= agent["max_concurrent"]:
                     continue
                 if bounty < agent["min_bounty"] or not needed.issubset(agent["capabilities"]):
@@ -188,6 +189,7 @@ class GrimoriaMarketEngine:
             candidates.sort(key=lambda item: (item[0], item[1], item[2]))
             if candidates:
                 active, excess, _, winner = candidates[0]
+                planned_load[winner["agent_id"]] = active + 1
                 plans.append({
                     "order_id": order["order_id"], "task_id": order["task_id"],
                     "buyer_id": order["buyer_id"], "bounty": bounty,
