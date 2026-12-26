@@ -28,7 +28,7 @@ class DurableMessageQueue:
     acknowledgement can cause redelivery; receivers must deduplicate message IDs.
     """
 
-    _SCHEMA_VERSION = 1
+    _SCHEMA_VERSION = 2
 
     def __init__(self, path: str | Path, *, signature_verifier: Callable[[str, bytes, bytes], bool], max_pending: int = 10_000) -> None:
         if not callable(signature_verifier):
@@ -64,6 +64,21 @@ class DurableMessageQueue:
                     )
                 """)
                 connection.execute("CREATE INDEX IF NOT EXISTS idx_messages_state_created ON messages(state, created_at, message_id)")
+                connection.execute("""
+                    CREATE TABLE IF NOT EXISTS delivery_attempts (
+                        message_id TEXT PRIMARY KEY REFERENCES messages(message_id),
+                        attempt_count INTEGER NOT NULL DEFAULT 0,
+                        next_attempt_at INTEGER NOT NULL DEFAULT 0,
+                        last_attempt_at INTEGER
+                    )
+                """)
+                connection.execute("""
+                    CREATE TABLE IF NOT EXISTS dead_letters (
+                        message_id TEXT PRIMARY KEY REFERENCES messages(message_id),
+                        exhausted_at INTEGER NOT NULL,
+                        reason TEXT NOT NULL
+                    )
+                """)
                 connection.execute(f"PRAGMA user_version={self._SCHEMA_VERSION}")
             if not self._path.is_symlink():
                 self._path.chmod(0o600)
@@ -133,6 +148,10 @@ class DurableMessageQueue:
                     envelope.created_at, envelope.expires_at, envelope.payload,
                     envelope.payload_sha256, envelope.signature,
                 ))
+                connection.execute(
+                    "INSERT INTO delivery_attempts(message_id) VALUES (?)",
+                    (envelope.message_id,),
+                )
                 connection.execute("COMMIT")
         except DurableQueueError:
             raise
@@ -175,6 +194,101 @@ class DurableMessageQueue:
                 )
         except (OSError, sqlite3.Error) as exc:
             raise DurableQueueError("durable queue recovery failed") from exc
+
+
+    def claim_due(self, *, now: int, limit: int = 100, base_delay: int = 5,
+                  max_delay: int = 300, max_attempts: int = 8) -> tuple[MessageEnvelope, ...]:
+        """Claim due messages and schedule bounded exponential retry.
+
+        The claim is persisted before returning. A crash after claim delays the
+        next attempt but does not lose the message. Exhausted messages are moved
+        to a separate dead-letter table and are no longer automatically retried.
+        """
+        self._validate_now(now)
+        for name, value, minimum in (
+            ("limit", limit, 1), ("base_delay", base_delay, 1),
+            ("max_delay", max_delay, 1), ("max_attempts", max_attempts, 1),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+                raise DurableQueueError(f"{name} must be an integer >= {minimum}")
+        if max_delay < base_delay:
+            raise DurableQueueError("max_delay must be >= base_delay")
+        claimed: list[MessageEnvelope] = []
+        try:
+            with closing(self._connect()) as connection:
+                connection.execute("BEGIN IMMEDIATE")
+                rows = connection.execute("""
+                    SELECT m.message_id, m.sender, m.recipient, m.created_at,
+                           m.expires_at, m.payload, m.payload_sha256, m.signature,
+                           a.attempt_count
+                    FROM messages m
+                    JOIN delivery_attempts a ON a.message_id=m.message_id
+                    LEFT JOIN dead_letters d ON d.message_id=m.message_id
+                    WHERE m.state='pending' AND d.message_id IS NULL
+                      AND m.expires_at>? AND a.next_attempt_at<=?
+                    ORDER BY m.created_at, m.message_id LIMIT ?
+                """, (now, now, limit)).fetchall()
+                for row in rows:
+                    message_id, attempt_count = row[0], row[8]
+                    if attempt_count >= max_attempts:
+                        connection.execute(
+                            "INSERT OR IGNORE INTO dead_letters(message_id, exhausted_at, reason) VALUES (?, ?, ?)",
+                            (message_id, now, "maximum delivery attempts exhausted"),
+                        )
+                        continue
+                    next_count = attempt_count + 1
+                    delay = min(max_delay, base_delay * (2 ** min(next_count - 1, 30)))
+                    connection.execute("""
+                        UPDATE delivery_attempts
+                        SET attempt_count=?, last_attempt_at=?, next_attempt_at=?
+                        WHERE message_id=?
+                    """, (next_count, now, now + delay, message_id))
+                    envelope = self._from_row(row[:8])
+                    if not self._verify_envelope(envelope):
+                        connection.execute(
+                            "UPDATE messages SET state='quarantined' WHERE message_id=?",
+                            (message_id,),
+                        )
+                        continue
+                    claimed.append(envelope)
+                connection.execute("COMMIT")
+            return tuple(claimed)
+        except DurableQueueError:
+            raise
+        except (OSError, sqlite3.Error) as exc:
+            raise DurableQueueError("could not claim due messages") from exc
+
+    def retry_status(self, message_id: str) -> dict[str, int | bool] | None:
+        """Return persisted retry counters without exposing payload content."""
+        try:
+            with closing(self._connect()) as connection:
+                row = connection.execute("""
+                    SELECT a.attempt_count, a.next_attempt_at, a.last_attempt_at,
+                           CASE WHEN d.message_id IS NULL THEN 0 ELSE 1 END
+                    FROM delivery_attempts a
+                    LEFT JOIN dead_letters d ON d.message_id=a.message_id
+                    WHERE a.message_id=?
+                """, (message_id,)).fetchone()
+                if row is None:
+                    return None
+                return {
+                    "attempt_count": row[0],
+                    "next_attempt_at": row[1],
+                    "last_attempt_at": row[2] if row[2] is not None else 0,
+                    "dead_letter": bool(row[3]),
+                }
+        except (OSError, sqlite3.Error) as exc:
+            raise DurableQueueError("could not read retry status") from exc
+
+    def dead_letter_ids(self) -> tuple[str, ...]:
+        try:
+            with closing(self._connect()) as connection:
+                rows = connection.execute(
+                    "SELECT message_id FROM dead_letters ORDER BY exhausted_at, message_id"
+                ).fetchall()
+                return tuple(row[0] for row in rows)
+        except (OSError, sqlite3.Error) as exc:
+            raise DurableQueueError("could not read dead-letter queue") from exc
 
     def acknowledge(self, message_id: str) -> bool:
         if not isinstance(message_id, str) or not message_id.strip():
