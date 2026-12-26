@@ -1,8 +1,7 @@
 """Deterministic, explainable relations between structured research findings.
 
-No semantic/NLP inference is performed. Relations are emitted only when
-explicit keys and fields support them. The engine never asserts historical
-dependence or truth of a claim.
+Relations require explicit comparable identifiers. The engine does not infer
+semantic similarity, truth, or historical dependence from prose.
 """
 from __future__ import annotations
 
@@ -30,7 +29,7 @@ def _relation_id(kind: str, ids: tuple[str, ...], rule: str) -> str:
 
 
 def detect_relations(findings: Iterable[ResearchFinding]) -> list[FindingRelation]:
-    """Return stable, deterministic relations from explicit structured fields."""
+    """Return stable relations only where explicit fields justify comparison."""
     records = sorted(findings, key=lambda item: item.finding_id)
     for record in records:
         record.validate()
@@ -38,56 +37,60 @@ def detect_relations(findings: Iterable[ResearchFinding]) -> list[FindingRelatio
         raise ValueError("finding_id values must be unique")
 
     output: list[FindingRelation] = []
+
+    # A gap is a property of one finding and must be detected even in a
+    # one-record dataset (not only as a side effect of pairwise comparison).
+    for record in records:
+        if record.missing_evidence:
+            output.append(FindingRelation(
+                _relation_id("gap", (record.finding_id,), "R-MISSING-EVIDENCE"),
+                "gap", (record.finding_id,), "R-MISSING-EVIDENCE",
+                f"{record.finding_id} explicitly lists evidence that is still missing.",
+                ("missing_evidence",),
+                ("A declared evidence gap is not proof that the evidence does not exist.",),
+            ))
+
     for left, right in combinations(records, 2):
         ids = tuple(sorted((left.finding_id, right.finding_id)))
+        same_assertion = bool(left.assertion_key and left.assertion_key == right.assertion_key)
+        same_scope = left.scope_key == right.scope_key
 
-        # Same explicit proposition, same scope, opposite explicit polarity.
-        if (
-            left.assertion_key
-            and left.assertion_key == right.assertion_key
-            and left.scope_key == right.scope_key
-            and left.polarity in {"positive", "negative"}
-            and right.polarity in {"positive", "negative"}
-            and left.polarity != right.polarity
-        ):
-            output.append(FindingRelation(
-                _relation_id("contradiction", ids, "R-ASSERTION-POLARITY"),
-                "contradiction", ids, "R-ASSERTION-POLARITY",
-                "The records share an explicit assertion_key and scope_key but state opposite polarities.",
-                ("assertion_key", "scope_key", "polarity"),
-                ("This is a structured-record conflict, not proof that either source is wrong.",),
-            ))
-        elif (
-            left.assertion_key
-            and left.assertion_key == right.assertion_key
-            and left.scope_key == right.scope_key
-            and left.polarity == right.polarity
-            and left.polarity in {"positive", "negative"}
-        ):
-            output.append(FindingRelation(
-                _relation_id("agreement", ids, "R-ASSERTION-POLARITY"),
-                "agreement", ids, "R-ASSERTION-POLARITY",
-                "The records share an explicit assertion_key, scope_key and polarity.",
-                ("assertion_key", "scope_key", "polarity"),
-                ("Agreement does not establish source independence or truth.",),
-            ))
-
-        if left.scope_key != right.scope_key and left.assertion_key and left.assertion_key == right.assertion_key:
+        if same_assertion and same_scope:
+            if (
+                left.polarity in {"positive", "negative"}
+                and right.polarity in {"positive", "negative"}
+                and left.polarity != right.polarity
+            ):
+                output.append(FindingRelation(
+                    _relation_id("contradiction", ids, "R-ASSERTION-POLARITY"),
+                    "contradiction", ids, "R-ASSERTION-POLARITY",
+                    "Same explicit assertion and scope have opposite polarities.",
+                    ("assertion_key", "scope_key", "polarity"),
+                    ("Structured conflict only; neither source is thereby disproved.",),
+                ))
+            elif left.polarity == right.polarity and left.polarity in {"positive", "negative"}:
+                output.append(FindingRelation(
+                    _relation_id("agreement", ids, "R-ASSERTION-POLARITY"),
+                    "agreement", ids, "R-ASSERTION-POLARITY",
+                    "Same explicit assertion, scope and polarity.",
+                    ("assertion_key", "scope_key", "polarity"),
+                    ("Agreement does not establish truth or source independence.",),
+                ))
+            if left.method != right.method:
+                output.append(FindingRelation(
+                    _relation_id("method_difference", ids, "R-METHOD-DIFF"),
+                    "method_difference", ids, "R-METHOD-DIFF",
+                    "Comparable findings for the same assertion and scope declare different methods.",
+                    ("assertion_key", "scope_key", "method"),
+                    ("Different methods do not necessarily produce incompatible results.",),
+                ))
+        elif same_assertion and not same_scope:
             output.append(FindingRelation(
                 _relation_id("scope_mismatch", ids, "R-SCOPE-DIFF"),
                 "scope_mismatch", ids, "R-SCOPE-DIFF",
-                "The records refer to the same explicit assertion_key but use different scope_key values.",
+                "Same explicit assertion is recorded for different scopes.",
                 ("assertion_key", "scope_key"),
                 ("Do not classify this alone as a contradiction.",),
-            ))
-
-        if left.method != right.method:
-            output.append(FindingRelation(
-                _relation_id("method_difference", ids, "R-METHOD-DIFF"),
-                "method_difference", ids, "R-METHOD-DIFF",
-                "The records declare different methods.",
-                ("method",),
-                ("Different methods do not necessarily produce incompatible results.",),
             ))
 
         for parent, child in ((left, right), (right, left)):
@@ -98,20 +101,9 @@ def detect_relations(findings: Iterable[ResearchFinding]) -> list[FindingRelatio
                     "R-EXPLICIT-DEPENDENCY",
                     f"{child.finding_id} explicitly declares dependence on {parent.finding_id}.",
                     ("depends_on",),
-                    ("This records a declared dependency; it does not independently verify it.",),
+                    ("Declared dependency; not independently verified.",),
                 ))
 
-        for record in (left, right):
-            if record.missing_evidence:
-                output.append(FindingRelation(
-                    _relation_id("gap", (record.finding_id,), "R-MISSING-EVIDENCE"),
-                    "gap", (record.finding_id,), "R-MISSING-EVIDENCE",
-                    f"{record.finding_id} explicitly lists evidence that is still missing.",
-                    ("missing_evidence",),
-                    ("A declared evidence gap is not proof that the evidence does not exist.",),
-                ))
-
-    # Stable deduplication (e.g. repeated one-record gap emitted in pair loop).
     unique = {item.relation_id: item for item in output}
     return [unique[key] for key in sorted(unique)]
 
