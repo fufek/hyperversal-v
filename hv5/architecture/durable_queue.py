@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -42,7 +43,7 @@ class DurableMessageQueue:
         self._verify = signature_verifier
         self._max_pending = max_pending
         try:
-            with self._connect() as connection:
+            with closing(self._connect()) as connection:
                 connection.execute("PRAGMA journal_mode=WAL")
                 connection.execute("PRAGMA synchronous=FULL")
                 version = connection.execute("PRAGMA user_version").fetchone()[0]
@@ -101,7 +102,7 @@ class DurableMessageQueue:
     @property
     def pending_count(self) -> int:
         try:
-            with self._connect() as connection:
+            with closing(self._connect()) as connection:
                 return connection.execute("SELECT COUNT(*) FROM messages WHERE state='pending'").fetchone()[0]
         except (OSError, sqlite3.Error) as exc:
             raise DurableQueueError("could not read pending queue count") from exc
@@ -115,7 +116,7 @@ class DurableMessageQueue:
         if not self._verify_envelope(envelope):
             raise DurableQueueError("message signature verification failed")
         try:
-            with self._connect() as connection:
+            with closing(self._connect()) as connection:
                 connection.execute("BEGIN IMMEDIATE")
                 if connection.execute("SELECT 1 FROM messages WHERE message_id=?", (envelope.message_id,)).fetchone():
                     raise DurableQueueError("duplicate message ID (replay detected)")
@@ -141,7 +142,7 @@ class DurableMessageQueue:
     def recover(self, *, now: int) -> QueueRecoveryReport:
         self._validate_now(now)
         try:
-            with self._connect() as connection:
+            with closing(self._connect()) as connection:
                 connection.execute("BEGIN IMMEDIATE")
                 expired_rows = connection.execute(
                     "SELECT message_id FROM messages WHERE state='pending' AND expires_at<=?", (now,)
@@ -179,7 +180,7 @@ class DurableMessageQueue:
         if not isinstance(message_id, str) or not message_id.strip():
             raise DurableQueueError("message_id must be non-empty")
         try:
-            with self._connect() as connection:
+            with closing(self._connect()) as connection:
                 connection.execute("BEGIN IMMEDIATE")
                 row = connection.execute("SELECT state FROM messages WHERE message_id=?", (message_id,)).fetchone()
                 if row is None:
@@ -199,7 +200,7 @@ class DurableMessageQueue:
 
     def state(self, message_id: str) -> str | None:
         try:
-            with self._connect() as connection:
+            with closing(self._connect()) as connection:
                 row = connection.execute("SELECT state FROM messages WHERE message_id=?", (message_id,)).fetchone()
                 return None if row is None else row[0]
         except (OSError, sqlite3.Error) as exc:
