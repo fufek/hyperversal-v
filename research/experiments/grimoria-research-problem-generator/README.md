@@ -81,3 +81,31 @@ declared dependencies, missing evidence, and duplicate identifiers.
 - The same underlying publication repeated through two discovery channels
   must be deduplicated by source identity in a later ingestion layer.
 - No question generation or novelty claim is implemented in this phase.
+
+
+## Legacy register adapter
+
+`hv5.grimoria_register_adapter` converts each row of
+`data/grimoria/transmission_register.csv` into one source record and one
+finding. The original row is retained in finding metadata, including its
+legacy status, record type, evidence basis, locator, confidence note and
+limitations. New findings start as `unreviewed`; source records start as
+`metadata_recorded`. These are deliberately conservative ingestion states,
+not upgrades of the legacy evidence.
+
+The adapter does not infer assertion keys or polarity from prose. Therefore
+the current register is expected to produce no agreement/contradiction
+relations until claims are explicitly normalized and reviewed. This is a
+meaningful negative result: the existing CSV does not yet contain enough
+structured semantic information for those relation rules.
+
+Run a non-mutating conversion:
+
+```bash
+python -m hv5.grimoria_register_adapter_cli \\
+  --input data/grimoria/transmission_register.csv \\
+  --output /tmp/grimoria-register-adapter-report.json
+```
+
+The CI workflow uploads the generated report as a temporary artifact. No
+SQLite writes, data migration, or modification of legacy CSV rows occurs.
