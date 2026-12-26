@@ -91,10 +91,16 @@ def test_v1_queue_database_migrates_to_retry_schema(tmp_path):
             payload_sha256 TEXT NOT NULL, signature BLOB NOT NULL,
             state TEXT NOT NULL CHECK(state IN ('pending','delivered','expired','quarantined'))
         )""")
+        message = make_message()
+        connection.execute(
+            "INSERT INTO messages VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')",
+            (message.message_id, message.sender, message.recipient, message.created_at,
+             message.expires_at, message.payload, message.payload_sha256, message.signature),
+        )
         connection.execute("PRAGMA user_version=1")
     queue = DurableMessageQueue(path, signature_verifier=message_verifier)
-    assert queue.pending_count == 0
-    assert queue.claim_due(now=100) == ()
+    assert queue.pending_count == 1
+    assert [item.message_id for item in queue.claim_due(now=20)] == ["m1"]
 
 def test_acknowledgement_verifier_exception_fails_closed(tmp_path):
     def broken(*_args):
@@ -109,3 +115,17 @@ def test_acknowledgement_verifier_exception_fails_closed(tmp_path):
     with pytest.raises(DurableQueueError, match="signature"):
         queue.acknowledge_receipt(receipt, now=21)
     assert queue.state("m1") == "pending"
+
+def test_ack_signer_failure_keeps_durable_inbox_for_safe_redelivery(tmp_path):
+    path = tmp_path / "inbox.sqlite3"
+    def unavailable(*_args):
+        raise RuntimeError("signing service unavailable")
+    receiver = DurableMessageReceiver(
+        path, message_signature_verifier=message_verifier,
+        acknowledgement_signer=unavailable,
+    )
+    with pytest.raises(DeliveryProtocolError, match="signing failed"):
+        receiver.accept(make_message(), now=20)
+    assert receiver.message_count == 1
+    recovered = make_receiver(path).accept(make_message(), now=21)
+    assert recovered.status == "duplicate"
