@@ -26,7 +26,7 @@ def test_methods_share_same_total_budget_and_detect_delayed_bloomer(delayed_bloo
     assert result["methods"]["random_selection"]["total_budget"] == 12
     assert result["methods"]["successive_halving"]["selected_candidate"] == "alpha"
     assert result["methods"]["equal_allocation"]["selected_candidate"] == "gamma"
-    assert result["successive_halving_premature_elimination_warning"]["eliminated_candidates_that_outscore_finalist_at_full_budget"] == ["gamma"]
+    assert result["successive_halving_premature_elimination_warning"]["eliminated_candidates_that_outscore_finalist_at_full_budget"] == ["beta", "gamma"]
 
 
 def test_output_is_deterministic(delayed_bloomer_profiles):
