@@ -91,6 +91,14 @@ def test_protected_authority_paths_are_always_rejected(path):
         VariationChange("replace", path, 1)
 
 
+def test_variation_cannot_introduce_protected_keys_inside_values():
+    with pytest.raises(VariationError, match="protected"):
+        VariationChange(
+            "add", "/strategy/new_section",
+            {"nested": [{"permissions": {"admin": True}}]},
+        )
+
+
 def test_host_allowlist_is_required_and_enforced():
     baseline = {"strategy": {"iterations": 10}, "limits": {"cpu": 5}}
     item = proposal(baseline, [VariationChange("replace", "/limits/cpu", 3)])
