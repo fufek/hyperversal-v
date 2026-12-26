@@ -11,6 +11,15 @@ from hv5.architecture.contracts import (
 from hv5.architecture.policy import ConstitutionalPolicyEngine, PolicyGrant
 
 
+class MemoryAuditSink:
+    def __init__(self):
+        self.events = []
+
+    def append(self, **event):
+        self.events.append(event)
+        return event
+
+
 def budget(**overrides):
     values = dict(cpu_seconds=60, memory_bytes=1024, wall_seconds=120,
                   storage_bytes=4096, network_bytes=2048, max_concurrency=2,
@@ -70,7 +79,7 @@ def make_request(action="research.run", approval=None, **changes):
 def engine(**changes):
     values = dict(policy_version="p1", grants=(PolicyGrant("agent-a", "research.run", "lab/"),),
                   resource_ceiling=budget(), trust_state=NodeTrustState.TRUSTED_LIMITED,
-                  policy_fresh=True, now=lambda: 1000)
+                  policy_fresh=True, audit_sink=MemoryAuditSink(), now=lambda: 1000)
     values.update(changes)
     return ConstitutionalPolicyEngine(**values)
 
@@ -122,3 +131,31 @@ def test_approval_scope_and_expiry_are_checked():
 def test_policy_denies_budget_overrun_and_expired_request():
     assert engine().evaluate(make_request(budget=budget(cpu_seconds=61))).outcome is PolicyOutcome.DENY
     assert engine().evaluate(make_request(expires_at=999)).outcome is PolicyOutcome.DENY
+
+
+
+def test_policy_fails_closed_when_audit_sink_is_missing():
+    policy = engine(audit_sink=None)
+    decision = policy.evaluate(make_request())
+    assert decision.outcome is PolicyOutcome.DENY
+    assert "audit sink unavailable" in decision.reason
+
+
+def test_policy_audits_allowed_and_denied_decisions():
+    sink = MemoryAuditSink()
+    policy = engine(audit_sink=sink)
+    allowed = policy.evaluate(make_request())
+    denied = policy.evaluate(make_request(action="unknown.execute"))
+    assert allowed.outcome is PolicyOutcome.ALLOW
+    assert denied.outcome is PolicyOutcome.DENY
+    assert [event["outcome"] for event in sink.events] == ["ALLOW", "DENY"]
+
+
+def test_policy_fails_closed_when_audit_append_raises():
+    class BrokenAuditSink:
+        def append(self, **event):
+            raise OSError("disk full")
+
+    decision = engine(audit_sink=BrokenAuditSink()).evaluate(make_request())
+    assert decision.outcome is PolicyOutcome.DENY
+    assert "audit append failed" in decision.reason
