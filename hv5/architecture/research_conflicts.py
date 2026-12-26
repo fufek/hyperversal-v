@@ -58,5 +58,5 @@ def find_conflicts(records: Iterable[tuple[str, bytes]], *, min_similarity: floa
         na, nb = bool(ta & _NEGATIONS), bool(tb & _NEGATIONS)
         if na != nb:
             candidates.append(ConflictCandidate(d1, d2, round(similarity, 4),
-                                                 "overlapping claims with differing negation signals"))
+                                                 "overlapping claims with differing negation signals; human review required"))
     return tuple(sorted(candidates, key=lambda c: (c.left_digest, c.right_digest)))
