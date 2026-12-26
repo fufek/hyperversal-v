@@ -195,3 +195,65 @@ jobs:
           name: grimoria-ashmole-page350
           path: artifacts/ashmole-page350/
           retention-days: 90
+
+  sloane-1171-legacy-catalogue-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe British Library legacy illuminated-manuscript record
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/sloane-1171-legacy
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          from urllib.parse import urljoin
+          import requests
+
+          target = "https://www.bl.uk/catalogues/illuminatedmanuscripts/record.asp?MSID=1217"
+          headers = {"User-Agent": "Grimoria-Research/1.0 (bibliographic access audit)", "Accept": "text/html,*/*"}
+          report = {"requested_url": target, "purpose": "Investigate the Sloane Lab pointer to BL Illuminated Manuscripts MSID=1217 for Sloane MS 1171."}
+          try:
+              response = requests.get(target, headers=headers, timeout=(20, 45), allow_redirects=True)
+              html = response.text
+              Path("artifacts/sloane-1171-legacy/record.html").write_text(html, encoding="utf-8", errors="replace")
+              links = re.findall(r'''(?:href|src)=["']([^"']+)["']''', html, flags=re.I)
+              absolute_links = sorted({urljoin(response.url, link) for link in links})
+              report.update({
+                  "http_status": response.status_code,
+                  "final_url": response.url,
+                  "content_type": response.headers.get("content-type"),
+                  "title": (re.search(r"<title[^>]*>(.*?)</title>", html, flags=re.I|re.S).group(1).strip()
+                            if re.search(r"<title[^>]*>(.*?)</title>", html, flags=re.I|re.S) else None),
+                  "contains_sloane_1171": "sloane" in html.lower() and "1171" in html,
+                  "contains_120r": "120r" in html.lower(),
+                  "contains_120v": "120v" in html.lower(),
+                  "links": absolute_links[:250],
+                  "status": "retrieved_for_manual_link_audit" if response.status_code == 200 else "http_response_recorded"
+              })
+          except Exception as exc:
+              report.update({"status": "request_failed", "error": f"{type(exc).__name__}: {exc}"})
+          wayback = "https://web.archive.org/cdx/search/cdx?url=www.bl.uk/catalogues/illuminatedmanuscripts/record.asp%3FMSID%3D1217&output=json&filter=statuscode%3A200&fl=timestamp%2Coriginal%2Cstatuscode&collapse=digest"
+          try:
+              archive_response = requests.get(wayback, headers=headers, timeout=(15, 30))
+              report["wayback"] = {
+                  "url": wayback,
+                  "http_status": archive_response.status_code,
+                  "body_excerpt": archive_response.text[:12000]
+              }
+          except Exception as exc:
+              report["wayback"] = {"status": "request_failed", "error": f"{type(exc).__name__}: {exc}"}
+          Path("artifacts/sloane-1171-legacy/report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps({k: report.get(k) for k in ("http_status","final_url","title","contains_sloane_1171","contains_120r","contains_120v","status")}, indent=2))
+          PY
+      - name: Upload legacy catalogue audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: grimoria-sloane-1171-legacy-audit
+          path: artifacts/sloane-1171-legacy/
+          retention-days: 90
