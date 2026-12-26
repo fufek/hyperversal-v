@@ -6,6 +6,7 @@ or authorize integration. Scores are transparent policy heuristics, not probabil
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any, Sequence
@@ -92,14 +93,27 @@ def _weighted_score(scores: dict[str, float]) -> tuple[float, dict[str, float]]:
     return round(sum(contributions.values()), 4), contributions
 
 
+def _canonical_digest(value: Any) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 def _validate_report(report: dict[str, Any]) -> None:
     if not isinstance(report, dict):
         raise ValueError("experiment report must be a JSON object")
+    experiments = report.get("experiments")
     analyses = report.get("dialectical_analyses")
+    if not isinstance(experiments, dict) or not experiments:
+        raise ValueError("experiment report must contain embedded experiments")
     if not isinstance(analyses, dict) or not analyses:
         raise ValueError("experiment report must contain dialectical_analyses")
-    if not isinstance(report.get("evidence_digest_sha256"), str) or len(report["evidence_digest_sha256"]) != 64:
-        raise ValueError("experiment report must contain a 64-character evidence digest")
+    if set(analyses) != set(experiments):
+        raise ValueError("dialectical analysis tracks must match embedded experiment tracks")
+    digest = report.get("evidence_digest_sha256")
+    if not isinstance(digest, str) or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
+        raise ValueError("experiment report must contain a 64-character lowercase SHA-256 digest")
+    if _canonical_digest(experiments) != digest:
+        raise ValueError("experiment evidence digest does not match embedded experiments")
 
 
 def plan_next_research(report: dict[str, Any]) -> dict[str, Any]:
@@ -175,11 +189,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             report = json.load(handle)
         plan = plan_next_research(report)
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        rendered = json.dumps(plan, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\\n"
+        rendered = json.dumps(plan, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
         with args.output.open("x", encoding="utf-8") as handle:
             handle.write(rendered)
     except (OSError, json.JSONDecodeError, ValueError) as exc:
-        parser.exit(2, f"hv5-research-decide: error: {exc}\\n")
+        parser.exit(2, f"hv5-research-decide: error: {exc}\n")
     print(json.dumps({
         "output": str(args.output),
         "selected_candidate": plan["selected_candidate"]["id"],
