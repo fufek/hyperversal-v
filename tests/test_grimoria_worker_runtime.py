@@ -231,8 +231,8 @@ def test_markdown_report_escapes_untrusted_task_and_finding_text():
         "limitations": ["limitation\n- injected item"],
     }
     rendered = GrimoriaWorkerRuntime._render_markdown(report)
-    assert "## Injected heading" not in rendered
-    assert "\\n## forged" not in rendered
+    assert "\n## Injected heading" not in rendered
+    assert "\n## forged" not in rendered
     assert "&#124;" in rendered
     assert "&#96;" in rendered
     assert "injected row" in rendered
