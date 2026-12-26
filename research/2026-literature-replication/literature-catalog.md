@@ -92,3 +92,19 @@ Snapshot prepared 2026-12-26. This is a focused, non-exhaustive catalogue, not a
 The strongest design signal across these sources is convergence on **verifiable process evidence**: expert-grounded tasks, hidden targets or held-out instances, execution traces, repeated trials, explicit resource accounting, independent proof checkers, and raw data publication. These sources do not show that current agents can reliably conduct autonomous science without human oversight. They support measuring narrower, falsifiable capabilities.
 
 The SAT and Max-Cut workstreams should remain technically distinct: SAT can provide machine-checkable proof artifacts for finite CNF instances; heuristic Max-Cut studies usually provide empirical objective values and statistical comparisons, not proof of optimality unless an exact solver or certificate independently establishes it.
+
+
+## D. Very recent proof-certificate development (December 2026)
+
+### 10. Succinct Certificates for Boolean Unsatisfiability: Tiny LRAT Proofs using STARKs
+- **Author:** Guy Katz.
+- **Identifier:** arXiv:2612.12743 (8 December 2026); DOI: [10.48550/arXiv.2612.12743](https://doi.org/10.48550/arXiv.2612.12743).
+- **Method:** transforms an LRAT proof into a non-interactive STARK argument using a dedicated algebraic intermediate representation for checking reverse unit propagation; long proofs are chunked and recursively combined.
+- **Reported result:** TinyLRAT certifies 118 of 125 CaDiCaL proofs completed within five minutes in a random sample of 400 SAT Competition instances; the paper reports certificates of hundreds of kilobytes and verification from milliseconds to seconds, while proof generation is substantially more expensive.
+- **HYPERVERSAL relevance:** a promising advanced follow-on to conventional LRAT checking: compare standard independently checked LRAT against succinct cryptographic arguments, keeping proof-generation cost and trusted assumptions explicit.
+- **Caveat:** arXiv preprint published only days before this literature snapshot. It is not a replacement for a conventional proof checker until the implementation, security assumptions, soundness argument, and independent reproduction have been reviewed. The reported sample is not a universal performance guarantee.
+- **Link:** [arXiv:2612.12743](https://arxiv.org/abs/2612.12743).
+
+## Update to the recommended sequence
+
+The immediate SAT target should remain **standard LRAT/LPR or GRAT accepted by an external checker**. TinyLRAT/STARK is a valuable second-stage research candidate, not a reason to bypass the simpler trusted verification pipeline. In the full-cycle benchmark, measure proof size, proof-generation time, verification time, memory, checker/toolchain provenance, and explicit cryptographic assumptions separately.
