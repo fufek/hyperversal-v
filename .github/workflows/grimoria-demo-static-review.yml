@@ -1,0 +1,68 @@
+name: Grimoria real repository static-review demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - experiment/grimoria-self-hosted-runtime
+    paths:
+      - hv5/grimoria_worker_runtime.py
+      - deploy/grimoria/demo_static_review.py
+      - .github/workflows/grimoria-demo-static-review.yml
+
+permissions:
+  contents: read
+
+jobs:
+  demo-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the exact triggering commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Grimoria static review on the real repository snapshot
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/grimoria-demo"
+          PYTHONPATH=. python deploy/grimoria/demo_static_review.py \
+            --output-dir "$RUNNER_TEMP/grimoria-demo"
+      - name: Verify report hashes and source binding
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          python - "$RUNNER_TEMP/grimoria-demo" <<'PY'
+          import hashlib
+          import json
+          import os
+          import sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1])
+          reports = list(root.glob("*.json"))
+          assert len(reports) == 1, f"expected one JSON report, got {len(reports)}"
+          report_path = reports[0]
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          assert report["source"]["commit"] == os.environ["GITHUB_SHA"]
+          summary_path = report_path.with_suffix(".md")
+          assert summary_path.is_file()
+          print("JSON SHA-256:", hashlib.sha256(report_path.read_bytes()).hexdigest())
+          print("Markdown SHA-256:", hashlib.sha256(summary_path.read_bytes()).hexdigest())
+          print("Files analyzed:", report["summary"]["files_analyzed"])
+          print("Findings:", report["summary"]["finding_count"])
+          PY
+      - name: Upload demonstration report
+        uses: actions/upload-artifact@v4
+        with:
+          name: grimoria-real-static-review-demo
+          path: ${{ runner.temp }}/grimoria-demo/
+          retention-days: 7
+          if-no-files-found: error
