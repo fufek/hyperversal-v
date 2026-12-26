@@ -94,9 +94,23 @@ def _report_semantics(report: Any) -> dict[str, Any]:
     if not isinstance(payload["evaluator_version"], str) or not payload["evaluator_version"]:
         raise DistributedEvidenceError("peer report evaluator_version is missing")
     if not isinstance(payload["changed_paths"], list) or not all(
-        isinstance(path, str) for path in payload["changed_paths"]
+        isinstance(path, str) and path for path in payload["changed_paths"]
     ):
         raise DistributedEvidenceError("peer report changed_paths is malformed")
+    if len(set(payload["changed_paths"])) != len(payload["changed_paths"]):
+        raise DistributedEvidenceError("peer report changed_paths contains duplicates")
+    check_ids = [item["check_id"] for item in payload["checks"]]
+    if not all(isinstance(item["check_id"], str) and item["check_id"] for item in payload["checks"]):
+        raise DistributedEvidenceError("peer report check identifiers are malformed")
+    if not all(isinstance(item["passed"], bool) for item in payload["checks"]):
+        raise DistributedEvidenceError("peer report check results must be boolean")
+    if len(set(check_ids)) != len(check_ids):
+        raise DistributedEvidenceError("peer report contains duplicate check identifiers")
+    if payload["evidence_digest"] is not None and (
+        not isinstance(payload["evidence_digest"], str)
+        or not _DIGEST.fullmatch(payload["evidence_digest"])
+    ):
+        raise DistributedEvidenceError("peer report evidence_digest is malformed")
     return payload
 
 
