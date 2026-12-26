@@ -259,3 +259,66 @@ jobs:
           name: grimoria-sloane-1171-legacy-audit
           path: artifacts/sloane-1171-legacy/
           retention-days: 90
+
+  sloane-1171-source-trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install HTTP client
+        run: python -m pip install --disable-pip-version-check requests
+      - name: Inspect public derivative pages and image metadata
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/sloane-source-trace
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          import requests
+          urls = {
+            "f120v": "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99",
+            "ff19v20": "https://picryl.com/media/ink-drawing-from-bl-sloane-1171-ff-19v-20-222dea",
+          }
+          headers = {"User-Agent":"Mozilla/5.0 (compatible; GrimoriaResearch/1.0; source audit)", "Accept":"text/html,application/xhtml+xml"}
+          report={"pages":{},"exact_f120r_searches":[]}
+          for key,url in urls.items():
+            item={"requested_url":url}
+            try:
+              response=requests.get(url,headers=headers,timeout=(20,45))
+              html=response.text
+              Path(f"artifacts/sloane-source-trace/{key}.html").write_text(html,encoding="utf-8",errors="replace")
+              meta={}
+              for tag in re.findall(r'<meta\\b[^>]*>',html,re.I):
+                name=re.search(r'(?:property|name)=["\\']([^"\\']+)["\\']',tag,re.I)
+                val=re.search(r'content=["\\']([^"\\']+)["\\']',tag,re.I)
+                if name and val and any(x in name.group(1).lower() for x in ("og:","image","description","url")):
+                  meta[name.group(1)]=val.group(1)
+              europeana=sorted(set(re.findall(r'https?[^"\\'<> ]*europeana[^"\\'<> ]*',html,re.I)))
+              media=sorted(set(re.findall(r'https?[^"\\'<> ]+\\.(?:jpg|jpeg|png|tif|webp)(?:\\?[^"\\'<> ]*)?',html,re.I)))
+              item.update({"http_status":response.status_code,"final_url":response.url,"title":(re.search(r"<title[^>]*>(.*?)</title>",html,re.I|re.S).group(1).strip() if re.search(r"<title[^>]*>(.*?)</title>",html,re.I|re.S) else None),"meta":meta,"europeana_urls":europeana[:100],"image_urls":media[:100],"html_bytes":len(response.content)})
+            except Exception as exc:
+              item["error"]=f"{type(exc).__name__}: {exc}"
+            report["pages"][key]=item
+          probes=[
+            "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120r",
+            "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120r-8a9a99",
+            "https://picryl.com/media/image-from-bl-sloane-1171-f-120r",
+          ]
+          for url in probes:
+            try:
+              x=requests.get(url,headers=headers,timeout=(15,30),allow_redirects=True)
+              title=re.search(r"<title[^>]*>(.*?)</title>",x.text,re.I|re.S)
+              report["exact_f120r_searches"].append({"url":url,"status":x.status_code,"final_url":x.url,"title":title.group(1).strip() if title else None,"mentions_f120r":bool(re.search(r"120r",x.text,re.I)),"mentions_sloane1171":bool(re.search(r"sloane.{0,30}1171|1171.{0,30}sloane",x.text,re.I))})
+            except Exception as exc:
+              report["exact_f120r_searches"].append({"url":url,"error":f"{type(exc).__name__}: {exc}"})
+          Path("artifacts/sloane-source-trace/report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=False,indent=2)[:25000])
+          PY
+      - name: Upload source trace report
+        uses: actions/upload-artifact@v4
+        with:
+          name: grimoria-sloane-source-trace
+          path: artifacts/sloane-source-trace/
+          retention-days: 90
