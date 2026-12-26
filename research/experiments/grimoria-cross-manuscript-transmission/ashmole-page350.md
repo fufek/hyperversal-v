@@ -48,3 +48,10 @@ Once the correct printed page is verified:
 - The correct printed p.350 image has not yet been visually verified in this experiment.
 - No Harley–Ashmole visual comparison has yet been completed.
 - The Sloane f.120r image remains a separate unresolved requirement.
+
+
+## Workflow execution note
+
+The first extraction workflow run (51998700572) failed before the download step: checkout attempted to fetch the event's earlier commit SHA after the branch had advanced, and GitHub no longer resolved that SHA as a remote ref. No PDF was downloaded and no candidate page was rendered in that run.
+
+The workflow was corrected to checkout the current branch name (`github.ref_name`) instead of the event SHA. A subsequent run is required to validate this correction and the PDF extraction. The failed run is retained in the audit history and is not counted as a test of the extraction logic.
