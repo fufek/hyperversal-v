@@ -117,3 +117,28 @@ The first PR CI run before adding the legacy adapter passed 182 tests and 4
 subtests on Python 3.13; the full matrix reported success. The adapter-specific
 workflow is being rerun against the final branch head so its checkout cannot
 race later commits. No generated report is treated as accepted research data.
+
+
+## Atomized comparative observations: Harley f.16v / Ashmole p.350
+
+The provisional case file `data/grimoria/cases/harley-016v_ashmole-1652-p350.atomic.json`
+breaks the previous compound comparison into bounded observations: composition,
+inscriptions and textual context, medium/colour, and transmission hypotheses.
+Each item points back to existing register records and states its limitations.
+The file deliberately assigns no shared assertion keys. The transmission
+interpretation remains a hypothesis and the copying direction remains open.
+This is a structured transcription of already recorded human observations,
+not a new image-analysis result.
+
+## Molecular biology domain profile
+
+`data/grimoria/domains/molecular_biology.v1.json` adds a domain-specific
+foundation for nucleic acids, genes, proteins, samples, molecular phenotypes,
+methods, evidence levels, and relation preconditions. It requires sample,
+method, reference-version, controls, replication, uncertainty, and limitation
+provenance. In particular, correlation is not causation, technical replicates
+are not biological replicates, and computational predictions are not
+experimental validation.
+
+This is a schema and methodology profile only: it does not add biological
+findings, automate PubMed ingestion, or claim experimental results.
