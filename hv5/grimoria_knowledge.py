@@ -289,10 +289,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                     item["claim_id"], item["text"], tuple(item.get("source_ids", ()))
                 ))
         report = graph.export()
-        rendered = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+        rendered = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         Path(args.output).write_text(rendered, encoding="utf-8")
     except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
-        parser.exit(2, f"hv5-grimoria-knowledge: error: {exc}\\n")
+        parser.exit(2, f"hv5-grimoria-knowledge: error: {exc}\n")
     print(rendered, end="")
     return 0
 
