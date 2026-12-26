@@ -89,6 +89,10 @@ def test_worker_creates_hash_only_report_for_exact_pinned_commit(tmp_path):
     assert report["summary"]["markers"]["TODO"] == 1
     assert "TODO: document this" not in raw.decode()
     assert result["status"] == "report_created_pending_ci_and_review"
+    summary_path = Path(result["summary_path"])
+    summary = summary_path.read_text(encoding="utf-8")
+    assert result["summary_sha256"] == hashlib.sha256(summary.encode("utf-8")).hexdigest()
+    assert "Ograniczenia" in summary
 
 
 def test_worker_refuses_wrong_commit_and_dirty_tree(tmp_path):
@@ -147,6 +151,7 @@ def test_report_submission_binds_digest_to_exact_task_and_ci(tmp_path):
     )
     assert submitted["status"] == "submitted_for_independent_review"
     assert service.submissions[0]["report_sha256"] == result["report_sha256"]
+    assert service.submissions[0]["summary_sha256"] == result["summary_sha256"]
 
 
 def test_report_submission_rejects_tampered_or_wrong_source_report(tmp_path):
