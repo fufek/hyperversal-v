@@ -1,0 +1,116 @@
+{
+  "interpretation": "All generated instances are expected UNSAT by the pigeonhole principle. Finite solver statistics do not prove an asymptotic complexity lower bound.",
+  "limitations": [
+    "Small instances only; this implementation is not a production SAT solver.",
+    "No proof certificate is emitted; UNSAT answers are computational outputs, not independently checked proofs.",
+    "DPLL node counts depend on branching and implementation.",
+    "This experiment cannot settle P vs NP."
+  ],
+  "range": {
+    "max_pigeons": 8,
+    "min_pigeons": 2
+  },
+  "records": [
+    {
+      "assignment": {},
+      "clauses": 3,
+      "conflicts": 1,
+      "decisions": 0,
+      "expectation_matches": true,
+      "expected_satisfiable": false,
+      "holes": 1,
+      "literals": 4,
+      "pigeons": 2,
+      "propagations": 2,
+      "satisfiable": false,
+      "variables": 2
+    },
+    {
+      "assignment": {},
+      "clauses": 12,
+      "conflicts": 2,
+      "decisions": 2,
+      "expectation_matches": true,
+      "expected_satisfiable": false,
+      "holes": 2,
+      "literals": 24,
+      "pigeons": 3,
+      "propagations": 10,
+      "satisfiable": false,
+      "variables": 6
+    },
+    {
+      "assignment": {},
+      "clauses": 34,
+      "conflicts": 7,
+      "decisions": 12,
+      "expectation_matches": true,
+      "expected_satisfiable": false,
+      "holes": 3,
+      "literals": 72,
+      "pigeons": 4,
+      "propagations": 56,
+      "satisfiable": false,
+      "variables": 12
+    },
+    {
+      "assignment": {},
+      "clauses": 75,
+      "conflicts": 31,
+      "decisions": 60,
+      "expectation_matches": true,
+      "expected_satisfiable": false,
+      "holes": 4,
+      "literals": 160,
+      "pigeons": 5,
+      "propagations": 297,
+      "satisfiable": false,
+      "variables": 20
+    },
+    {
+      "assignment": {},
+      "clauses": 141,
+      "conflicts": 164,
+      "decisions": 326,
+      "expectation_matches": true,
+      "expected_satisfiable": false,
+      "holes": 5,
+      "literals": 300,
+      "pigeons": 6,
+      "propagations": 1728,
+      "satisfiable": false,
+      "variables": 30
+    },
+    {
+      "assignment": {},
+      "clauses": 238,
+      "conflicts": 1028,
+      "decisions": 2054,
+      "expectation_matches": true,
+      "expected_satisfiable": false,
+      "holes": 6,
+      "literals": 504,
+      "pigeons": 7,
+      "propagations": 11605,
+      "satisfiable": false,
+      "variables": 42
+    },
+    {
+      "assignment": {},
+      "clauses": 372,
+      "conflicts": 7488,
+      "decisions": 14974,
+      "expectation_matches": true,
+      "expected_satisfiable": false,
+      "holes": 7,
+      "literals": 784,
+      "pigeons": 8,
+      "propagations": 88809,
+      "satisfiable": false,
+      "variables": 56
+    }
+  ],
+  "schema_version": "1.0",
+  "solver": "deterministic DPLL; unit propagation; pure literal elimination; max-occurrence branching",
+  "study": "P vs NP exploratory DPLL study on pigeonhole formulas"
+}
