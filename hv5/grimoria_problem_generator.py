@@ -101,6 +101,12 @@ def generate_problem_candidates(
         if missing_ids:
             raise ValueError(f"relation references unknown findings: {', '.join(missing_ids)}")
         selected = [by_id[fid] for fid in relation.finding_ids]
+        ineligible_findings = sorted(
+            item.finding_id for item in selected
+            if item.status not in {"source_verified", "extracted", "corroborated", "contested"}
+        )
+        if ineligible_findings:
+            raise ValueError(f"candidate findings are not reviewed: {', '.join(ineligible_findings)}")
         source_ids = tuple(sorted({sid for item in selected for sid in item.source_ids}))
         absent_sources = sorted(set(source_ids) - set(source_by_id))
         if absent_sources:
