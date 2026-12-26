@@ -70,6 +70,9 @@ def _propagate(clauses: CNF, assignment: dict[int, bool], stats: dict[str, int])
     current = clauses
     values = dict(assignment)
     while True:
+        if any(not clause for clause in current):
+            stats["conflicts"] += 1
+            return None
         units = [clause[0] for clause in current if len(clause) == 1]
         if not units:
             return current, values
