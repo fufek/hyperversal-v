@@ -69,6 +69,9 @@ class GrimoriaMigrationTests(unittest.TestCase):
             )
         with self.assertRaises(ValueError):
             apply_migration(self.memory, self.plan)
+        manifest = self.memory.export_manifest()
+        self.assertEqual(manifest["sources"], [])
+        self.assertEqual(len(manifest["research_events"]), 1)
 
 
 if __name__ == "__main__":
