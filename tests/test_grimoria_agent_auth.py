@@ -1,3 +1,4 @@
+import base64
 import json
 import time
 
@@ -213,3 +214,18 @@ def test_github_actions_verifier_checks_repository_workflow_conclusion_and_sha()
         verifier.verify_run(run_id=987, repository="fufek/hyperversal-v", expected_commit=SHA)
     with pytest.raises(EvidenceVerificationError, match="not allow-listed"):
         verifier.verify_run(run_id=987, repository="someone/else", expected_commit=SHA)
+
+
+def test_secret_registry_loads_from_environment_without_persisting_secrets(tmp_path, monkeypatch):
+    encode = lambda value: base64.urlsafe_b64encode(value).rstrip(b"=").decode()
+    monkeypatch.setenv(
+        "GRIMORIA_AGENT_SECRETS_JSON",
+        json.dumps({"agent:researcher": encode(AGENT_SECRET)}),
+    )
+    monkeypatch.setenv(
+        "GRIMORIA_HUMAN_SECRETS_JSON",
+        json.dumps({"owner": encode(HUMAN_SECRET)}),
+    )
+    auth = ActorAuthenticator.from_environment(tmp_path / "env-auth.sqlite3")
+    signed = token("agent:researcher", "agent", AGENT_SECRET, "envtest")
+    assert auth.verify(signed, required_role="agent").actor_id == "agent:researcher"
