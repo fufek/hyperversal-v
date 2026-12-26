@@ -5,6 +5,8 @@ from .communication import (
     PendingMessage, envelope_signing_bytes,
 )
 from .audit import AuditIntegrityError, HashChainAuditLog
+from .durable_queue import DurableMessageQueue, DurableQueueError, QueueRecoveryReport
+from .delivery import (DeliveryAcknowledgement, DeliveryProtocolError, DurableMessageReceiver, ReceiveResult, acknowledgement_signing_bytes)
 from .contracts import (
     ApprovalRecord, NodeManifest, NodeOperationalState, NodeTrustState,
     OperationRequest, PolicyDecision, PolicyOutcome, ResearchArtifact, ResourceBudget,
@@ -36,6 +38,9 @@ from .variation import (
 
 __all__ = [
     "CommunicationError", "MeshNetworkSimulator", "MessageDelivery",
+    "DurableMessageQueue", "DurableQueueError", "QueueRecoveryReport",
+    "DeliveryAcknowledgement", "DeliveryProtocolError", "DurableMessageReceiver",
+    "ReceiveResult", "acknowledgement_signing_bytes",
     "MessageEnvelope", "PendingMessage", "envelope_signing_bytes",
     "ApprovalRecord", "AuditIntegrityError", "EvidenceIntegrityError",
     "HashChainAuditLog", "ImmutableEvidenceStore", "NodeManifest",
