@@ -15,6 +15,10 @@ from .evaluator import (
     EvaluationReport, evaluate_candidate,
 )
 from .node_runtime import NodeActivationError, NodeAuditError, NodeLifecycleController, NodeRuntimeSnapshot
+from .portable_memory import (
+    PortableArchiveError, PortableArchiveReport, build_portable_archive,
+    load_portable_archive, verify_portable_archive,
+)
 from .variation import (
     VariationChange, VariationComparison, VariationError, VariationProposal,
     apply_proposal, compare_variation, configuration_digest,
@@ -28,7 +32,7 @@ __all__ = [
     "PolicyDecision", "PolicyOutcome", "ResearchArtifact", "ResourceBudget",
     "InheritanceApproval", "InheritanceError", "InheritanceStage",
     "evaluation_report_digest", "stage_inheritance",
-    "DistributedEvaluation", "DistributedEvidenceError", "NodeEvidenceResult",
+    "PortableArchiveError", "PortableArchiveReport", "build_portable_archive",\n    "load_portable_archive", "verify_portable_archive",\n    "DistributedEvaluation", "DistributedEvidenceError", "NodeEvidenceResult",
     "PeerEvaluationEnvelope", "compare_peer_evaluations", "envelope_signing_bytes",
     "EvaluationCheck", "EvaluationCriterion", "EvaluationError", "EvaluationPolicy",
     "EvaluationReport", "evaluate_candidate",
