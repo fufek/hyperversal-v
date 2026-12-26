@@ -159,37 +159,43 @@ class GrimoriaWorkerRuntime:
 
     @staticmethod
     def _render_markdown(report: dict[str, Any]) -> str:
+        def cell(value: Any) -> str:
+            # Treat repository/task-derived text as untrusted Markdown input.
+            text = re.sub(r"[\\r\\n\\t\\x00-\\x1f\\x7f]+", " ", str(value))
+            return (text.replace("&", "&amp;").replace("|", "&#124;")
+                    .replace("`", "&#96;").replace("<", "&lt;").replace(">", "&gt;"))
+
         task = report["task"]
         source = report["source"]
         summary = report["summary"]
         lines = [
             "# Grimoria — raport z przeglądu",
             "",
-            f"- Zadanie: {task['task_id']} — {task['title']}",
-            f"- Repozytorium: {source['repository']}",
-            f"- Commit: `{source['commit']}`",
-            f"- Metoda: `{report['method']}`",
+            f"- Zadanie: {cell(task['task_id'])} — {cell(task['title'])}",
+            f"- Repozytorium: {cell(source['repository'])}",
+            f"- Commit: `{cell(source['commit'])}`",
+            f"- Metoda: `{cell(report['method'])}`",
             "",
             "## Podsumowanie",
             "",
         ]
         for key, value in summary.items():
-            lines.append(f"- **{key}:** {json.dumps(value, ensure_ascii=False, sort_keys=True)}")
+            lines.append(f"- **{cell(key)}:** {json.dumps(value, ensure_ascii=False, sort_keys=True)}")
         findings = report.get("findings", [])
         if findings:
             lines.extend(["", "## Ustalenia", "", "| Ważność | Reguła | Lokalizacja | Opis |",
                           "|---|---|---|---|"])
             for item in findings:
-                path = str(item.get("path", "")).replace("|", "\\|")
-                message = str(item.get("message", "")).replace("|", "\\|")
+                path = cell(item.get("path", ""))
+                message = cell(item.get("message", ""))
                 lines.append(
-                    f"| {item.get('severity','review')} | `{item.get('rule','')}` | "
-                    f"`{path}:{item.get('line','?')}` | {message} |"
+                    f"| {cell(item.get('severity', 'review'))} | `{cell(item.get('rule', ''))}` | "
+                    f"`{path}:{cell(item.get('line', '?'))}` | {message} |"
                 )
         else:
             lines.extend(["", "Brak ustaleń według włączonych reguł. Nie oznacza to braku błędów ani podatności."])
         lines.extend(["", "## Ograniczenia", ""])
-        lines.extend(f"- {item}" for item in report.get("limitations", []))
+        lines.extend(f"- {cell(item)}" for item in report.get("limitations", []))
         lines.extend([
             "",
             "Raport wygenerowany deterministycznie dla wskazanego commita. "
