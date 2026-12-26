@@ -1,6 +1,8 @@
 # British Library image/access request — Sloane MS 1171 f.120r
 
-**Status: draft only — not sent.**
+**Status: Gmail draft created — not sent.**
+
+A copy is saved in the connected Gmail account as an unsent draft. Recipient address has not been filled in. No message, paid order, or imaging request has been submitted.
 
 To: British Library Manuscripts / Imaging Services
 
