@@ -232,7 +232,7 @@ class ManuscriptSourceCatalog:
             | {f"concept:{concept}" for concept in features.concept_ids}
         )
         values = tuple(1.0 if feature in active else 0.0 for feature in vocabulary)
-        digest = hashlib.sha256("\\n".join(vocabulary).encode("utf-8")).hexdigest()
+        digest = hashlib.sha256("\n".join(vocabulary).encode("utf-8")).hexdigest()
         date_start = features.date_start_year / 3000.0 if features.date_start_year is not None else None
         date_end = features.date_end_year / 3000.0 if features.date_end_year is not None else None
         return NumericSymbolVector(
