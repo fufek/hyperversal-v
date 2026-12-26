@@ -1,0 +1,87 @@
+{
+  "schema": "grimoria.visual_inspection_report.v1",
+  "report_id": "VIS-HARLEY-2407-F57R-001",
+  "source_id": "SRC-HARLEY-2407-F57R-IIIF",
+  "witness_id": "British Library Harley MS 2407",
+  "locator": "f.57r",
+  "image_asset": {
+    "filename": "harley-ms-2407-f57r-full.jpg",
+    "sha256": "024636ac34ea3e1612c2c55c43b5ba8c68f8c11bdcea331bf731bc84a44cb754",
+    "dimensions_px": [
+      3762,
+      5000
+    ],
+    "bytes": 3280267,
+    "artifact_id": 17935730019
+  },
+  "inspection": {
+    "inspected_at": "2026-12-26",
+    "method": "direct visual inspection of downloaded JPEG at full-page scale and enlarged upper/lower regions",
+    "status": "preliminary_machine_assisted_visual_review_pending_human_confirmation",
+    "comparison_status": "not_compared_with_Egerton_f21v",
+    "transcription_status": "tentative_not_diplomatic_transcription"
+  },
+  "observations": [
+    {
+      "observation_id": "OBS-HAR-57R-VIS-001",
+      "region": "full page",
+      "statement": "The page contains a large circular, geometrically organised diagram occupying most of the writing area. It is composed of multiple concentric rings, radial or near-radial divisions, four large peripheral circles and a series of smaller circles around the outside.",
+      "evidence_type": "direct_visual_observation",
+      "confidence": "high",
+      "limitations": [
+        "No claim is made here about the diagram's date, source, function or intellectual tradition."
+      ]
+    },
+    {
+      "observation_id": "OBS-HAR-57R-VIS-002",
+      "region": "central roundel",
+      "statement": "The central roundel contains a yellow/gold many-rayed solar form against a dark ground. The word 'Sol' appears across its centre.",
+      "evidence_type": "direct_visual_observation",
+      "confidence": "high",
+      "limitations": [
+        "The exact lettering and any adjacent marks require specialist palaeographical confirmation."
+      ]
+    },
+    {
+      "observation_id": "OBS-HAR-57R-VIS-003",
+      "region": "four large peripheral circles",
+      "statement": "The four larger circles contain red labels that appear to read 'Aer' or 'Aër', 'Ignis', 'Terra' and 'Aqua'. The reading is provisional and should not be treated as a diplomatic transcription.",
+      "evidence_type": "tentative_visual_reading",
+      "confidence": "medium",
+      "limitations": [
+        "Letter forms are ornate and the reading has not been checked against a catalogue transcription or independent reader."
+      ]
+    },
+    {
+      "observation_id": "OBS-HAR-57R-VIS-004",
+      "region": "outer perimeter",
+      "statement": "A ring of smaller red-outlined circles contains black or dark inscriptions. Several are rotated to follow the circle; their wording is not transcribed in this report.",
+      "evidence_type": "direct_visual_observation",
+      "confidence": "high",
+      "limitations": [
+        "No attempt is made to identify or expand the peripheral inscriptions."
+      ]
+    },
+    {
+      "observation_id": "OBS-HAR-57R-VIS-005",
+      "region": "page surface and lower margin",
+      "statement": "The page shows a British Museum stamp near the lower margin, visible wear and discoloration, and a dark support or background beyond the page edges.",
+      "evidence_type": "direct_visual_observation",
+      "confidence": "high",
+      "limitations": [
+        "The stamp is recorded as visible on the supplied image; no inference is made about when it was applied."
+      ]
+    }
+  ],
+  "non_findings": [
+    "No visual comparison with Egerton MS 845 f.21v has been made.",
+    "No claim of copying, shared exemplar, transmission direction or date is made.",
+    "No full transcription of the red or black inscriptions has been attempted.",
+    "The image's delivered dimensions differ from the IIIF canvas dimensions (3762x5000 versus 4787x6363); the discrepancy remains unresolved."
+  ],
+  "next_review_requirements": [
+    "Independent human confirmation of the four provisional elemental readings.",
+    "Palaeographical transcription of the central and peripheral labels with region-level locators.",
+    "Only after acquisition and visual inspection of Egerton f.21v, perform a controlled comparison."
+  ]
+}
