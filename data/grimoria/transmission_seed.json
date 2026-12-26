@@ -1,0 +1,22 @@
+{
+  "schema":"grimoria.transmission_seed.v1",
+  "status":"catalogue_attested_not_independently_reinspected",
+  "manuscripts":[
+    {"id":"harley_2407","shelfmark":"Harley MS 2407","repository":"British Library","date_note":"second half of the 15th century","date_basis":"institutional catalogue"},
+    {"id":"egerton_845","shelfmark":"Egerton MS 845","repository":"British Library","date_note":"composite: alchemical fragments from 15th century and paper material from 16th century","date_basis":"institutional catalogue"},
+    {"id":"sloane_1171","shelfmark":"Sloane MS 1171","repository":"British Library","date_note":"16th century; 122 folios","date_basis":"institutional catalogue"}
+  ],
+  "correspondences":[
+    {"id":"h55r-57r_e21r-21v","left":{"manuscript":"harley_2407","folio":"55r-57r"},"right":{"manuscript":"egerton_845","folio":"21r-21v"},"basis":"British Library catalogue","status":"catalogue_attested"},
+    {"id":"h57v-68r_e15v-16r","left":{"manuscript":"harley_2407","folio":"57v; 68r"},"right":{"manuscript":"egerton_845","folio":"15v-16r"},"basis":"British Library catalogue","status":"catalogue_attested"},
+    {"id":"h16v_s120r","left":{"manuscript":"harley_2407","folio":"16v"},"right":{"manuscript":"sloane_1171","folio":"120r"},"basis":"British Library catalogue","status":"catalogue_attested"},
+    {"id":"h57v_s122r","left":{"manuscript":"harley_2407","folio":"57v"},"right":{"manuscript":"sloane_1171","folio":"122r"},"basis":"British Library catalogue","status":"catalogue_attested"}
+  ],
+  "references":[
+    {"id":"harley_catalogue","url":"https://searcharchives.bl.uk/catalog/040-002048238"},
+    {"id":"egerton_catalogue","url":"https://searcharchives.bl.uk/catalog/032-001983909"},
+    {"id":"sloane_catalogue_search","url":"https://searcharchives.bl.uk/?q=Sloane%20MS%201171"},
+    {"id":"bentick_2022","url":"https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A"}
+  ],
+  "limitations":["No target image in this seed has been visually re-examined by this experiment.","Folio correspondences are catalogue attestations, not machine-derived matches.","The seed does not prove direct copying, a common exemplar, or direction of transmission."]
+}
