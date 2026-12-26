@@ -45,9 +45,9 @@ Once the correct printed page is verified:
 ## Current status
 
 - Full digitised copies are located at LOC and Internet Archive.
-- The correct printed p.350 image has not yet been visually verified in this experiment.
-- No Harley–Ashmole visual comparison has yet been completed.
-- The Sloane f.120r image remains a separate unresolved requirement.
+- The correct printed p.350 image has been retrieved and visually verified (printed page 350 = PDF page 374, zero-based index 373).
+- Harley f.16v was also retrieved from the BL IIIF manifest and directly compared with Ashmole p.350; observations and differences are documented below.
+- The Sloane f.120r image remains a separate unresolved requirement; it was not substituted by f.120v.
 
 
 ## Workflow execution note
@@ -75,11 +75,11 @@ The rendered page was opened and visually inspected. The scan visibly carries pr
 
 The text-layer OCR did **not** recognize the Latin inscription; the locator found the page by the printed number 350. The inscription was confirmed from the rendered image, not inferred from OCR. The page identity is therefore visually verified as printed p.350.
 
-This confirms the identity of Ashmole's printed witness page. It does **not** yet establish a direct visual match with Harley f.16v: that comparison requires the actual Harley f.16v image to be retrieved, opened and compared. The catalogue's statement that Ashmole copied Harley f.16v remains a separately attributed institutional provenance statement.
+This confirms the identity of Ashmole's printed witness page. The actual Harley f.16v image was subsequently retrieved, opened and directly compared; see the comparison section below. The catalogue's statement that Ashmole copied Harley f.16v remains a separately attributed institutional provenance statement, while the visual comparison itself does not prove direction of copying.
 
 ### Harley f.16v retrieval extension
 
-The Python CI extraction job was extended to fetch Harley MS 2407 f.16v from the already verified British Library IIIF manifest and include it in the same artifact with a SHA-256 checksum. The first attempt failed because the manifest uses IIIF Presentation 3 (`items[].items[].body`), while the script initially expected Presentation 2 (`sequences[].canvases[].images[].resource`). The script has now been updated to support both structures. The corrected retrieval run is pending; no Harley image comparison is claimed yet.
+The Python CI extraction job was extended to fetch Harley MS 2407 f.16v from the already verified British Library IIIF manifest and include it in the same artifact with a SHA-256 checksum. The first attempt failed because the manifest uses IIIF Presentation 3 (`items[].items[].body`), while the script initially expected Presentation 2 (`sequences[].canvases[].images[].resource`). The script has now been updated to support both structures. The corrected retrieval succeeded; the actual Harley image is recorded below with its canvas identifier, checksum and visual comparison.
 
 
 ## Direct visual comparison: Harley f.16v and Ashmole p.350
