@@ -109,8 +109,6 @@ def _validate_report(report: dict[str, Any]) -> None:
         raise ValueError("experiment report must contain dialectical_analyses")
     if set(analyses) != set(experiments):
         raise ValueError("dialectical analysis tracks must match embedded experiment tracks")
-    if any(not isinstance(value, dict) for value in analyses.values()):
-        raise ValueError("each dialectical analysis must be a JSON object")
     digest = report.get("evidence_digest_sha256")
     if not isinstance(digest, str) or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
         raise ValueError("experiment report must contain a 64-character lowercase SHA-256 digest")
