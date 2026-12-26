@@ -158,7 +158,8 @@
     "Ashmole p.350 has been retrieved and visually identified in the Internet Archive PDF as PDF page 374 (zero-based index 373); the printed page number 350 and inscription 'Spiritus, Anima, Corpus' are visible. This verifies the printed witness page identity, but not yet a visual match against Harley f.16v.",
     "Harley f.16v and Ashmole 1652 p.350 have now both been retrieved and visually inspected. Their compositional relationship is recorded as a human visual comparison; this does not independently establish direction of copying.",
     "No direct comparison with Sloane MS 1171 f.120r is possible until that exact recto image is obtained.",
-    "The legacy BL Illuminated Manuscripts pointer MSID=1217 redirects to a generic collection page and has no Wayback CDX snapshots in the probe; it does not provide the Sloane 1171 f.120r image."
+    "The legacy BL Illuminated Manuscripts pointer MSID=1217 redirects to a generic collection page and has no Wayback CDX snapshots in the probe; it does not provide the Sloane 1171 f.120r image.",
+    "Picryl/GetArchive exposes derivative records for several Sloane MS 1171 folios, including f.120v, but no verified f.120r image has been located. Related-folio availability is a search lead only."
   ],
   "priority_pair": {
     "correspondence_id": "h16v_s120r",
@@ -217,6 +218,40 @@
         "status": "legacy_pointer_redirects_to_generic_collection_page_no_historical_snapshot_found",
         "interpretation": "The old MSID=1217 pointer no longer resolves to a record page in the current BL site. It did not expose a folio image or metadata."
       }
+    },
+    "sloane_image_discovery": {
+      "status": "additional_public_derivative_images_found_for_other_folios;_exact_f120r_still_not_found",
+      "catalogue_item": "Collectanea de Lapide Philosophiae, Sloane MS 1171",
+      "new_leads": [
+        {
+          "folio": "f.120v",
+          "url": "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99",
+          "alternate_url": "https://jenikirbyhistory.getarchive.net/amp/media/drawing-from-bl-sloane-1171-f-120v-8a9a99",
+          "status": "public_derivative_listed; verso_only; not_substitute_for_f120r"
+        },
+        {
+          "folio": "ff.19v-20",
+          "url": "https://picryl.com/media/ink-drawing-from-bl-sloane-1171-ff-19v-20-222dea",
+          "status": "public_derivative_page_accessible; image metadata attributes source to British Library"
+        },
+        {
+          "folio": "ff.100v-101",
+          "url": "https://picryl.com/amp/media/sun-and-dragon-from-bl-sloane-1171-ff-100v-101-f55f4d",
+          "status": "public_derivative_listed; image page inaccessible in current web fetch"
+        },
+        {
+          "folio": "f.122",
+          "url": "https://picryl.com/media/drawing-from-bl-sloane-1171-f-122-ffa79c",
+          "status": "related_item_linked_from_ff19v20_page; not target"
+        }
+      ],
+      "discovery_note": "Picryl page for ff.19v-20 explicitly links related Sloane 1171 items f.122 and f.120v; broader collection topic pages also list Sloane 1171 illustrations. This indicates additional digitised derivatives are indexed outside the current BL catalogue, but does not establish that f.120r exists in those datasets.",
+      "sources": [
+        "https://picryl.com/media/ink-drawing-from-bl-sloane-1171-ff-19v-20-222dea",
+        "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99",
+        "https://picryl.com/topics/collectanea%2Bde%2Blapide%2Bphilosophiae"
+      ],
+      "next_search": "Trace the Europeana source record behind the Picryl/ GetArchive derivative and enumerate all images from the same Sloane MS 1171 source object; check whether the sequence includes recto f.120r."
     }
   },
   "bentick_transmission_claim": {
