@@ -187,7 +187,10 @@ register or treated as scientific evidence.
 
 `hv5/grimoria_problem_generator.py` now creates reviewable candidate
 questions only from explicit relations emitted by the structured relation
-engine (or supplied as validated relation records). Each candidate retains the
+engine (or supplied as validated relation records). Generation requires every
+cited source to exist in the source registry and have status `reviewed`; the
+candidate records retain whether sources came from `internal_memory` or
+`external_discovery`. Each candidate retains the
 trigger relation, rule ID, finding IDs, source IDs, rationale, testability,
 falsification criteria, alternative explanations and limitations. Novelty is
 always marked `unassessed`; epistemic status is `candidate_not_discovery`.
