@@ -41,6 +41,14 @@ class TransmissionCorpusTests(unittest.TestCase):
         self.assertEqual(self.c.to_json(),self.c.to_json())
         self.assertIn("not independent visual inspection",self.c.to_json())
         self.assertIn("No aggregate similarity score",self.c.to_json())
+        self.c.add_comparison(Comparison("c1","hw","ew",evidence_ids=("cat",)))
+        self.c.add_assessment(TransmissionAssessment(
+            "a1","c1",TransmissionHypothesis.UNRESOLVED,"Insufficient image evidence.",
+            supporting_evidence_ids=("cat",)))
+        encoded=self.c.to_json()
+        self.assertIn('"kind": "catalog_attestation"',encoded)
+        self.assertIn('"hypothesis": "unresolved"',encoded)
+        self.assertIn('"status": "unreviewed"',encoded)
     def test_duplicate_ids_rejected(self):
         with self.assertRaises(ValueError):
             self.c.add_manuscript(Manuscript("h","Other","Library","date","basis","description"))
