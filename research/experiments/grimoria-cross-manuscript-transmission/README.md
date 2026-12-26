@@ -84,6 +84,10 @@ The Sloane 1171 catalogue entry confirms a sixteenth-century paper codex of 122 
 4. Collate text on the facing/adjacent folios and record whether the diagram is integrated into the same textual sequence in both codices.
 5. Keep the catalogue's asserted correspondence as a separate evidence item from the project's own observations.
 
+### Additional control witness: Ashmole's 1652 printed reproduction
+
+The British Library catalogue's provenance note states that Elias Ashmole copied the illustration from Harley 2407 f.16v into *Theatrum chemicum britannicum* (1652), p.350. This gives us a third, later witness for the priority image: Harley f.16v → Ashmole 1652 p.350, alongside the catalogue-attested Harley f.16v ↔ Sloane f.120r correspondence. The printed reproduction can help distinguish features already present in Harley from later reinterpretation or reproduction changes. It is not a substitute for the Sloane image and does not by itself establish the route by which Sloane acquired its version.
+
 ### Bentick's Harley–Egerton transmission claim
 
 Bentick states that Egerton 845 copies five diagrams from Harley 2407 and that these diagrams are unique to the two manuscripts; he discusses Robert Freelove's selection and recontextualisation of diagrams and gnomic poems. One concrete example discussed in the chapter is the diagram on Harley 2407 f.57r copied to Egerton 845 f.21v. Bentick notes the green pigment on Freelove's name-scroll and its relation to the mercury circle in the Egerton diagram, and identifies the same hand in earlier diagrams. This is a published scholarly interpretation to test, not an independent finding of this experiment.
