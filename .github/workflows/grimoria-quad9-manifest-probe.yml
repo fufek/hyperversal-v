@@ -1,0 +1,77 @@
+name: Grimoria Quad9 manifest probe
+
+on:
+  push:
+    branches:
+      - experiment/grimoria-quad9-dns-probe
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  manifest-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Configure temporary Quad9 resolver
+        shell: bash
+        run: |
+          set -euo pipefail
+          iface="$(ip -o route show default | awk '{print $5; exit}')"
+          if [[ -z "$iface" ]]; then
+            echo "Could not determine default network interface" >&2
+            exit 1
+          fi
+          echo "Using interface: $iface"
+          if command -v resolvectl >/dev/null 2>&1; then
+            sudo resolvectl dns "$iface" 9.9.9.10 149.112.112.10
+            sudo resolvectl flush-caches
+            resolvectl status "$iface"
+          else
+            sudo cp /etc/resolv.conf /etc/resolv.conf.hyperversal-backup
+            printf 'nameserver 9.9.9.10\nnameserver 149.112.112.10\noptions timeout:2 attempts:2\n' | sudo tee /etc/resolv.conf
+            cat /etc/resolv.conf
+          fi
+      - name: Verify DNS resolution
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if getent ahostsv4 bl.digirati.io; then
+              exit 0
+            fi
+            echo "DNS lookup attempt $attempt failed"
+            sleep "$attempt"
+          done
+          echo "Quad9 DNS did not resolve bl.digirati.io" >&2
+          exit 1
+      - name: Retrieve British Library IIIF manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          url='https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001'
+          curl --fail --show-error --location --retry 2 --retry-all-errors \
+            --connect-timeout 10 --max-time 60 \
+            -H 'Accept: application/ld+json, application/json;q=0.9' \
+            -H 'User-Agent: HYPERVERSAL-V-Grimoria/0.1' \
+            "$url" --output artifacts/harley-ms-2407-manifest.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("artifacts/harley-ms-2407-manifest.json")
+          payload = json.loads(path.read_text(encoding="utf-8"))
+          if not isinstance(payload, dict):
+              raise SystemExit("Manifest root is not a JSON object")
+          print("JSON root validated")
+          print("IIIF type:", payload.get("type") or payload.get("@type"))
+          print("Manifest bytes:", path.stat().st_size)
+          PY
+      - name: Upload retrieved manifest
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: british-library-harley-ms-2407-iiif-manifest
+          path: artifacts/harley-ms-2407-manifest.json
+          retention-days: 14
