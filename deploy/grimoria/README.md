@@ -1,100 +1,107 @@
-# Grimoria self-hosted runtime — deployment decision
+# Grimoria local runtime and report delivery — deployment decision
 
-Status: deployment architecture proposal; not a live deployment.
+Status: architecture proposal for a no-cost prototype; not a live deployment.
 
 ## Decision
 
-Run Grimoria on a dedicated, self-managed Linux VM/VPS. Keep the operator's local computer as a reporting and approval client. Do not host the API or agent workers on the operator's daily workstation.
+Do not require a VPS, paid hosting, a public API, or an always-on server for the prototype.
 
-This is an isolated private service, not a public agent marketplace. The host is provisioned and controlled by the project owner. No hosting provider, IP address, DNS name, or credentials are assumed by this document.
+Use a lightweight local Linux environment as the operator's control, evidence-review, and reporting workspace. Use GitHub Actions as an on-demand execution environment for repository tests and explicitly bounded jobs. Transfer results back as workflow artifacts that the operator downloads to the local machine.
+
+The operator's current machine (8 GB RAM, Intel Core i3 10th generation) is the target for this lightweight workflow. It is not a target for local LLM inference, large models, heavyweight containers, or concurrent autonomous agent fleets.
 
 ## Logical topology
 
 ```text
-Agent runner(s)
-    | HTTPS + per-agent authentication
-    v
-TLS reverse proxy (public ingress; 443 only)
-    | loopback / private socket
-    v
-Grimoria API (authenticated-agent runtime)
-    | local-only access
-    +--> SQLite ledger + task/evidence database
-    +--> append-only audit/events
-    +--> isolated task workspace(s)
-
-Grimoria API -- read-only GitHub token --> GitHub Actions API
-Operator's local report client -- outbound HTTPS --> Grimoria API
-Operator approves reward through a separate human-approver identity
+Local Linux workstation
+  |-- Python standard library / small CLI
+  |-- SQLite: local index, report receipts, review decisions
+  |-- local evidence and report directory
+  |
+  | outbound HTTPS; operator starts workflow / downloads artifact
+  v
+GitHub repository (public)
+  |-- GitHub Actions: tests and bounded, reproducible jobs
+  |-- workflow artifacts: reports, logs, checksums
+  v
+Local import + integrity verification
+  |-- preserve source run URL, commit SHA, workflow ID
+  |-- verify artifact manifest/checksums
+  |-- mark imported evidence as CI output, not scientific validation
+  v
+Human review and explicit approval
 ```
 
-The embedded WSGI server must remain bound to loopback. Only the TLS reverse proxy is internet-facing. The database, filesystem, worker control socket, and admin endpoints must not be publicly exposed.
+There is no inbound listener on the workstation, no port forwarding, no public API, and no continuously running service. GitHub Actions runners are temporary workflow execution environments; they are not persistent Grimoria servers, autonomous agents, or an LLM. Any external model/API use is a separate dependency and may incur costs, so it is out of scope unless explicitly approved.
 
-## Host baseline
+## Local machine baseline
 
-- Dedicated Linux VM/VPS with a supported security-update channel.
-- Separate unprivileged OS service account; no root execution for the API or workers.
-- Firewall: inbound TCP 443 only; SSH restricted to the owner's trusted administration path. No public database port.
-- TLS terminated by a maintained reverse proxy. Require HTTPS; reject plaintext bearer credentials.
-- Persistent encrypted volume or encrypted host storage for the SQLite database, audit records, and task artifacts.
-- Regular encrypted backups, retention policy, and a tested restore procedure.
-- Time synchronization enabled; monitor disk capacity, service health, failed authentication, and backup age.
-- Pin application release/commit and dependencies; deploy only a reviewed commit with green CI.
+- Linux with Python 3.10+; prefer the Python version already supported by the repository.
+- 8 GB RAM and a 10th-generation Intel Core i3 are sufficient for the local control/reporting prototype.
+- Use Python's standard-library `sqlite3`, `hashlib`, `json`, `pathlib`, and `argparse` where practical.
+- Keep the local database and downloaded reports in a user-owned data directory, outside the Git checkout.
+- Keep dependencies small and pinned when third-party packages are necessary.
+- Do not require Docker, Kubernetes, a local model server, a GPU, or a background daemon.
+- Run one bounded import/validation task at a time; impose file-size and execution limits.
 
-## Secrets and identity
+## GitHub Actions execution
 
-Inject secrets through the host's protected environment/secret facility at service start. Never put secrets in Git, container images, SQLite, logs, report bundles, or command-line arguments.
+- Start workflows manually or through an explicitly reviewed repository event; do not create an always-running polling loop.
+- Bind every report to repository, workflow ID, run ID, event type, commit SHA, and completion conclusion.
+- Treat pull-request/fork runs as untrusted evidence unless separately reviewed; never treat a green CI result as proof of a scientific claim.
+- Upload a machine-readable report manifest and checksums as workflow artifacts.
+- Keep secrets out of artifacts and logs. Prefer no secrets for test/report workflows; if a token is required, use the narrowest available permissions.
+- Public-repository GitHub Actions standard runners are generally available without runner charges, subject to GitHub's current product terms and any applicable usage restrictions. This does not make external AI inference, third-party APIs, or paid data sources free.
+- Artifact retention and availability follow GitHub repository/account settings; the local client must preserve its own verified copy after download.
 
-Required secret classes:
-- One independently generated high-entropy credential per agent identity.
-- A separate human-approver credential, unavailable to agents.
-- A narrowly scoped GitHub token that can read the required Actions workflow-run metadata only.
-- TLS private key/certificate material managed by the host's TLS facility.
+## Local report import
 
-Do not share one credential between agents. Rotate credentials on compromise or operator request. Store only credential verifiers/derived material if the implementation supports it; never persist plaintext secrets. Restrict process environment access and host administration because environment secrets are readable by privileged host users.
+The first local client can be a small command-line program, not a desktop app or server. It should:
 
-## Worker isolation
+1. Accept a downloaded artifact bundle from a known repository/workflow run.
+2. Verify the manifest, file hashes, expected schema version, repository identity, commit SHA, workflow ID, and successful run metadata.
+3. Reject path traversal, unexpected files, oversized files, malformed JSON, and hash mismatches.
+4. Store the original bundle unchanged and append an import receipt to a local SQLite database.
+5. Record provenance: source repository, workflow/run IDs, commit SHA, import time, artifact hashes, and verification outcome.
+6. Generate a readable Markdown or JSON summary locally.
+7. Keep review status separate from execution status. A passing workflow is not an independent research review.
+8. Never issue GRT, approve a reward, or modify a remote branch as a side effect of importing a report.
 
-The API process is not a sandbox. Each untrusted agent task must execute in a separate disposable OS/container/VM boundary with:
-- no access to API or other agents' secrets;
-- no host Docker socket, host mounts, privileged mode, or host network;
-- CPU, memory, process, disk, and wall-clock limits;
-- explicit workspace and artifact allow-lists;
-- outbound network denied by default, with narrowly scoped exceptions;
-- immutable task identity and commit binding;
-- artifact collection after process termination and before independent review.
+Repeated import of the same artifact should be idempotent. A conflicting artifact with the same claimed identity but different content must be flagged, not overwritten.
 
-Do not launch arbitrary agent-supplied commands inside the API process.
+## Local data and security
 
-## Evidence and GRT controls
+- Store the local SQLite database and report bundles with user-only filesystem permissions.
+- Do not store GitHub tokens, agent credentials, or human-approver secrets in the database, report bundles, command history, or repository.
+- Use GitHub's normal authenticated CLI/browser session for artifact retrieval; do not embed credentials in the client.
+- The workstation does not expose a network service.
+- Back up the local evidence directory if the operator wants durable local retention; a backup is not a substitute for source provenance.
+- Imported workflow output remains untrusted data. Parse defensively and never execute scripts found inside an artifact.
 
-A reward-eligible task must bind to repository, source repository, exact commit SHA, approved workflow ID, and a completed/success GitHub Actions run for that SHA. Re-fetch the run immediately before approval. Pull-request and fork-originated runs remain ineligible unless a separately reviewed policy explicitly changes this.
+## GRT and agent-economy boundary
 
-Require independent review and a separate human-approver action. Keep initial balances at zero. No automatic rewards, external monetary value, blockchain, or unattended issuance.
+The existing ledger and authenticated-agent modules remain experimental foundations, not an operating economy. This no-cost prototype does not activate remote agents, create credentials, launch workers, or issue GRT.
 
-## Local reporting client
+Any future GRT issuance still requires:
+- a verified task submission tied to an exact commit and qualifying workflow run;
+- independent review;
+- a separate, explicit human approval;
+- a fresh CI verification immediately before issuance;
+- a user-approved execution environment and credential plan.
 
-The local computer acts as a pull-only client:
-1. Initiate outbound HTTPS to the service; no inbound listener or port-forwarding on the local computer.
-2. Authenticate with a dedicated read-only reporting identity, not an agent credential or human-approver credential.
-3. Fetch signed or integrity-checked report bundles over HTTPS.
-4. Save reports locally with timestamp, service instance ID, report schema version, and content hash.
-5. Display audit events and evidence links; never include bearer tokens, secrets, or private key material in reports.
-6. Send a human approval as a distinct, explicit action using the human-approver identity; reading a report must never approve or pay a task.
-
-Initial implementation can use periodic HTTPS polling. A push channel or desktop daemon is not required for the first pilot.
+No real issuance, external monetary value, blockchain, unattended rewards, or automatic approval is included.
 
 ## Rollout gates
 
-1. Review and merge the authenticated API/runtime implementation into the experimental integration branch.
-2. Build and test a minimal deployment image/service definition; scan dependencies and verify non-root operation.
-3. Provision the dedicated host and DNS/TLS outside GitHub; record host ownership and recovery access.
-4. Configure secrets directly on the host; verify no secret appears in logs, backups, reports, or repository history.
-5. Run API security tests, worker-isolation tests, backup/restore test, and report-client test with synthetic identities and zero GRT.
-6. Register one real agent identity and one independent reviewer identity.
-7. Run a real task and verify its exact commit's GitHub Actions evidence.
-8. Obtain the operator's explicit approval for the first controlled GRT issuance.
+1. Keep this architecture on an experimental branch and review it before integration.
+2. Add a minimal local report-import CLI and a documented artifact manifest schema.
+3. Test artifact verification with valid, corrupted, duplicate, oversized, and path-traversal fixtures.
+4. Add a small GitHub Actions workflow that emits only synthetic test reports.
+5. Download one artifact manually and import it on the target Linux machine.
+6. Confirm provenance, idempotency, readable reports, and safe failure behavior.
+7. Only then consider connecting the importer to the existing research-memory ledger; migration remains dry-run until explicitly approved.
+8. Keep all agent activation and GRT issuance disabled until separately authorized and operationally tested.
 
 ## Explicit non-goals
 
-This document does not provision a VPS, create DNS, issue TLS certificates, configure secrets, start a service, register an agent, or perform a GRT issuance. Those require access to the owner's infrastructure and explicit operational configuration.
+This proposal does not provision a VPS, expose an API, install or run an LLM, deploy autonomous agents, configure paid services, migrate the existing research archive, approve rewards, issue GRT, or merge changes to `main`. Those are separate decisions requiring explicit review and approval.
