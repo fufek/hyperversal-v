@@ -243,3 +243,19 @@ The page was visually opened. The printed number 350 and plinth inscription “S
 This is not yet a direct Harley–Ashmole collation. The catalogue's copying statement is an institutional attestation; a direct comparison requires the Harley f.16v image itself.
 
 A first automated attempt to retrieve Harley f.16v failed because the British Library manifest is IIIF Presentation 3, not Presentation 2. The retrieval script now supports both IIIF structures and the corrected run is pending. Until the Harley image is retrieved and inspected, the cross-witness comparison remains open.
+
+
+### Direct Harley f.16v — Ashmole p.350 visual collation
+
+Both original image files were retrieved, opened and compared side by side:
+- Harley f.16v: British Library IIIF canvas c/40; SHA-256 `5e3bd8d1000cc2c1dce264e3ad0edd22429427f37db6fc9e88d1fd4fbdd45c79`.
+- Ashmole p.350: PDF page 374 (zero-based 373); source PDF SHA-256 `adb6c34a25a277dc7810724ad6eadc5e6dfd9994bc658528228f7d2233fdb1d6`; rendered PNG SHA-256 `24dd8b8d1d90acb0125514200914c1f32d87c2eec5d4287330a533e492069d87`.
+- CI retrieval and artifact: https://github.com/fufek/hyperversal-v/actions/runs/51999486726 (artifact 17932555345).
+
+**Shared structure:** upper cloud register, upper anthropomorphic head/figure, radiant face below, paired winged/serpent-like flank creatures, vertical axis and pedestal.
+
+**Differences:** Harley is coloured with yellow/ochre and red marks; Ashmole is monochrome. Harley's lower centre is dominated by a single body/figure with descending red strokes and a small lower creature-like form. Ashmole has two human figures facing/embracing between the flanking creatures. Ashmole's plinth inscription is legible as “Spiritus, Anima, Corpus”; the red writing on Harley's plinth is not yet fully transcribed. Ashmole places the engraving above printed verse beginning “Schal yow tel wyth hert mode”; Harley's image is a manuscript folio with marginal notes.
+
+**Interim assessment:** this is a substantial compositional parallel with transformations, consistent with a derivative/reworked relationship and compatible with the British Library catalogue's copying statement. It does not independently establish direction of copying or rule out an intermediate exemplar. Textual collation remains pending; pigment correspondence cannot be tested directly against the monochrome print. No Sloane image was used.
+
+The structured JSON and CSV ledgers contain the image hashes, artifact references, observations, differences and limitations. The dedicated record is `ashmole-page350.md`.
