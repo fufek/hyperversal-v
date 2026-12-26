@@ -23,7 +23,9 @@ def test_apply_data_only_proposal_and_compare():
         VariationChange("replace", "/strategy/iterations", 8),
         VariationChange("add", "/strategy/mode", "conservative"),
     ])
-    candidate = apply_proposal(baseline, baseline_version="v1", proposal=item)
+    candidate = apply_proposal(
+        baseline, baseline_version="v1", proposal=item, allowed_paths=("/strategy",)
+    )
     comparison = compare_variation(
         baseline, candidate,
         changed_paths=tuple(change.path for change in item.changes),
@@ -43,9 +45,13 @@ def test_reject_stale_baseline_version_or_digest():
     baseline = {"x": 1}
     item = proposal(baseline, [VariationChange("replace", "/x", 2)])
     with pytest.raises(VariationError):
-        apply_proposal(baseline, baseline_version="v2", proposal=item)
+        apply_proposal(
+            baseline, baseline_version="v2", proposal=item, allowed_paths=("/x",)
+        )
     with pytest.raises(VariationError):
-        apply_proposal({"x": 3}, baseline_version="v1", proposal=item)
+        apply_proposal(
+            {"x": 3}, baseline_version="v1", proposal=item, allowed_paths=("/x",)
+        )
 
 
 @pytest.mark.parametrize("operation,path,value", [
@@ -57,19 +63,53 @@ def test_reject_invalid_target_semantics(operation, path, value):
     baseline = {"x": 1}
     item = proposal(baseline, [VariationChange(operation, path, value)])
     with pytest.raises(VariationError):
-        apply_proposal(baseline, baseline_version="v1", proposal=item)
+        apply_proposal(
+            baseline, baseline_version="v1", proposal=item, allowed_paths=("/x",)
+        )
 
 
 def test_remove_existing_key():
     baseline = {"x": 1, "y": 2}
     item = proposal(baseline, [VariationChange("remove", "/x")])
-    assert apply_proposal(baseline, baseline_version="v1", proposal=item) == {"y": 2}
+    assert apply_proposal(
+        baseline, baseline_version="v1", proposal=item, allowed_paths=("/x",)
+    ) == {"y": 2}
 
 
-@pytest.mark.parametrize("path", ["/", "/x/y", "/../x", "/x~1y", "/__proto__"])
+@pytest.mark.parametrize("path", ["/", "/../x", "/x~1y", "/__proto__"])
 def test_reject_unsafe_or_unsupported_paths(path):
     with pytest.raises(VariationError):
         VariationChange("replace", path, 1)
+
+
+@pytest.mark.parametrize("path", [
+    "/trust/state", "/policy/version", "/permissions/admin",
+    "/resource_ceiling/cpu", "/strategy/security/mode",
+])
+def test_protected_authority_paths_are_always_rejected(path):
+    with pytest.raises(VariationError):
+        VariationChange("replace", path, 1)
+
+
+def test_host_allowlist_is_required_and_enforced():
+    baseline = {"strategy": {"iterations": 10}, "limits": {"cpu": 5}}
+    item = proposal(baseline, [VariationChange("replace", "/limits/cpu", 3)])
+    with pytest.raises(VariationError, match="allowlist"):
+        apply_proposal(
+            baseline, baseline_version="v1", proposal=item, allowed_paths=("/strategy",)
+        )
+    with pytest.raises(VariationError, match="allowlist"):
+        apply_proposal(
+            baseline, baseline_version="v1", proposal=item, allowed_paths=()
+        )
+
+
+def test_nested_object_paths_are_supported_when_allowlisted():
+    baseline = {"strategy": {"nested": {"iterations": 10}}}
+    item = proposal(baseline, [VariationChange("replace", "/strategy/nested/iterations", 8)])
+    assert apply_proposal(
+        baseline, baseline_version="v1", proposal=item, allowed_paths=("/strategy",)
+    ) == {"strategy": {"nested": {"iterations": 8}}}
 
 
 def test_reject_code_like_and_non_json_values():
