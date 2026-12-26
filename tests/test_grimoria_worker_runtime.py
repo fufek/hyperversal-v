@@ -1,0 +1,165 @@
+import hashlib
+import json
+import sqlite3
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from hv5.grimoria_worker_runtime import GrimoriaWorkerRuntime, WorkerError
+
+
+class FakeService:
+    def __init__(self, task, database=None):
+        self.task = task
+        self.economy = SimpleNamespace(_connect=lambda: sqlite3.connect(database))
+        self.submissions = []
+
+    def assigned_tasks(self, *, token):
+        assert token == "one-use-agent-token"
+        return [self.task]
+
+    def submit_for_review(self, **kwargs):
+        self.submissions.append(kwargs)
+        return SimpleNamespace(run_id=kwargs["ci_run_id"], html_url="https://github.com/example/run")
+
+
+def git(path, *args):
+    return subprocess.run(["git", "-C", str(path), *args], check=True,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.decode().strip()
+
+
+def repository(tmp_path):
+    path = tmp_path / "repo"
+    path.mkdir()
+    git(path, "init", "-b", "main")
+    git(path, "config", "user.email", "worker@example.invalid")
+    git(path, "config", "user.name", "Grimoria Worker Test")
+    (path / "README.md").write_text("# Test repo\nTODO: document this.\n", encoding="utf-8")
+    (path / "module.py").write_text("value = 7\n", encoding="utf-8")
+    git(path, "add", "README.md", "module.py")
+    git(path, "commit", "-m", "worker fixture")
+    commit = git(path, "rev-parse", "HEAD")
+    git(path, "remote", "add", "origin", "https://github.com/fufek/hyperversal-v.git")
+    return path, commit
+
+
+def task(commit, instructions='{"action":"repository_snapshot"}'):
+    return {
+        "task_id": "TASK-WORKER-01",
+        "title": "Pinned repository snapshot",
+        "instructions": instructions,
+        "repository": "fufek/hyperversal-v",
+        "expected_commit": commit,
+    }
+
+
+def runtime(tmp_path, task_data, service=None):
+    repo, _ = repository(tmp_path)
+    service = service or FakeService(task_data)
+    worker = GrimoriaWorkerRuntime(
+        agent_service=service, agent_token="one-use-agent-token",
+        repository_path=repo, report_directory=tmp_path / "reports",
+        allowed_repositories={"fufek/hyperversal-v"},
+    )
+    return worker, repo, service
+
+
+def test_worker_creates_hash_only_report_for_exact_pinned_commit(tmp_path):
+    repo, commit = repository(tmp_path)
+    task_data = task(commit)
+    service = FakeService(task_data)
+    worker = GrimoriaWorkerRuntime(
+        agent_service=service, agent_token="one-use-agent-token",
+        repository_path=repo, report_directory=tmp_path / "reports",
+        allowed_repositories={"fufek/hyperversal-v"},
+    )
+    result = worker.run_one(task_id=task_data["task_id"])
+    report_path = Path(result["report_path"])
+    raw = report_path.read_bytes()
+    report = json.loads(raw)
+    assert result["report_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert report["source"]["commit"] == commit
+    assert report["summary"]["files_analyzed"] == 2
+    assert report["summary"]["markers"]["TODO"] == 1
+    assert "TODO: document this" not in raw.decode()
+    assert result["status"] == "report_created_pending_ci_and_review"
+
+
+def test_worker_refuses_wrong_commit_and_dirty_tree(tmp_path):
+    repo, commit = repository(tmp_path)
+    task_data = task("0" * 40)
+    service = FakeService(task_data)
+    worker = GrimoriaWorkerRuntime(
+        agent_service=service, agent_token="one-use-agent-token",
+        repository_path=repo, report_directory=tmp_path / "reports",
+        allowed_repositories={"fufek/hyperversal-v"},
+    )
+    with pytest.raises(WorkerError, match="exact commit"):
+        worker.run_one()
+    task_data["expected_commit"] = commit
+    (repo / "README.md").write_text("modified\n", encoding="utf-8")
+    with pytest.raises(WorkerError, match="working tree"):
+        worker.run_one()
+
+
+def test_worker_never_executes_arbitrary_task_instructions(tmp_path):
+    repo, commit = repository(tmp_path)
+    marker = tmp_path / "should-not-exist"
+    spec = json.dumps({"action": "shell", "command": f"touch {marker}"})
+    worker, _, _ = runtime(tmp_path, task(commit, spec))
+    with pytest.raises(WorkerError, match="unsupported fields|unsupported worker action"):
+        worker.run_one()
+    assert not marker.exists()
+
+
+def test_report_submission_binds_digest_to_exact_task_and_ci(tmp_path):
+    repo, commit = repository(tmp_path)
+    db_path = tmp_path / "economy.sqlite"
+    with sqlite3.connect(db_path) as db:
+        db.execute("""CREATE TABLE economy_task_expectations (
+            task_id TEXT PRIMARY KEY, repository TEXT NOT NULL, expected_commit TEXT NOT NULL
+        )""")
+        db.execute("INSERT INTO economy_task_expectations VALUES(?,?,?)",
+                   ("TASK-WORKER-01", "fufek/hyperversal-v", commit))
+    task_data = task(commit)
+    service = FakeService(task_data, db_path)
+    worker = GrimoriaWorkerRuntime(
+        agent_service=service, agent_token="one-use-agent-token",
+        repository_path=repo, report_directory=tmp_path / "reports",
+        allowed_repositories={"fufek/hyperversal-v"},
+    )
+    result = worker.run_one()
+    submitted = worker.submit_report(
+        task_id="TASK-WORKER-01", submission_id="SUB-WORKER-01",
+        ci_run_id=12345, report_path=result["report_path"],
+        submission_token="fresh-one-use-token",
+    )
+    assert submitted["status"] == "submitted_for_independent_review"
+    assert service.submissions[0]["report_sha256"] == result["report_sha256"]
+
+
+def test_report_submission_rejects_tampered_or_wrong_source_report(tmp_path):
+    repo, commit = repository(tmp_path)
+    db_path = tmp_path / "economy.sqlite"
+    with sqlite3.connect(db_path) as db:
+        db.execute("CREATE TABLE economy_task_expectations (task_id TEXT PRIMARY KEY, repository TEXT, expected_commit TEXT)")
+        db.execute("INSERT INTO economy_task_expectations VALUES(?,?,?)",
+                   ("TASK-WORKER-01", "fufek/hyperversal-v", commit))
+    task_data = task(commit)
+    service = FakeService(task_data, db_path)
+    worker = GrimoriaWorkerRuntime(
+        agent_service=service, agent_token="one-use-agent-token",
+        repository_path=repo, report_directory=tmp_path / "reports",
+        allowed_repositories={"fufek/hyperversal-v"},
+    )
+    result = worker.run_one()
+    path = Path(result["report_path"])
+    report = json.loads(path.read_text())
+    report["source"]["commit"] = "f" * 40
+    path.write_text(json.dumps(report), encoding="utf-8")
+    with pytest.raises(WorkerError, match="does not match"):
+        worker.submit_report(task_id="TASK-WORKER-01", submission_id="SUB-2",
+            ci_run_id=123, report_path=path, submission_token="fresh")
+    assert service.submissions == []
