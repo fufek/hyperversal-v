@@ -291,12 +291,12 @@ jobs:
               Path(f"artifacts/sloane-source-trace/{key}.html").write_text(html,encoding="utf-8",errors="replace")
               meta={}
               for tag in re.findall(r'<meta\\b[^>]*>',html,re.I):
-                name=re.search(r'(?:property|name)=["\\']([^"\\']+)["\\']',tag,re.I)
-                val=re.search(r'content=["\\']([^"\\']+)["\\']',tag,re.I)
+                name=re.search(r"""(?:property|name)=["']([^"']+)["']""",tag,re.I)
+                val=re.search(r"""content=["']([^"']+)["']""",tag,re.I)
                 if name and val and any(x in name.group(1).lower() for x in ("og:","image","description","url")):
                   meta[name.group(1)]=val.group(1)
-              europeana=sorted(set(re.findall(r'https?[^"\\'<> ]*europeana[^"\\'<> ]*',html,re.I)))
-              media=sorted(set(re.findall(r'https?[^"\\'<> ]+\\.(?:jpg|jpeg|png|tif|webp)(?:\\?[^"\\'<> ]*)?',html,re.I)))
+              europeana=sorted(set(re.findall(r"""https?[^"'< >]*europeana[^"'< >]*""",html,re.I)))
+              media=sorted(set(re.findall(r"""https?[^"'< >]+\.(?:jpg|jpeg|png|tif|webp)(?:\?[^"'< >]*)?""",html,re.I)))
               item.update({"http_status":response.status_code,"final_url":response.url,"title":(re.search(r"<title[^>]*>(.*?)</title>",html,re.I|re.S).group(1).strip() if re.search(r"<title[^>]*>(.*?)</title>",html,re.I|re.S) else None),"meta":meta,"europeana_urls":europeana[:100],"image_urls":media[:100],"html_bytes":len(response.content)})
             except Exception as exc:
               item["error"]=f"{type(exc).__name__}: {exc}"
