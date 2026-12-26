@@ -140,3 +140,45 @@ The first comparison should include the Ashmole printed witness as a control. Fo
 
 ## Current status
 The schema and catalogue-attested seed correspondences are recorded. Target images have not yet been independently compared in this experiment. Catalogue evidence is not presented as a new discovery.
+
+
+## Follow-up digitisation audit (2026-12-26)
+
+### Sloane 1171: an adjacent folio is online, but not the target recto
+
+A public derivative image record has now been located for **Sloane 1171 f.120v**:
+https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99
+
+Picryl identifies the source as the British Library and the originating item as *Collectanea de Lapide Philosophiae*. This demonstrates that at least one image from the manuscript has circulated through Europeana-linked public image aggregation. It does **not** provide f.120r. The requested f.120r remains unlocated and cannot be replaced by f.120v. Treat Picryl as a discovery pointer; before using its image as research evidence, record the underlying Europeana/BL identifier, image provenance, file digest, and reuse conditions.
+
+Other indexed Sloane 1171 image records include ff.19v–20, f.101, ff.100v–101 and f.122. These confirm a broader set of digitised image derivatives, but do not establish availability of f.120r:
+- https://picryl.com/media/ink-drawing-from-bl-sloane-1171-ff-19v-20-222dea
+- https://picryl.com/media/image-from-bl-sloane-1171-f-101-d3f522
+- https://picryl.com/media/sun-and-dragon-from-bl-sloane-1171-ff-100v-101-f55f4d
+
+The current British Library catalogue/search records still do not expose a manuscript-level IIIF link for Sloane 1171. A direct request to the British Library remains the reliable next step for f.120r if no institutional image endpoint can be recovered from the Europeana metadata.
+
+### Ashmole 1652: digitised copies of the printed book exist
+
+The full 1652 *Theatrum chemicum britannicum* is available as a digitised book through the Library of Congress (520 page images) and Internet Archive; Science History Institute also provides a digitised collection with selected high-resolution images:
+- Library of Congress: https://www.loc.gov/item/15004720/
+- Internet Archive: https://archive.org/details/theatrumchemicum00ashm
+- Science History Institute: https://digital.sciencehistory.org/works/hq37vp21f
+
+The British Library catalogue explicitly identifies the Harley f.16v reproduction at p.350. The next verification step is to resolve the correct scan page in the full digitised copy, inspect the printed image, and record its image/page identifier. Availability of the book scan is confirmed; visual collation of p.350 against Harley f.16v has not yet been performed.
+
+### Bentick's five-diagram statement: chapter text and evidence boundary
+
+The full chapter text is accessible in a digitised PDF:
+https://www.w.rexresearch1.com/AlchemyArchives/BentickLiteraturesAlchemy.pdf
+
+In the chapter's discussion around printed pp.107–110, Bentick explicitly states that Egerton 845 copies five diagrams from Harley 2407. He individually describes the planetary diagram copied from Harley f.57r to Egerton f.21v, including the Freelove name-scroll and pigment/hand observations. He also describes a separate flask image with a man and woman, toad, snake and eagle. The text available in this passage does not provide a complete numbered list of all five folio pairs. The catalogue's grouped folio ranges also do not yield a safe one-to-one mapping. Therefore the exact five-pair inventory remains open; no missing pairs are to be inferred.
+
+### Updated access status
+
+- Sloane f.120r: **not located**.
+- Sloane f.120v: public derivative image record located; adjacent folio only.
+- Other Sloane 1171 images: several derivative image records located; not substitutes for f.120r.
+- Ashmole p.350: full-book digital scans located; exact page image still to be resolved and visually checked.
+- Harley f.16v: IIIF manifest known; prior workflow downloaded and validated a preview, but this experiment has not yet made a documented side-by-side image assessment.
+- Bentick five diagrams: five-copy claim confirmed as his published statement; one exact Harley/Egerton pair independently isolated from the text; full five-pair map still unresolved.
