@@ -191,11 +191,11 @@ class GrimoriaWorkerRuntime:
         raw_tree = _git(self.repository_path, "ls-tree", "-r", "-z", commit,
                         max_output=2 * 1024 * 1024)
         entries: list[tuple[str, str]] = []
-        for record in raw_tree.split(b"\\0"):
+        for record in raw_tree.split(b"\0"):
             if not record:
                 continue
             try:
-                metadata, raw_path = record.split(b"\\t", 1)
+                metadata, raw_path = record.split(b"\t", 1)
                 mode, object_type, object_id = metadata.decode("ascii").split(" ")
                 path = raw_path.decode("utf-8")
             except (ValueError, UnicodeDecodeError) as exc:
@@ -211,7 +211,7 @@ class GrimoriaWorkerRuntime:
                 raise WorkerError("commit contains more files than this task permits")
 
         if entries:
-            request = b"".join((object_id + "\\n").encode("ascii") for _, object_id in entries)
+            request = b"".join((object_id + "\n").encode("ascii") for _, object_id in entries)
             try:
                 result = subprocess.run(
                     ["git", "-C", str(self.repository_path), "cat-file", "--batch"],
@@ -231,7 +231,7 @@ class GrimoriaWorkerRuntime:
         total = 0
         offset = 0
         for path, object_id in entries:
-            newline = result.stdout.find(b"\\n", offset)
+            newline = result.stdout.find(b"\n", offset)
             if newline < 0:
                 raise WorkerError("truncated git cat-file response")
             header = result.stdout[offset:newline].decode("ascii", "replace").split()
@@ -244,7 +244,7 @@ class GrimoriaWorkerRuntime:
             if size < 0 or size > MAX_BLOB_BYTES or total + size > MAX_TOTAL_BYTES:
                 raise WorkerError("repository snapshot exceeds blob or total byte limit")
             begin, end = newline + 1, newline + 1 + size
-            if end >= len(result.stdout) or result.stdout[end:end + 1] != b"\\n":
+            if end >= len(result.stdout) or result.stdout[end:end + 1] != b"\n":
                 raise WorkerError("truncated git blob data")
             blob = bytes(stream[begin:end])
             total += size
@@ -252,7 +252,7 @@ class GrimoriaWorkerRuntime:
             extensions[suffix] += 1
             text = blob.decode("utf-8", "ignore")
             for marker in ("TODO", "FIXME", "XXX"):
-                markers[marker] += len(re.findall(rf"\\b{marker}\\b", text))
+                markers[marker] += len(re.findall(rf"\b{marker}\b", text))
             files.append({
                 "path": path, "bytes": size,
                 "sha256": hashlib.sha256(blob).hexdigest(),
