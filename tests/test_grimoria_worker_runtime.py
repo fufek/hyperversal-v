@@ -213,3 +213,28 @@ def test_python_static_review_reports_risky_patterns_without_executing_code(tmp_
             "credential_like_literal"}.issubset(rules)
     assert "ghp_abcdefghijklmnopqrstuvwxyz1234567890" not in Path(result["report_path"]).read_text()
     assert report["method"] == "python_ast_static_review_no_code_execution"
+
+
+def test_markdown_report_escapes_untrusted_task_and_finding_text():
+    report = {
+        "task": {"task_id": "TASK-1", "title": "Title\n## Injected heading"},
+        "source": {"repository": "fufek/hyperversal-v", "commit": "a" * 40},
+        "method": "python_ast_static_review_no_code_execution",
+        "summary": {"files_analyzed": 1},
+        "findings": [{
+            "severity": "review",
+            "rule": "`\n## forged",
+            "path": "src/a|b.py\n| injected row",
+            "line": 7,
+            "message": "message\n| forged | row |",
+        }],
+        "limitations": ["limitation\n- injected item"],
+    }
+    rendered = GrimoriaWorkerRuntime._render_markdown(report)
+    assert "## Injected heading" not in rendered
+    assert "## forged" not in rendered
+    assert "&#124;" in rendered
+    assert "&#96;" in rendered
+    assert "injected row" in rendered
+    assert "\n| forged | row |" not in rendered
+    assert "\n- injected item" not in rendered
