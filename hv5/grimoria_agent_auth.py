@@ -237,6 +237,11 @@ class GitHubActionsEvidenceVerifier:
             raise EvidenceVerificationError(f"could not verify GitHub Actions run: {exc}") from exc
         if data.get("id") != run_id:
             raise EvidenceVerificationError("GitHub API response run ID does not match request")
+        if data.get("event") != "push":
+            raise EvidenceVerificationError("only repository push CI runs can authorize GRT rewards")
+        head_repo = (data.get("head_repository") or {}).get("full_name")
+        if head_repo != repository:
+            raise EvidenceVerificationError("CI head commit did not originate from the allow-listed repository")
         run_repo = (data.get("repository") or {}).get("full_name")
         workflow_id = data.get("workflow_id")
         if run_repo != repository:
