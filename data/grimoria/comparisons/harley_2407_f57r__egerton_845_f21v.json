@@ -24,14 +24,14 @@
       "manuscript_id": "harley_2407",
       "folio_ref": "57r",
       "quire_note": "unknown",
-      "layout_note": "Not independently inspected in this experiment."
+      "layout_note": "Institutional IIIF JPEG retrieved and directly inspected; preliminary visual observations are in data/grimoria/visual_inspections/harley-ms-2407-f57r.preliminary.json. Image dimensions differ from canvas metadata; discrepancy remains unresolved."
     },
     {
       "folio_id": "egerton_845_f21v",
       "manuscript_id": "egerton_845",
       "folio_ref": "21v",
       "quire_note": "unknown",
-      "layout_note": "Not independently inspected in this experiment."
+      "layout_note": "No authenticated institutional image received or inspected; British Library blog reproduction is a discovery lead only."
     }
   ],
   "evidence": [
@@ -64,12 +64,13 @@
       "evidence_id": "bl_harley_iiif_full_coverage",
       "kind": "catalog_attestation",
       "source_ref": "https://searcharchives.bl.uk/catalog/040-002048238",
-      "statement": "The British Library catalogue provides full digital coverage for Harley MS 2407 and links its IIIF manifest at https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001.",
-      "status": "institutional_iiif_access_available; target_canvas_not_yet_resolved",
+      "statement": "The British Library catalogue provides full digital coverage for Harley MS 2407 and links its IIIF manifest. The exact canvas c/121 for f.57r has been resolved and the delivered JPEG retrieved and inspected.",
+      "status": "institutional_iiif_image_retrieved_and_preliminarily_inspected",
       "locator": "Digitised Content / Information About Copies.",
       "limitations": [
-        "The canvas corresponding specifically to f.57r has not yet been resolved in this audit.",
-        "No original image bytes or SHA-256 digest for f.57r have yet been recorded."
+        "The canvas advertises 4787 × 6363 px, while the delivered JPEG is 3762 × 5000 px; the discrepancy remains unresolved.",
+        "The delivered JPEG is not represented as a preservation master.",
+        "Preliminary label readings require independent palaeographical confirmation."
       ]
     },
     {
@@ -116,9 +117,9 @@
       "witness_id": "harley_2407_f57r_planetary_diagram",
       "folio_id": "harley_2407_f57r",
       "motif_label": "Planetary/concentric diagram (published description)",
-      "description": "Target witness identified in Bentick's discussion. No image-level description is asserted from direct inspection by this project.",
+      "description": "Harley f.57r image retrieved from the British Library IIIF service and directly inspected. Preliminary observations are recorded separately in VIS-HARLEY-2407-F57R-001; no Egerton comparison has been performed.",
       "image_uri": "",
-      "annotation_status": "requires_image_inspection"
+      "annotation_status": "preliminary_visual_inspection_complete"
     },
     {
       "witness_id": "egerton_845_f21v_planetary_diagram",
@@ -171,10 +172,11 @@
   ],
   "epistemic_limits": [
     "Published/catalogue attestation is not an independent visual inspection.",
-    "No original image bytes, image hashes, IIIF canvas identifiers or image dimensions have been recorded for either target folio in this record.",
     "No visual, textual or page-layout observations have yet been made by this project.",
     "The British Library catalogue reports no digitised content for Egerton MS 845; a British Library blog reproduction and a Picryl derivative are discovery leads only, not authenticated original masters.",
     "The remaining four diagrams in Bentick's five-diagram claim are not assigned individual folio pairs here.",
-    "The hypothesis remains unresolved at the project level; no copying direction is asserted as an independent finding."
+    "The hypothesis remains unresolved at the project level; no copying direction is asserted as an independent finding.",
+    "Egerton ff.15v–16r and ff.21r–21v are acquisition targets; no authenticated institutional images for these four folios have been received or inspected.",
+    "Harley f.57r has been visually inspected, but its tentative red-label readings remain unconfirmed; no cross-manuscript comparison is possible until Egerton images are authenticated and inspected."
   ]
 }
