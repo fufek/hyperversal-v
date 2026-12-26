@@ -168,3 +168,39 @@ def test_report_submission_rejects_tampered_or_wrong_source_report(tmp_path):
         worker.submit_report(task_id="TASK-WORKER-01", submission_id="SUB-2",
             ci_run_id=123, report_path=path, submission_token="fresh")
     assert service.submissions == []
+
+
+def test_python_static_review_reports_risky_patterns_without_executing_code(tmp_path):
+    path = tmp_path / "static-repo"
+    path.mkdir()
+    git(path, "init", "-b", "main")
+    git(path, "config", "user.email", "worker@example.invalid")
+    git(path, "config", "user.name", "Grimoria Worker Test")
+    source = (
+        "import subprocess\\n"
+        "def inspect(value):\\n"
+        "    try:\\n"
+        "        eval(value)\\n"
+        "    except:\\n"
+        "        pass\\n"
+        "    subprocess.run('echo unsafe', shell=True)\\n"
+        "TOKEN = 'ghp_abcdefghijklmnopqrstuvwxyz1234567890'\\n"
+    )
+    (path / "review.py").write_text(source, encoding="utf-8")
+    git(path, "add", "review.py")
+    git(path, "commit", "-m", "static review fixture")
+    commit = git(path, "rev-parse", "HEAD")
+    git(path, "remote", "add", "origin", "git@github.com:fufek/hyperversal-v.git")
+    task_data = task(commit, '{"action":"python_static_review"}')
+    worker = GrimoriaWorkerRuntime(
+        agent_service=FakeService(task_data), agent_token="one-use-agent-token",
+        repository_path=path, report_directory=tmp_path / "reports",
+        allowed_repositories={"fufek/hyperversal-v"},
+    )
+    result = worker.run_one()
+    report = json.loads(Path(result["report_path"]).read_text())
+    rules = {finding["rule"] for finding in report["findings"]}
+    assert {"dynamic_code_execution", "bare_except", "subprocess_shell_true",
+            "credential_like_literal"}.issubset(rules)
+    assert "ghp_abcdefghijklmnopqrstuvwxyz1234567890" not in Path(result["report_path"]).read_text()
+    assert report["method"] == "python_ast_static_review_no_code_execution"
