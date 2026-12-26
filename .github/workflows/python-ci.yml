@@ -47,3 +47,279 @@ jobs:
         run: python -m pytest
       - name: Run smoke experiment
         run: python -m hv5
+
+  ash-mole-page350:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF tooling
+        run: python -m pip install --disable-pip-version-check pymupdf requests
+      - name: Retrieve Ashmole 1652 and render p.350 candidates
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/ashmole-page350
+          python - <<'PY'
+          import hashlib, json, re
+          from pathlib import Path
+          import requests
+          import fitz
+
+          item = "theatrumchemicum00ashm"
+          meta_url = f"https://archive.org/metadata/{item}"
+          response = requests.get(meta_url, timeout=45)
+          response.raise_for_status()
+          metadata = response.json()
+          candidates = [
+              f for f in metadata.get("files", [])
+              if str(f.get("name", "")).lower().endswith(".pdf")
+              and "pdf" in str(f.get("format", "")).lower()
+          ]
+          if not candidates:
+              raise SystemExit("No PDF listed in Internet Archive metadata.")
+          candidates.sort(key=lambda f: (
+              0 if "text pdf" in str(f.get("format", "")).lower() else 1,
+              int(f.get("size", 0) or 0)
+          ))
+          pdf_name = candidates[0]["name"]
+          pdf_url = f"https://archive.org/download/{item}/{pdf_name}"
+          pdf_path = Path("artifacts/ashmole-page350/source.pdf")
+          with requests.get(pdf_url, stream=True, timeout=(30, 180)) as response:
+              response.raise_for_status()
+              with pdf_path.open("wb") as output:
+                  for chunk in response.iter_content(1024 * 1024):
+                      if chunk:
+                          output.write(chunk)
+          digest = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
+          document = fitz.open(pdf_path)
+          matches = []
+          for index, page in enumerate(document):
+              page_text = page.get_text("text") or ""
+              normalized = re.sub(r"[^a-z]+", " ", page_text.lower())
+              keyword_match = all(term in normalized for term in ("spiritus", "anima", "corpus"))
+              number_match = bool(re.search(r"(?m)^\s*350\s*$", page_text))
+              if keyword_match or number_match:
+                  candidate = {
+                      "pdf_page_index_zero_based": index,
+                      "pdf_page_number_one_based": index + 1,
+                      "keyword_match_spiritus_anima_corpus": keyword_match,
+                      "printed_page_number_350_text_match": number_match,
+                      "text_excerpt": page_text[:2200]
+                  }
+                  matches.append(candidate)
+                  pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+                  pixmap.save(f"artifacts/ashmole-page350/candidate-pdf-page-{index+1:04d}.png")
+          # Retrieve the corresponding primary manuscript image from the verified BL IIIF manifest.
+          manifest_url = "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001"
+          manifest_response = requests.get(manifest_url, timeout=60)
+          manifest_response.raise_for_status()
+          manifest = manifest_response.json()
+          canvases = manifest.get("items") or manifest.get("sequences", [{}])[0].get("canvases", [])
+          target_canvas = None
+          for canvas in canvases:
+              label = canvas.get("label", "")
+              if isinstance(label, dict):
+                  label = " ".join(str(item) for values in label.values()
+                                   for item in (values if isinstance(values, list) else [values]))
+              if str(label).strip().lower() == "f.16v":
+                  target_canvas = canvas
+                  break
+          if target_canvas is None:
+              raise SystemExit("Harley MS 2407 f.16v was not found in the verified IIIF manifest.")
+          # IIIF Presentation 2 uses canvas.images[].resource; Presentation 3 uses canvas.items[].items[].body.
+          image_records = target_canvas.get("images", [])
+          if image_records:
+              resource = image_records[0].get("resource", {})
+          else:
+              annotation_pages = target_canvas.get("items", [])
+              annotations = [annotation for page in annotation_pages for annotation in page.get("items", [])]
+              resource = next((annotation.get("body", {}) for annotation in annotations
+                               if annotation.get("motivation") == "painting"), {})
+          if not resource:
+              raise SystemExit("Harley f.16v canvas has no painting image annotation.")
+          services = resource.get("service", [])
+          if isinstance(services, dict):
+              services = [services]
+          service = next((entry.get("@id") or entry.get("id") for entry in services
+                          if entry.get("@id") or entry.get("id")), None)
+          if not service or not service.startswith("https://"):
+              raise SystemExit("Harley f.16v does not expose a verified HTTPS IIIF image service.")
+          harley_image_url = service.rstrip("/") + "/full/1800,/0/default.jpg"
+          harley_image_path = Path("artifacts/ashmole-page350/harley-ms-2407-f16v.jpg")
+          harley_response = requests.get(harley_image_url, timeout=(30, 120))
+          harley_response.raise_for_status()
+          harley_image_path.write_bytes(harley_response.content)
+          if len(harley_response.content) < 1000 or not harley_response.content.startswith(bytes.fromhex("ffd8ff")):
+              raise SystemExit("Harley f.16v response is not a valid JPEG image.")
+          harley_image_sha256 = hashlib.sha256(harley_response.content).hexdigest()
+
+          report = {
+              "source": "Elias Ashmole, Theatrum chemicum britannicum (1652)",
+              "harley_f16v": {
+                  "manifest_url": manifest_url,
+                  "canvas_id": target_canvas.get("@id") or target_canvas.get("id"),
+                  "canvas_label": "f.16v",
+                  "image_url": harley_image_url,
+                  "image_sha256": harley_image_sha256,
+                  "image_bytes": len(harley_response.content),
+                  "status": "retrieved_and_jpeg_validated_not_yet_visually_compared"
+              },
+              "internet_archive_item": item,
+              "metadata_url": meta_url,
+              "pdf_filename": pdf_name,
+              "pdf_sha256": digest,
+              "pdf_page_count": len(document),
+              "candidate_count": len(matches),
+              "candidates": matches,
+              "method": "Text-layer locator; candidates rendered for manual verification.",
+              "limitations": [
+                  "A text-layer match is not proof of correct printed-page identity.",
+                  "PDF index is not equivalent to printed pagination.",
+                  "No visual comparison with Harley or Sloane is performed automatically."
+              ]
+          }
+          Path("artifacts/ashmole-page350/report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps({key: report[key] for key in (
+              "pdf_filename", "pdf_sha256", "pdf_page_count", "candidate_count"
+          )}, indent=2))
+          if not matches:
+              raise SystemExit("No text-layer candidate found; source PDF retained for manual inspection.")
+          PY
+      - name: Upload source, candidate pages and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: grimoria-ashmole-page350
+          path: artifacts/ashmole-page350/
+          retention-days: 90
+
+  sloane-1171-legacy-catalogue-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install HTTP client
+        run: python -m pip install --disable-pip-version-check requests
+      - name: Probe British Library legacy illuminated-manuscript record
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/sloane-1171-legacy
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          from urllib.parse import urljoin
+          import requests
+
+          target = "https://www.bl.uk/catalogues/illuminatedmanuscripts/record.asp?MSID=1217"
+          headers = {"User-Agent": "Grimoria-Research/1.0 (bibliographic access audit)", "Accept": "text/html,*/*"}
+          report = {"requested_url": target, "purpose": "Investigate the Sloane Lab pointer to BL Illuminated Manuscripts MSID=1217 for Sloane MS 1171."}
+          try:
+              response = requests.get(target, headers=headers, timeout=(20, 45), allow_redirects=True)
+              html = response.text
+              Path("artifacts/sloane-1171-legacy/record.html").write_text(html, encoding="utf-8", errors="replace")
+              links = re.findall(r'''(?:href|src)=["']([^"']+)["']''', html, flags=re.I)
+              absolute_links = sorted({urljoin(response.url, link) for link in links})
+              report.update({
+                  "http_status": response.status_code,
+                  "final_url": response.url,
+                  "content_type": response.headers.get("content-type"),
+                  "title": (re.search(r"<title[^>]*>(.*?)</title>", html, flags=re.I|re.S).group(1).strip()
+                            if re.search(r"<title[^>]*>(.*?)</title>", html, flags=re.I|re.S) else None),
+                  "contains_sloane_1171": "sloane" in html.lower() and "1171" in html,
+                  "contains_120r": "120r" in html.lower(),
+                  "contains_120v": "120v" in html.lower(),
+                  "links": absolute_links[:250],
+                  "status": "retrieved_for_manual_link_audit" if response.status_code == 200 else "http_response_recorded"
+              })
+          except Exception as exc:
+              report.update({"status": "request_failed", "error": f"{type(exc).__name__}: {exc}"})
+          wayback = "https://web.archive.org/cdx/search/cdx?url=www.bl.uk/catalogues/illuminatedmanuscripts/record.asp%3FMSID%3D1217&output=json&filter=statuscode%3A200&fl=timestamp%2Coriginal%2Cstatuscode&collapse=digest"
+          try:
+              archive_response = requests.get(wayback, headers=headers, timeout=(15, 30))
+              report["wayback"] = {
+                  "url": wayback,
+                  "http_status": archive_response.status_code,
+                  "body_excerpt": archive_response.text[:12000]
+              }
+          except Exception as exc:
+              report["wayback"] = {"status": "request_failed", "error": f"{type(exc).__name__}: {exc}"}
+          Path("artifacts/sloane-1171-legacy/report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps({k: report.get(k) for k in ("http_status","final_url","title","contains_sloane_1171","contains_120r","contains_120v","status")}, indent=2))
+          PY
+      - name: Upload legacy catalogue audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: grimoria-sloane-1171-legacy-audit
+          path: artifacts/sloane-1171-legacy/
+          retention-days: 90
+
+  sloane-1171-source-trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install HTTP client
+        run: python -m pip install --disable-pip-version-check requests
+      - name: Inspect public derivative pages and image metadata
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/sloane-source-trace
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          import requests
+          urls = {
+            "f120v": "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99",
+            "ff19v20": "https://picryl.com/media/ink-drawing-from-bl-sloane-1171-ff-19v-20-222dea",
+            "f120v_getarchive": "https://jenikirbyhistory.getarchive.net/amp/media/drawing-from-bl-sloane-1171-f-120v-8a9a99",
+          }
+          headers = {"User-Agent":"Mozilla/5.0 (compatible; GrimoriaResearch/1.0; source audit)", "Accept":"text/html,application/xhtml+xml"}
+          report={"pages":{},"exact_f120r_searches":[]}
+          for key,url in urls.items():
+            item={"requested_url":url}
+            try:
+              response=requests.get(url,headers=headers,timeout=(20,45))
+              html=response.text
+              Path(f"artifacts/sloane-source-trace/{key}.html").write_text(html,encoding="utf-8",errors="replace")
+              meta={}
+              for tag in re.findall(r'<meta\\b[^>]*>',html,re.I):
+                name=re.search(r"""(?:property|name)=["']([^"']+)["']""",tag,re.I)
+                val=re.search(r"""content=["']([^"']+)["']""",tag,re.I)
+                if name and val and any(x in name.group(1).lower() for x in ("og:","image","description","url")):
+                  meta[name.group(1)]=val.group(1)
+              europeana=sorted(set(re.findall(r"""https?[^"'< >]*europeana[^"'< >]*""",html,re.I)))
+              media=sorted(set(re.findall(r"""https?[^"'< >]+\.(?:jpg|jpeg|png|tif|webp)(?:\?[^"'< >]*)?""",html,re.I)))
+              item.update({"http_status":response.status_code,"final_url":response.url,"title":(re.search(r"<title[^>]*>(.*?)</title>",html,re.I|re.S).group(1).strip() if re.search(r"<title[^>]*>(.*?)</title>",html,re.I|re.S) else None),"meta":meta,"europeana_urls":europeana[:100],"image_urls":media[:100],"html_bytes":len(response.content),"access_class":"accessible" if response.status_code == 200 else ("blocked_or_restricted" if response.status_code in (401,403,429) else "http_error")})
+            except Exception as exc:
+              item["error"]=f"{type(exc).__name__}: {exc}"
+            report["pages"][key]=item
+          probes=[
+            "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120r",
+            "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120r-8a9a99",
+            "https://picryl.com/media/image-from-bl-sloane-1171-f-120r",
+          ]
+          for url in probes:
+            try:
+              x=requests.get(url,headers=headers,timeout=(15,30),allow_redirects=True)
+              title=re.search(r"<title[^>]*>(.*?)</title>",x.text,re.I|re.S)
+              report["exact_f120r_searches"].append({"url":url,"status":x.status_code,"final_url":x.url,"title":title.group(1).strip() if title else None,"mentions_f120r":bool(re.search(r"120r",x.text,re.I)),"mentions_sloane1171":bool(re.search(r"sloane.{0,30}1171|1171.{0,30}sloane",x.text,re.I)),"access_class":"accessible" if x.status_code == 200 else ("blocked_or_restricted" if x.status_code in (401,403,429) else "http_error")})
+            except Exception as exc:
+              report["exact_f120r_searches"].append({"url":url,"error":f"{type(exc).__name__}: {exc}"})
+          Path("artifacts/sloane-source-trace/report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=False,indent=2)[:25000])
+          PY
+      - name: Upload source trace report
+        uses: actions/upload-artifact@v4
+        with:
+          name: grimoria-sloane-source-trace
+          path: artifacts/sloane-source-trace/
+          retention-days: 90

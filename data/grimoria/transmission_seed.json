@@ -1,0 +1,414 @@
+{
+  "schema": "grimoria.transmission_seed.v1",
+  "status": "catalogue_attested_not_independently_reinspected",
+  "manuscripts": [
+    {
+      "id": "harley_2407",
+      "shelfmark": "Harley MS 2407",
+      "repository": "British Library",
+      "date_note": "second half of the 15th century",
+      "date_basis": "institutional catalogue"
+    },
+    {
+      "id": "egerton_845",
+      "shelfmark": "Egerton MS 845",
+      "repository": "British Library",
+      "date_note": "composite: alchemical fragments from 15th century and paper material from 16th century",
+      "date_basis": "institutional catalogue"
+    },
+    {
+      "id": "sloane_1171",
+      "shelfmark": "Sloane MS 1171",
+      "repository": "British Library",
+      "date_note": "16th century; 122 folios",
+      "date_basis": "institutional catalogue"
+    }
+  ],
+  "correspondences": [
+    {
+      "id": "h55r-57r_e21r-21v",
+      "left": {
+        "manuscript": "harley_2407",
+        "folio": "55r-57r"
+      },
+      "right": {
+        "manuscript": "egerton_845",
+        "folio": "21r-21v"
+      },
+      "basis": "British Library catalogue",
+      "status": "catalogue_attested"
+    },
+    {
+      "id": "h57v-68r_e15v-16r",
+      "left": {
+        "manuscript": "harley_2407",
+        "folio": "57v; 68r"
+      },
+      "right": {
+        "manuscript": "egerton_845",
+        "folio": "15v-16r"
+      },
+      "basis": "British Library catalogue",
+      "status": "catalogue_attested"
+    },
+    {
+      "id": "h16v_s120r",
+      "left": {
+        "manuscript": "harley_2407",
+        "folio": "16v"
+      },
+      "right": {
+        "manuscript": "sloane_1171",
+        "folio": "120r"
+      },
+      "basis": "British Library catalogue",
+      "status": "catalogue_attested"
+    },
+    {
+      "id": "h57v_s122r",
+      "left": {
+        "manuscript": "harley_2407",
+        "folio": "57v"
+      },
+      "right": {
+        "manuscript": "sloane_1171",
+        "folio": "122r"
+      },
+      "basis": "British Library catalogue",
+      "status": "catalogue_attested"
+    }
+  ],
+  "references": [
+    {
+      "id": "harley_catalogue",
+      "url": "https://searcharchives.bl.uk/catalog/040-002048238"
+    },
+    {
+      "id": "egerton_catalogue",
+      "url": "https://searcharchives.bl.uk/catalog/032-001983909"
+    },
+    {
+      "id": "sloane_catalogue_search",
+      "url": "https://searcharchives.bl.uk/?q=Sloane%20MS%201171"
+    },
+    {
+      "id": "bentick_2022",
+      "url": "https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A"
+    },
+    {
+      "id": "bentick_full_pdf",
+      "url": "https://www.w.rexresearch1.com/AlchemyArchives/BentickLiteraturesAlchemy.pdf"
+    },
+    {
+      "id": "sloane_120v_picryl",
+      "url": "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99"
+    },
+    {
+      "id": "ashmole_loc_scan",
+      "url": "https://www.loc.gov/item/15004720/"
+    },
+    {
+      "id": "ashmole_internet_archive_scan",
+      "url": "https://archive.org/details/theatrumchemicum00ashm"
+    },
+    {
+      "id": "ashmole_science_history_scan",
+      "url": "https://digital.sciencehistory.org/works/hq37vp21f"
+    },
+    {
+      "id": "bentick_full_chapter_pdf",
+      "url": "https://www.w.rexresearch1.com/AlchemyArchives/BentickLiteraturesAlchemy.pdf"
+    },
+    {
+      "id": "bl_digitisation_guidance",
+      "url": "https://www.bl.uk/services/digitisation"
+    },
+    {
+      "id": "bl_imaging_terms",
+      "url": "https://www.bl.uk/terms/imaging-services"
+    },
+    {
+      "id": "loc_ashmole_page_sequence_350",
+      "url": "https://www.loc.gov/resource/rbc.2017gen04720/?sp=350"
+    },
+    {
+      "id": "ia_ashmole_page_position_350",
+      "url": "https://archive.org/details/theatrumchemicum00ashm/page/350/mode/2up"
+    },
+    {
+      "id": "ashmole_contents_page350",
+      "url": "https://theemeraldtablet.com/books/ashmole-theatrum-chemicum-1652/"
+    },
+    {
+      "id": "sloane_lab_catalogue_overview",
+      "url": "https://sloanelab.org/sloane-manuscripts/"
+    },
+    {
+      "id": "sloane_1171_legacy_illuminated_record",
+      "url": "https://www.bl.uk/catalogues/illuminatedmanuscripts/record.asp?MSID=1217"
+    }
+  ],
+  "limitations": [
+    "Folio correspondences are catalogue attestations, not machine-derived matches.",
+    "The seed does not prove direct copying, a common exemplar, or direction of transmission.",
+    "No verified Sloane MS 1171 f.120r image/IIIF link was located in the catalogue audit dated 2026-12-26.",
+    "Bentick's five-diagram copying claim is recorded as attributed secondary scholarship; the exact five folio pairings are not yet independently collated.",
+    "A public derivative image record for Sloane 1171 f.120v was found; it is not the target f.120r and cannot be substituted.",
+    "No British Library imaging order has been placed; the project cannot request or pay for the image on the user's behalf.",
+    "Ashmole p.350 has been retrieved and visually identified in the Internet Archive PDF as PDF page 374 (zero-based index 373); the printed page number 350 and inscription 'Spiritus, Anima, Corpus' are visible. This verifies the printed witness page identity, but not yet a visual match against Harley f.16v.",
+    "Harley f.16v and Ashmole 1652 p.350 have now both been retrieved and visually inspected. Their compositional relationship is recorded as a human visual comparison; this does not independently establish direction of copying.",
+    "No direct comparison with Sloane MS 1171 f.120r is possible until that exact recto image is obtained.",
+    "The legacy BL Illuminated Manuscripts pointer MSID=1217 redirects to a generic collection page and has no Wayback CDX snapshots in the probe; it does not provide the Sloane 1171 f.120r image.",
+    "Picryl/GetArchive exposes derivative records for several Sloane MS 1171 folios, including f.120v, but no verified f.120r image has been located. Related-folio availability is a search lead only.",
+    "Picryl's accessible metadata exposes only the generic Europeana homepage, not the underlying Europeana record URL or identifier; source identity must not be inferred from that link.",
+    "Picryl returned HTTP 403 to the CI runner for f.120v, ff.19v-20 and candidate f.120r pages; no metadata could be extracted. This is access restriction, not proof of non-existence. GetArchive mirror follow-up is pending."
+  ],
+  "priority_pair": {
+    "correspondence_id": "h16v_s120r",
+    "priority": 1,
+    "harley_catalogue_description": "Full-page alchemical drawing of a spirit, sun, man, woman and toad.",
+    "harley_iiif_manifest": "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001",
+    "sloane_access_audit": "British Library catalogue confirms Sloane 1171 is a sixteenth-century illustrated alchemical collection of 122 folios and explicitly pairs Harley 2407 f.16v with Sloane 1171 f.120r. The catalogue search records located in this audit did not expose a digitised-content/IIIF link. A further lead was found in the Sloane Lab overview: it points to the legacy BL Catalogue of Illuminated Manuscripts record MSID=1217 for Sloane 1171. Whether that legacy record still resolves and whether it includes f.120r remains to be tested. The Sloane Lab legacy pointer MSID=1217 was tested in GitHub Actions: it redirects to the generic https://www.bl.uk/collection?MSID=1217 page, which contains no Sloane 1171 or folio 120r/120v identifiers. Wayback CDX returned no snapshots for that exact legacy URL. This closes that specific lead, not the possibility of another existing surrogate.",
+    "sloane_image_status": "f120r_not_located; Picryl source audit blocked by HTTP 403; direct British Library enquiry sent; no image inspected",
+    "comparison_status": "blocked_pending_verified_sloane_image",
+    "auxiliary_control": "British Library catalogue states Elias Ashmole copied Harley 2407 f.16v into Theatrum chemicum britannicum (1652), p.350. Use as a third, later witness, not a substitute for Sloane f.120r.",
+    "sloane_f120v_lead": {
+      "url": "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99",
+      "folio": "120v",
+      "source_attribution": "Picryl record attributes image to British Library and Collectanea de Lapide Philosophiae; Europeana-linked metadata",
+      "status": "discovery_lead_only",
+      "limitation": "This is the verso, not the catalogue-corresponding recto f.120r; do not substitute it."
+    },
+    "other_digitised_image_leads": [
+      "https://picryl.com/media/ink-drawing-from-bl-sloane-1171-ff-19v-20-222dea",
+      "https://picryl.com/media/image-from-bl-sloane-1171-f-101-d3f522",
+      "https://picryl.com/media/sun-and-dragon-from-bl-sloane-1171-ff-100v-101-f55f4d"
+    ],
+    "institutional_request_needed": "If Europeana/BL metadata does not expose f.120r, request the folio image or access instructions from the British Library; manuscript-level catalogue search does not currently expose an IIIF link.",
+    "sloane_imaging_request": {
+      "shelfmark": "Sloane MS 1171",
+      "title": "Collectanea de Lapide Philosophiae",
+      "requested_folio": "120r",
+      "requested_side": "recto/front",
+      "context_folio": "120v optional",
+      "preferred_format": "colour digital image for research/reference",
+      "note": "Ask whether an existing surrogate or image exists first. British Library guidance says scans are supplied from surrogate copies; original manuscripts may require expert photography.",
+      "service_url": "https://www.bl.uk/services/digitisation",
+      "terms_url": "https://www.bl.uk/terms/imaging-services",
+      "status": "not_ordered"
+    },
+    "sloane_legacy_catalogue_lead": {
+      "source": "Sloane Lab: Sloane Manuscripts",
+      "source_url": "https://sloanelab.org/sloane-manuscripts/",
+      "statement": "The Sloane Lab overview states that the British Library Catalogue of Illuminated Manuscripts contains images and basic data for most Sloane Renaissance manuscripts, and cites the legacy record URL record.asp?MSID=1217 for Sloane MS 1171.",
+      "legacy_record_url": "https://www.bl.uk/catalogues/illuminatedmanuscripts/record.asp?MSID=1217",
+      "status": "catalogue_pointer_found; endpoint_and_folio_coverage_unverified",
+      "limitation": "The pointer does not itself establish that f.120r is digitised or exposed as a downloadable image. A runner probe is being added to inspect the legacy record and any archived version.",
+      "probe": {
+        "run_id": 51999799544,
+        "artifact_id": 17931687322,
+        "artifact_url": "https://api.github.com/repos/fufek/hyperversal-v/actions/artifacts/17931687322",
+        "requested_url": "https://www.bl.uk/catalogues/illuminatedmanuscripts/record.asp?MSID=1217",
+        "http_status": 200,
+        "final_url": "https://www.bl.uk/collection?MSID=1217",
+        "page_title": "British Library collections - The British Library",
+        "contains_sloane_1171": false,
+        "contains_120r": false,
+        "contains_120v": false,
+        "wayback_cdx_http_status": 200,
+        "wayback_snapshots": 0,
+        "status": "legacy_pointer_redirects_to_generic_collection_page_no_historical_snapshot_found",
+        "interpretation": "The old MSID=1217 pointer no longer resolves to a record page in the current BL site. It did not expose a folio image or metadata."
+      }
+    },
+    "sloane_image_discovery": {
+      "status": "additional_public_derivative_images_found_for_other_folios;_exact_f120r_still_not_found",
+      "catalogue_item": "Collectanea de Lapide Philosophiae, Sloane MS 1171",
+      "new_leads": [
+        {
+          "folio": "f.120v",
+          "url": "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99",
+          "alternate_url": "https://jenikirbyhistory.getarchive.net/amp/media/drawing-from-bl-sloane-1171-f-120v-8a9a99",
+          "status": "public_derivative_listed; verso_only; not_substitute_for_f120r"
+        },
+        {
+          "folio": "ff.19v-20",
+          "url": "https://picryl.com/media/ink-drawing-from-bl-sloane-1171-ff-19v-20-222dea",
+          "status": "public_derivative_page_accessible; image metadata attributes source to British Library"
+        },
+        {
+          "folio": "ff.100v-101",
+          "url": "https://picryl.com/amp/media/sun-and-dragon-from-bl-sloane-1171-ff-100v-101-f55f4d",
+          "status": "public_derivative_listed; image page inaccessible in current web fetch"
+        },
+        {
+          "folio": "f.122",
+          "url": "https://picryl.com/media/drawing-from-bl-sloane-1171-f-122-ffa79c",
+          "status": "related_item_linked_from_ff19v20_page; not target"
+        }
+      ],
+      "discovery_note": "Picryl page for ff.19v-20 explicitly links related Sloane 1171 items f.122 and f.120v; broader collection topic pages also list Sloane 1171 illustrations. This indicates additional digitised derivatives are indexed outside the current BL catalogue, but does not establish that f.120r exists in those datasets.",
+      "sources": [
+        "https://picryl.com/media/ink-drawing-from-bl-sloane-1171-ff-19v-20-222dea",
+        "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99",
+        "https://picryl.com/topics/collectanea%2Bde%2Blapide%2Bphilosophiae"
+      ],
+      "next_search": "Trace the Europeana source record behind the Picryl/ GetArchive derivative and enumerate all images from the same Sloane MS 1171 source object; check whether the sequence includes recto f.120r.",
+      "source_trace": {
+        "status": "Picryl_access_restricted;_GetArchive_mirror_added_to_followup_probe",
+        "run_id": 52000523941,
+        "artifact_id": 17932291632,
+        "artifact_name": "grimoria-sloane-source-trace",
+        "results": {
+          "picryl_f120v_http": 403,
+          "picryl_ff19v20_http": 403,
+          "candidate_f120r_slugs": [
+            403,
+            403,
+            403
+          ],
+          "picryl_metadata_extracted": false,
+          "europeana_identifier": "not recovered",
+          "reason": "GitHub Actions runner received Access Restricted (HTTP 403) for all Picryl pages; absence of metadata is not evidence that no source record exists."
+        },
+        "follow_up": "GetArchive mirror URL added to source trace workflow; rerun still required to determine whether mirror exposes source metadata or original image.",
+        "direct_library_enquiry": {
+          "status": "sent",
+          "sent_date": "2026-12-26",
+          "recipient": "customer@bl.uk",
+          "message_subject": "Sloane MS 1171, f.120r — image availability and imaging enquiry",
+          "request": "Confirm existing surrogate and stable URL; if absent, advise whether surrogate scan or specialist photography can be quoted; optional f.120v contextual image.",
+          "financial_limit": "No chargeable work or paid order authorised; quotation and explicit approval required first."
+        }
+      }
+    }
+  },
+  "bentick_transmission_claim": {
+    "author": "Eoin Bentick",
+    "work": "Literatures of Alchemy in Medieval and Early Modern England",
+    "chapter": "British Library, MS Harley 2407",
+    "claim": "Egerton MS 845 copies five diagrams from Harley MS 2407; Bentick describes these diagrams as unique to the two manuscripts.",
+    "example_pairing": "Harley 2407 f.57r / Egerton 845 f.21v",
+    "notes": "Bentick discusses Robert Freelove's selection and recontextualisation; his published analysis remains attributed secondary scholarship pending independent image and textual collation.",
+    "exact_five_pair_map": "not_enumerated_in_retrieved_chapter_passage; only Harley f.57r -> Egerton f.21v is individually explicit; catalogue gives grouped ranges",
+    "source": "https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A",
+    "exact_pairings": [
+      {
+        "harley": "57r",
+        "egerton": "21v",
+        "status": "explicit_in_bentick_text",
+        "note": "planetary concentric diagram; Freelove name-scroll; pigment/hand discussion"
+      }
+    ],
+    "grouped_catalogue_ranges": [
+      {
+        "harley": "55r-57r",
+        "egerton": "21r-21v",
+        "status": "catalogue_group_not_one_to_one"
+      },
+      {
+        "harley": "57v; 68r",
+        "egerton": "15r-16r",
+        "status": "catalogue_group_not_one_to_one"
+      }
+    ],
+    "other_four_pairings_status": "Do not infer exact pairings from grouped ranges; resolve by image and codicological collation."
+  },
+  "additional_witnesses": [
+    {
+      "id": "ashmole_tcb_1652_p350",
+      "type": "printed_reproduction",
+      "work": "Elias Ashmole, Theatrum Chemicum Britannicum (1652)",
+      "location": "p. 350",
+      "source_manuscript": "Harley MS 2407 f.16v",
+      "basis": "British Library catalogue provenance note states Ashmole copied the illustration from f.16v",
+      "status": "catalogue_attested",
+      "use": "Control witness for tracing the image's later reception; not a substitute for Sloane MS 1171 f.120r.",
+      "digital_full_book_sources": [
+        "https://www.loc.gov/item/15004720/",
+        "https://www.loc.gov/resource/rbc.2017gen04720/?sp=350",
+        "https://archive.org/details/theatrumchemicum00ashm",
+        "https://archive.org/details/theatrumchemicum00ashm/page/350/mode/2up",
+        "https://digital.sciencehistory.org/works/hq37vp21f"
+      ],
+      "image_status": "printed_page_350_visually_identified; cross_witness_collation_pending",
+      "printed_page": "350",
+      "content_locator": "Spiritus, Anima, Corpus is listed at printed p.350 in a digitised contents transcription; candidate text locator only, not a visual verification.",
+      "extraction_workflow": ".github/workflows/grimoria-ashmole-page350.yml",
+      "pdf_filename": "theatrumchemicum00ashm.pdf",
+      "pdf_page_index_zero_based": 373,
+      "pdf_page_number_one_based": 374,
+      "printed_page_number_verified": "350",
+      "pdf_sha256": "adb6c34a25a277dc7810724ad6eadc5e6dfd9994bc658528228f7d2233fdb1d6",
+      "candidate_png_sha256": "24dd8b8d1d90acb0125514200914c1f32d87c2eec5d4287330a533e492069d87",
+      "visual_inspection": {
+        "status": "inspected",
+        "observed": "Printed page number 350 is visible at upper left; illustration is a vertical, symmetrical composition with a cloud-borne upper head, a second solar/radiant face, paired winged creatures, two human figures facing/embracing near the lower centre, and a plinth inscribed 'Spiritus, Anima, Corpus'.",
+        "catalogue_relation": "Consistent with the British Library catalogue description of the Harley f.16v drawing and its note that Ashmole copied it at p.350.",
+        "not_yet_established": "No direct visual collation with the Harley f.16v image has yet been completed; similarity details and copying direction are not independently assessed."
+      },
+      "retrieval": {
+        "workflow_run_id": 51999238333,
+        "workflow_url": "https://github.com/fufek/hyperversal-v/actions/runs/51999238333",
+        "artifact_id": 17931836286,
+        "artifact_name": "grimoria-ashmole-page350",
+        "artifact_url": "https://api.github.com/repos/fufek/hyperversal-v/actions/artifacts/17931836286",
+        "artifact_expires": "2027-03-26T19:46:04Z"
+      },
+      "extraction_method_note": "The text layer matched the printed number 350, but did not OCR the Latin inscription; the inscription was confirmed by direct visual inspection of the rendered page.",
+      "comparison_status": "direct_visual_comparison_completed_with_harley_f16v; sloane_f120r_pending",
+      "visual_comparison_with_harley": {
+        "status": "human_visual_comparison_completed",
+        "harley_folio": "Harley MS 2407 f.16v",
+        "ashmole_page": "Theatrum chemicum britannicum (1652), printed p.350",
+        "shared_compositional_features": [
+          "cloud or cloud-like upper register",
+          "upper anthropomorphic head/figure",
+          "radiant or solar face below the upper figure",
+          "paired winged, serpent-like or bird-like flank figures",
+          "central vertical axis and pedestal/plinth base"
+        ],
+        "differences": [
+          "Harley is a coloured manuscript drawing with yellow/ochre washes and red annotations or flame-like strokes; Ashmole is a monochrome printed engraving.",
+          "The lower central group is substantially redrawn: Harley has a single dominant central figure/body with red descending strokes and a small lower creature-like form, while Ashmole shows two human figures facing/embracing between the flanking creatures.",
+          "The pedestal inscription is legible in Ashmole as 'Spiritus, Anima, Corpus'; Harley has red writing on the pedestal, but its exact reading has not been established in this inspection.",
+          "Ashmole places the engraving above printed verse beginning 'Schal yow tel wyth hert mode'; Harley's image occupies a manuscript folio with marginal notes."
+        ],
+        "interpretation": "The two witnesses share a distinctive overall compositional scheme and several corresponding visual elements, while the central lower figures and graphic treatment are transformed. This is consistent with a derivative/reworked relationship, and with the British Library catalogue's statement that Ashmole copied Harley f.16v; the image comparison alone does not prove direction of copying or exclude an intermediate model.",
+        "textual_collation_status": "pending; Harley marginal and pedestal writing not fully transcribed, and the adjacent verse has not yet been collated line by line.",
+        "pigment_status": "Harley pigment observations recorded descriptively only; Ashmole engraving is monochrome, so pigment correspondence cannot be tested.",
+        "layout_status": "Harley full-page manuscript image with marginal notes; Ashmole printed engraving integrated with adjacent verse on p.350.",
+        "reviewer_note": "No Sloane image was used or substituted."
+      }
+    }
+  ],
+  "image_assets": [
+    {
+      "id": "harley_2407_f16v_preview",
+      "manuscript": "Harley MS 2407",
+      "folio": "16v",
+      "source_url": "https://bl.digirati.io/images/ark:/81055/vdc_100057740058.0x000028/full/1800,/0/default.jpg",
+      "manifest_url": "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001",
+      "canvas_id": "https://bl.digirati.io/images/ark:/81055/vdc_100057740058.0x000028/canvas/c/40",
+      "sha256": "5e3bd8d1000cc2c1dce264e3ad0edd22429427f37db6fc9e88d1fd4fbdd45c79",
+      "bytes": 977183,
+      "format": "image/jpeg",
+      "retrieval_run_id": 51999486726,
+      "artifact_id": 17932555345,
+      "status": "retrieved_jpeg_validated_and_visually_inspected"
+    },
+    {
+      "id": "ashmole_1652_p350_render",
+      "work": "Theatrum chemicum britannicum (1652)",
+      "printed_page": "350",
+      "pdf_page_index_zero_based": 373,
+      "pdf_page_number_one_based": 374,
+      "source_pdf_sha256": "adb6c34a25a277dc7810724ad6eadc5e6dfd9994bc658528228f7d2233fdb1d6",
+      "render_sha256": "24dd8b8d1d90acb0125514200914c1f32d87c2eec5d4287330a533e492069d87",
+      "format": "image/png",
+      "retrieval_run_id": 51999486726,
+      "artifact_id": 17932555345,
+      "status": "printed_page_verified_and_visually_inspected"
+    }
+  ]
+}
