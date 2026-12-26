@@ -183,7 +183,6 @@ In the chapter's discussion around printed pp.107–110, Bentick explicitly stat
 - Harley f.16v: IIIF manifest known; prior workflow downloaded and validated a preview, but this experiment has not yet made a documented side-by-side image assessment.
 - Bentick five diagrams: five-copy claim confirmed as his published statement; one exact Harley/Egerton pair independently isolated from the text; full five-pair map still unresolved.
 
-
 ### British Library route if f.120r remains unavailable
 
 The Library's digitisation guidance asks for the shelfmark, title and exact folio side; it explicitly distinguishes recto (r) from verso (v). For this request the specification should be:
@@ -297,3 +296,21 @@ A broader search found a cluster of Picryl/GetArchive derivative records attribu
 This establishes that public derivative records for several Sloane 1171 folios are indexed outside the current BL catalogue interface. It does **not** establish that the exact f.120r recto is available. The f.120v record is explicitly verso and is not substituted. No Sloane 120r image has been downloaded, identified or visually inspected.
 
 Next technical lead: trace the underlying Europeana source record or original BL media identifier behind the Picryl/GetArchive derivative, then enumerate images associated with that same source object to test whether a separate f.120r asset exists. These third-party metadata pages are discovery leads, not primary evidence of manuscript contents.
+
+
+### GetArchive access check (2026-12-26): f.120v record confirmed; f.120r still absent
+
+A fresh public web lookup recovered the GetArchive/Picryl record for **Sloane MS 1171 f.120v**. The accessible Picryl record explicitly titles the asset “Drawing from BL Sloane 1171, f. 120v”, identifies the source as the British Library, and describes it as an image from *Collectanea de Lapide Philosophiae*. The GetArchive search index exposes download-size variants, including an original listed as 1024 × 1500 pixels. This is metadata about the derivative asset, not proof that this project has downloaded or inspected its pixel file.
+
+The Picryl page's image link resolves to a GetArchive cache thumbnail URL, but the image endpoint could not be retrieved by the current download path. The alternate GetArchive page URL also could not be opened directly in the current web client. Therefore:
+- f.120v: **record and dimensions listed; pixel file not retrieved or inspected in this check**.
+- f.120r: **no matching GetArchive/Picryl record found in the targeted search**.
+- Underlying Europeana record identifier: **not exposed**; Picryl displays only a generic Europeana link.
+- No Sloane image hash or visual annotation is added.
+
+Sources checked:
+- Picryl record: https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99
+- GetArchive mirror: https://jenikirbyhistory.getarchive.net/amp/media/drawing-from-bl-sloane-1171-f-120v-8a9a99
+- Alternate GetArchive mirror: https://garystockbridge617.getarchive.net/media/drawing-from-bl-sloane-1171-f-120v-8a9a99
+
+The decision rule remains unchanged: do not mark a folio as image-compared until the actual file is downloaded, its recto/verso identity is verified from reliable provenance, its file signature and dimensions are checked, and its pixels are inspected. f.120v is not a substitute for f.120r. The three-witness comparison remains blocked pending the actual Sloane f.120r image.
