@@ -80,3 +80,42 @@ This confirms the identity of Ashmole's printed witness page. It does **not** ye
 ### Harley f.16v retrieval extension
 
 The Python CI extraction job was extended to fetch Harley MS 2407 f.16v from the already verified British Library IIIF manifest and include it in the same artifact with a SHA-256 checksum. The first attempt failed because the manifest uses IIIF Presentation 3 (`items[].items[].body`), while the script initially expected Presentation 2 (`sequences[].canvases[].images[].resource`). The script has now been updated to support both structures. The corrected retrieval run is pending; no Harley image comparison is claimed yet.
+
+
+## Direct visual comparison: Harley f.16v and Ashmole p.350
+
+The actual Harley f.16v image was retrieved from the British Library IIIF Presentation 3 manifest and visually opened. It was compared side-by-side with the verified Ashmole p.350 render.
+
+Harley source:
+- IIIF manifest: https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001
+- Canvas: `https://bl.digirati.io/images/ark:/81055/vdc_100057740058.0x000028/canvas/c/40`
+- Image: `https://bl.digirati.io/images/ark:/81055/vdc_100057740058.0x000028/full/1800,/0/default.jpg`
+- Image SHA-256: `5e3bd8d1000cc2c1dce264e3ad0edd22429427f37db6fc9e88d1fd4fbdd45c79`
+- 977,183 bytes; JPEG; artifact run 51999486726, artifact 17932555345.
+
+Ashmole:
+- PDF SHA-256: `adb6c34a25a277dc7810724ad6eadc5e6dfd9994bc658528228f7d2233fdb1d6`
+- Printed p.350 = PDF page 374 (zero-based index 373).
+- Rendered page SHA-256: `24dd8b8d1d90acb0125514200914c1f32d87c2eec5d4287330a533e492069d87`.
+
+### Shared visual structure
+
+Both images show:
+- an upper cloud register;
+- an anthropomorphic head/figure in the upper part;
+- a radiant or solar face below it;
+- paired winged/serpent-like creatures flanking the centre;
+- a strong vertical axis and a pedestal/plinth at the bottom.
+
+### Differences and transformations
+
+- Harley is a coloured manuscript drawing with yellow/ochre washes and red annotations or flame-like strokes; Ashmole is a monochrome printed engraving.
+- Harley's lower central area is dominated by a single body/figure with red descending strokes and a small lower creature-like form. Ashmole instead presents two human figures facing or embracing between the flank creatures.
+- Ashmole's plinth inscription is clearly “Spiritus, Anima, Corpus”. Harley has red writing on its plinth, but its exact reading has not been established here.
+- Ashmole integrates the engraving into a printed page above verse beginning “Schal yow tel wyth hert mode”. Harley presents the drawing as a manuscript folio with marginal notes.
+
+### Interim assessment
+
+The two witnesses share a distinctive compositional skeleton and several corresponding visual elements, but the lower central group and graphic treatment are substantially transformed. This is consistent with a derivative or reworked relationship and is compatible with the British Library catalogue's statement that Ashmole copied Harley f.16v. Visual similarity alone does not establish copying direction or exclude an intermediate model.
+
+Textual collation remains pending: Harley's marginal and plinth writing has not been fully transcribed, and the adjacent verses have not been compared line by line. Pigment correspondence cannot be tested directly because Ashmole's witness is a monochrome engraving. No Sloane image was used or substituted.
