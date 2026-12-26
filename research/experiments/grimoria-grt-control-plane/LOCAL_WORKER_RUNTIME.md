@@ -35,6 +35,24 @@ Requirements: Python 3.10+ and Git. No Docker, CUDA, cloud server or external
 LLM is required. The worker uses the existing SQLite database and authenticated
 agent service.
 
+Bootstrap a private local prototype credential file and load it:
+
+```bash
+PYTHONPATH=. python deploy/grimoria/local_credentials.py init
+source ~/.config/grimoria/credentials.env
+```
+
+The helper creates a mode-0600 file and refuses to overwrite an existing one.
+Mint a fresh one-use token immediately before each authenticated command:
+
+```bash
+export GRIMORIA_AGENT_TOKEN="$(PYTHONPATH=. python deploy/grimoria/local_credentials.py token --role agent --actor-id agent:local-worker)"
+```
+
+For a human-only action such as dispatch, mint a separate token with
+`--role human_approver --actor-id local-operator`. Do not reuse tokens; each
+nonce is consumed once.
+
 The local process needs:
 - `GRIMORIA_AGENT_SECRETS_JSON` and `GRIMORIA_HUMAN_SECRETS_JSON` in the
   base64url-encoded format accepted by `ActorAuthenticator.from_environment`;
@@ -80,7 +98,7 @@ PYTHONPATH=. python deploy/grimoria/worker.py \
   --repository-path . \
   --reports ../grimoria-reports \
   submit --task-id TASK-001 --submission-id SUB-001 \
-  --ci-run-id 123456789 --report ../grimoria-reports/TASK-001.<digest>.json
+  --ci-run-id 123456789 --report ../grimoria-reports/TASK-001.REPORT_HASH.json
 ```
 
 Replace placeholders with actual IDs and the exact report filename. Workflow IDs
