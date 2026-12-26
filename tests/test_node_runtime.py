@@ -70,27 +70,31 @@ def request(ceiling, *, action="research.run"):
 
 
 def test_new_node_starts_stopped_and_admission_is_denied():
-    runtime, _, ceiling = make_runtime()
+    runtime, sink, ceiling = make_runtime()
     assert runtime.snapshot().state is NodeOperationalState.STOPPED
     result = runtime.admit(request(ceiling))
     assert result.outcome is PolicyOutcome.DENY
     assert runtime.snapshot().rejected_operations == 1
+    assert [event["action"] for event in sink.events] == ["node.operation.reject"]
 
 
 @pytest.mark.parametrize("trust", [NodeTrustState.QUARANTINED, NodeTrustState.VERIFIED, NodeTrustState.REVOKED])
 def test_untrusted_or_not_yet_admitted_node_cannot_start(trust):
-    runtime, _, _ = make_runtime(trust=trust)
+    runtime, sink, _ = make_runtime(trust=trust)
     with pytest.raises(NodeActivationError):
         runtime.start()
     assert runtime.snapshot().state is NodeOperationalState.STOPPED
+    assert sink.events[-1]["outcome"] == "DENY"
 
 
 @pytest.mark.parametrize("attestation,activation", [(False, True), (True, False)])
 def test_start_requires_host_attestation_and_explicit_authorization(attestation, activation):
-    runtime, _, _ = make_runtime(attestation=attestation, activation=activation)
+    runtime, sink, _ = make_runtime(attestation=attestation, activation=activation)
     with pytest.raises(NodeActivationError):
         runtime.start()
     assert runtime.snapshot().state is NodeOperationalState.STOPPED
+    assert sink.events[-1]["action"] == "node.start"
+    assert sink.events[-1]["outcome"] == "DENY"
 
 
 def test_audit_failure_prevents_start():
@@ -115,12 +119,15 @@ def test_start_admit_drain_and_stop_lifecycle():
 
 
 def test_degraded_and_failed_nodes_do_not_admit_work():
-    runtime, _, ceiling = make_runtime()
+    runtime, sink, ceiling = make_runtime()
     runtime.start()
     assert runtime.mark_degraded("resource pressure").state is NodeOperationalState.DEGRADED
     assert runtime.admit(request(ceiling)).outcome is PolicyOutcome.DENY
     assert runtime.fail_closed("unexpected state").state is NodeOperationalState.FAILED
     assert runtime.admit(request(ceiling)).outcome is PolicyOutcome.DENY
+    assert [event["action"] for event in sink.events if event["actor"] == "host.lifecycle-controller"] == [
+        "node.start", "node.degraded", "node.operation.reject", "node.failed", "node.operation.reject"
+    ]
 
 
 def test_stop_is_local_fail_safe_even_if_audit_is_unavailable():
