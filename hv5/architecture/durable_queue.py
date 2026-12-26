@@ -30,7 +30,7 @@ class DurableMessageQueue:
 
     _SCHEMA_VERSION = 2
 
-    def __init__(self, path: str | Path, *, signature_verifier: Callable[[str, bytes, bytes], bool], max_pending: int = 10_000) -> None:
+    def __init__(self, path: str | Path, *, signature_verifier: Callable[[str, bytes, bytes], bool], acknowledgement_verifier: Callable[[str, bytes, bytes], bool] | None = None, max_pending: int = 10_000) -> None:
         if not callable(signature_verifier):
             raise DurableQueueError("a host-owned signature verifier is required")
         if isinstance(max_pending, bool) or not isinstance(max_pending, int) or max_pending < 1:
@@ -41,6 +41,7 @@ class DurableMessageQueue:
         if self._path.exists() and self._path.is_symlink():
             raise DurableQueueError("database path must not be a symlink")
         self._verify = signature_verifier
+        self._verify_ack = acknowledgement_verifier
         self._max_pending = max_pending
         try:
             with closing(self._connect()) as connection:
@@ -289,6 +290,57 @@ class DurableMessageQueue:
                 return tuple(row[0] for row in rows)
         except (OSError, sqlite3.Error) as exc:
             raise DurableQueueError("could not read dead-letter queue") from exc
+
+
+    def acknowledge_receipt(self, receipt: object, *, now: int) -> bool:
+        """Authenticate a recipient-bound receipt before marking a message delivered."""
+        self._validate_now(now)
+        if self._verify_ack is None:
+            raise DurableQueueError("a host-owned acknowledgement verifier is required")
+        try:
+            from .delivery import DeliveryAcknowledgement, acknowledgement_signing_bytes
+            if not isinstance(receipt, DeliveryAcknowledgement):
+                raise DurableQueueError("receipt must be a DeliveryAcknowledgement")
+            if receipt.acknowledged_at > now:
+                raise DurableQueueError("acknowledgement timestamp is in the future")
+            if self._verify_ack(
+                receipt.recipient,
+                acknowledgement_signing_bytes(receipt),
+                receipt.signature,
+            ) is not True:
+                raise DurableQueueError("acknowledgement signature verification failed")
+            with closing(self._connect()) as connection:
+                connection.execute("BEGIN IMMEDIATE")
+                row = connection.execute(
+                    "SELECT recipient, payload_sha256, created_at, expires_at, state "
+                    "FROM messages WHERE message_id=?",
+                    (receipt.message_id,),
+                ).fetchone()
+                if row is None:
+                    raise DurableQueueError("acknowledgement references an unknown message")
+                if receipt.recipient != row[0] or receipt.payload_sha256 != row[1]:
+                    raise DurableQueueError("acknowledgement does not match queued recipient and payload")
+                if receipt.acknowledged_at < row[2] or receipt.acknowledged_at >= row[3]:
+                    raise DurableQueueError("acknowledgement timestamp is outside message validity")
+                if row[4] == "delivered":
+                    connection.execute("COMMIT")
+                    return False
+                if row[4] != "pending":
+                    raise DurableQueueError(f"cannot acknowledge message in state {row[4]}")
+                if connection.execute(
+                    "SELECT 1 FROM dead_letters WHERE message_id=?", (receipt.message_id,)
+                ).fetchone():
+                    raise DurableQueueError("dead-lettered message requires owner review")
+                connection.execute(
+                    "UPDATE messages SET state='delivered' WHERE message_id=?",
+                    (receipt.message_id,),
+                )
+                connection.execute("COMMIT")
+                return True
+        except DurableQueueError:
+            raise
+        except (OSError, sqlite3.Error) as exc:
+            raise DurableQueueError("authenticated acknowledgement failed") from exc
 
     def acknowledge(self, message_id: str) -> bool:
         if not isinstance(message_id, str) or not message_id.strip():
