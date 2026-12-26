@@ -25,10 +25,11 @@ def assignments(path):
 
 def test_local_credential_bootstrap_is_private_and_mints_verifiable_one_use_tokens(tmp_path):
     env_file = tmp_path / "private" / "credentials.env"
+    child_env = dict(os.environ, PYTHONPATH=str(ROOT))
     created = subprocess.run(
         [sys.executable, str(SCRIPT), "init", "--file", str(env_file),
          "--repository", "fufek/hyperversal-v"],
-        check=True, capture_output=True, text=True,
+        check=True, capture_output=True, text=True, env=child_env,
     )
     assert "Created private local credential file" in created.stdout
     assert stat.S_IMODE(env_file.stat().st_mode) == 0o600
@@ -44,7 +45,7 @@ def test_local_credential_bootstrap_is_private_and_mints_verifiable_one_use_toke
     minted = subprocess.run(
         [sys.executable, str(SCRIPT), "token", "--file", str(env_file),
          "--role", "agent", "--actor-id", "agent:local-worker"],
-        check=True, capture_output=True, text=True,
+        check=True, capture_output=True, text=True, env=child_env,
     ).stdout.strip()
     principal = authenticator.verify(minted, required_role="agent")
     assert principal.actor_id == "agent:local-worker"
@@ -61,7 +62,7 @@ def test_local_credential_bootstrap_refuses_to_overwrite(tmp_path):
     env_file.write_text("keep-me")
     result = subprocess.run(
         [sys.executable, str(SCRIPT), "init", "--file", str(env_file)],
-        capture_output=True, text=True,
+        capture_output=True, text=True, env=dict(os.environ, PYTHONPATH=str(ROOT)),
     )
     assert result.returncode != 0
     assert env_file.read_text() == "keep-me"
