@@ -35,6 +35,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
+      - name: Build distributable wheel
+        run: |
+          python -m pip wheel . --no-deps --wheel-dir "$RUNNER_TEMP/hv5-wheels"
+          python -c "from pathlib import Path; wheels=list(Path('$RUNNER_TEMP/hv5-wheels').glob('hyperversal_v-*.whl')); assert len(wheels) == 1, wheels"
       - name: Run tests
         run: python -m pytest
       - name: Verify archived research evidence
