@@ -35,8 +35,8 @@ class TransmissionCorpusTests(unittest.TestCase):
         self.c.add_comparison(Comparison("c1","hw","ew"))
         self.c.add_assessment(TransmissionAssessment("a1","c1",TransmissionHypothesis.UNRESOLVED,"Evidence conflicts.",supporting_evidence_ids=("cat",),counter_evidence_ids=("counter",)))
         row=self.c.export()["assessments"][0]
-        self.assertEqual(row["supporting_evidence_ids"],("cat",))
-        self.assertEqual(row["counter_evidence_ids"],("counter",))
+        self.assertEqual(row["supporting_evidence_ids"],["cat"])
+        self.assertEqual(row["counter_evidence_ids"],["counter"])
     def test_deterministic_cautious_export(self):
         self.assertEqual(self.c.to_json(),self.c.to_json())
         self.assertIn("not independent visual inspection",self.c.to_json())
