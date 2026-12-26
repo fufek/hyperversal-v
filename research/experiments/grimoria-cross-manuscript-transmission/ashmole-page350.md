@@ -28,7 +28,7 @@ It:
 3. calculates SHA-256;
 4. searches the PDF text layer for Spiritus, Anima, Corpus and printed page number 350;
 5. renders candidate pages as PNG;
-6. uploads source PDF, candidate renders and a JSON report as a short-lived GitHub Actions artifact.
+6. uploads source PDF, candidate renders and a JSON report as a GitHub Actions artifact retained for 90 days.
 
 The workflow is a locator and retrieval aid. It does not declare any candidate to be the Harley f.16v illustration. A researcher must inspect the printed page number, image content, captions and surrounding text.
 
