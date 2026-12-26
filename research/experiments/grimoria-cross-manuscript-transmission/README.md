@@ -222,3 +222,8 @@ Useful page-level source links:
 - Printed p.350 contents locator (*Spiritus, Anima, Corpus*): https://theemeraldtablet.com/books/ashmole-theatrum-chemicum-1652/
 
 The printed page number, PDF page index and image sequence positions must be recorded separately and visually reconciled. No visual collation is claimed until the candidate image is inspected.
+
+
+### Extraction workflow execution history
+
+The first Ashmole extraction run (`51998700572`) failed during repository checkout, before setup, download or PDF processing. The log shows that checkout attempted to fetch the earlier event commit SHA after the branch had advanced; GitHub returned “couldn't find remote ref”. No source PDF or candidate image was produced. The workflow now checks out the current branch name (`github.ref_name`) to avoid pinning a superseded event SHA. A new run is required; extraction and image identification remain unverified.
