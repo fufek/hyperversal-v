@@ -6,6 +6,7 @@ executes tasks, allocates resources, writes memory, or grants authorization.
 from __future__ import annotations
 
 from collections import defaultdict
+from math import isfinite
 from typing import Any, Callable
 
 from .cognitive_memory import EVENT_TYPES, verify_memory
@@ -17,7 +18,7 @@ def _nonempty(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 def _positive_number(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)\n            and isfinite(value) and value > 0)
 
 def _validate_program(program: Any) -> dict[str, Any]:
     if not isinstance(program, dict):
