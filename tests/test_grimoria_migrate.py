@@ -49,6 +49,12 @@ class GrimoriaMigrationTests(unittest.TestCase):
         sloane_record = next(e for e in self.plan["events"] if e["entity_id"] == "EV-SLO-BL-ENQUIRY-SENT")
         self.assertIn("No paid order", sloane_record["payload"]["legacy_record"]["limitations"])
 
+    def test_seed_limitations_are_migrated_as_a_separate_event(self):
+        seed_event = next(e for e in self.plan["events"] if e["event_type"] == "legacy_seed_context")
+        limitations = seed_event["payload"]["seed_context"]["limitations"]
+        self.assertTrue(any("No verified Sloane" in item for item in limitations))
+        self.assertTrue(any("does not prove direct copying" in item for item in limitations))
+
     def test_apply_is_idempotent_and_does_not_create_fake_binary_assets(self):
         first = apply_migration(self.memory, self.plan)
         second = apply_migration(self.memory, self.plan)
