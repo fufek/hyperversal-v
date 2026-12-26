@@ -116,7 +116,7 @@ def test_corpus_comparison_is_stored_with_all_input_witnesses_and_sources():
     assert stored.symbol == "△"
     assert stored.source_ids == ("src-a", "src-b")
     assert len(stored.payload["left_witness_ids"]) == 2
-    assert len(graph.export()["relations"]) == 4
+    assert len(graph.export()["relations"]) == 8
 
 
 def test_no_match_comparison_still_preserves_all_source_witnesses():
