@@ -6,6 +6,10 @@ from .contracts import (
     OperationRequest, PolicyDecision, PolicyOutcome, ResearchArtifact, ResourceBudget,
 )
 from .evidence import EvidenceIntegrityError, ImmutableEvidenceStore
+from .inheritance import (
+    InheritanceApproval, InheritanceError, InheritanceStage,
+    evaluation_report_digest, stage_inheritance,
+)
 from .evaluator import (
     EvaluationCheck, EvaluationCriterion, EvaluationError, EvaluationPolicy,
     EvaluationReport, evaluate_candidate,
@@ -22,6 +26,8 @@ __all__ = [
     "NodeActivationError", "NodeAuditError", "NodeLifecycleController",
     "NodeOperationalState", "NodeRuntimeSnapshot", "NodeTrustState", "OperationRequest",
     "PolicyDecision", "PolicyOutcome", "ResearchArtifact", "ResourceBudget",
+    "InheritanceApproval", "InheritanceError", "InheritanceStage",
+    "evaluation_report_digest", "stage_inheritance",
     "EvaluationCheck", "EvaluationCriterion", "EvaluationError", "EvaluationPolicy",
     "EvaluationReport", "evaluate_candidate",
     "VariationChange", "VariationComparison", "VariationError", "VariationProposal",
