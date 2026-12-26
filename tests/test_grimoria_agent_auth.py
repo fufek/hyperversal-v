@@ -11,6 +11,7 @@ from hv5.grimoria_agent_auth import (
     EvidenceVerificationError,
     VerifiedCIRun,
     issue_actor_token,
+    GitHubActionsEvidenceVerifier,
 )
 
 SHA = "a" * 40
@@ -66,7 +67,9 @@ def test_authentication_rejects_tampering_expiry_and_replay(tmp_path):
     assert principal.actor_id == "agent:researcher"
     with pytest.raises(AuthenticationError, match="replay"):
         auth.verify(valid, required_role="agent")
-    tampered = token("agent:researcher", "agent", AGENT_SECRET, "second")[:-1] + "A"
+    encoded, signature = token("agent:researcher", "agent", AGENT_SECRET, "second").split(".")
+    replacement = "A" if signature[0] != "A" else "B"
+    tampered = encoded + "." + replacement + signature[1:]
     with pytest.raises(AuthenticationError):
         auth.verify(tampered, required_role="agent")
     expired = issue_actor_token(
@@ -156,3 +159,57 @@ def test_agent_cannot_approve_reward_and_human_token_is_one_use(tmp_path):
             token=token("agent:researcher", "agent", AGENT_SECRET, "pay"),
             submission_id="SUB-1", amount=1,
         )
+
+
+class FakeResponse:
+    def __init__(self, payload):
+        self.payload = payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self):
+        return json.dumps(self.payload).encode()
+
+
+def test_github_actions_verifier_checks_repository_workflow_conclusion_and_sha():
+    payload = {
+        "id": 987,
+        "workflow_id": 77,
+        "status": "completed",
+        "conclusion": "success",
+        "head_sha": SHA,
+        "repository": {"full_name": "fufek/hyperversal-v"},
+        "html_url": "https://github.com/fufek/hyperversal-v/actions/runs/987",
+    }
+    requests = []
+
+    def opener(request, timeout):
+        requests.append((request, timeout))
+        return FakeResponse(payload)
+
+    verifier = GitHubActionsEvidenceVerifier(
+        token="read-only-test-token",
+        allowed_workflows={"fufek/hyperversal-v": {77}},
+        opener=opener,
+    )
+    result = verifier.verify_run(
+        run_id=987, repository="fufek/hyperversal-v", expected_commit=SHA,
+    )
+    assert result.run_id == 987
+    assert result.workflow_id == 77
+    assert requests[0][0].full_url.endswith("/repos/fufek/hyperversal-v/actions/runs/987")
+    assert requests[0][0].headers["Authorization"] == "Bearer read-only-test-token"
+
+    payload["workflow_id"] = 88
+    with pytest.raises(EvidenceVerificationError, match="not approved"):
+        verifier.verify_run(run_id=987, repository="fufek/hyperversal-v", expected_commit=SHA)
+    payload["workflow_id"] = 77
+    payload["head_sha"] = "b" * 40
+    with pytest.raises(EvidenceVerificationError, match="head SHA"):
+        verifier.verify_run(run_id=987, repository="fufek/hyperversal-v", expected_commit=SHA)
+    with pytest.raises(EvidenceVerificationError, match="not allow-listed"):
+        verifier.verify_run(run_id=987, repository="someone/else", expected_commit=SHA)
