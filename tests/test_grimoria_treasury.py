@@ -12,9 +12,9 @@ def ledger(tmp_path, *, cap=50):
 
 
 def reward(book, *, agent="agent:a", amount=10, key="reward-1", reviewer="human:owner",
-           passed=True, refs=None):
+           passed=True, refs=None, task_id="TASK-17"):
     return book.issue_reward(
-        agent_id=agent, amount=amount, idempotency_key=key, task_id="TASK-17",
+        agent_id=agent, amount=amount, idempotency_key=key, task_id=task_id,
         evidence_refs=refs or ["commit:abc123", "tests:run-77"],
         approved_by=reviewer, quality_gate_passed=passed,
     )
@@ -40,6 +40,14 @@ def test_reward_cap_and_integer_amounts(tmp_path):
     with pytest.raises(LedgerError):
         reward(book, amount=True, key="bool")
     assert book.balance("agent:a") == 0
+
+
+def test_cumulative_reward_for_one_task_cannot_exceed_cap(tmp_path):
+    book = ledger(tmp_path, cap=20)
+    reward(book, amount=15, key="part-1")
+    with pytest.raises(LedgerError, match="cumulative reward"):
+        reward(book, amount=6, key="part-2")
+    assert book.balance("agent:a") == 15
 
 
 def test_transfer_and_treasury_contribution_are_double_entry(tmp_path):
