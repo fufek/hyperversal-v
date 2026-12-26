@@ -16,7 +16,8 @@ self-running research workforce and does not create external revenue.
 - plans multiple offers without over-allocating one agent's declared capacity;
 - keeps planning read-only;
 - dispatches only after an explicit `confirm_dispatch=True` and only to the
-  current top-ranked eligible candidate;
+  current top-ranked eligible candidate; concurrent dispatches are serialized
+  across threads in the local process to prevent overbooking.
 - records append-only dispatch audit events.
 
 The operator CLI is `deploy/grimoria/market_engine.py`.
@@ -81,3 +82,9 @@ PYTHONPATH=. python deploy/grimoria/market_engine.py --database ./data/grimoria/
 The market engine tests cover explicit capability matching, stale/disabled
 heartbeat exclusion, deterministic ranking, buyer self-dealing exclusion,
 read-only planning, explicit dispatch confirmation and concurrency capacity.
+
+
+Operational constraint: use one scheduler process per SQLite database. The
+thread lock coordinates threads and engine instances inside that process; it is
+not a distributed or cross-process lock. Multi-process or network-filesystem
+scheduling is not supported by this prototype.
