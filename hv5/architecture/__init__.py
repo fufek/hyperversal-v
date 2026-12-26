@@ -6,10 +6,12 @@ from .contracts import (
     OperationRequest, PolicyDecision, PolicyOutcome, ResearchArtifact, ResourceBudget,
 )
 from .evidence import EvidenceIntegrityError, ImmutableEvidenceStore
+from .node_runtime import NodeActivationError, NodeAuditError, NodeLifecycleController, NodeRuntimeSnapshot
 
 __all__ = [
     "ApprovalRecord", "AuditIntegrityError", "EvidenceIntegrityError",
     "HashChainAuditLog", "ImmutableEvidenceStore", "NodeManifest",
-    "NodeOperationalState", "NodeTrustState", "OperationRequest",
+    "NodeActivationError", "NodeAuditError", "NodeLifecycleController",
+    "NodeOperationalState", "NodeRuntimeSnapshot", "NodeTrustState", "OperationRequest",
     "PolicyDecision", "PolicyOutcome", "ResearchArtifact", "ResourceBudget",
 ]
