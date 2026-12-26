@@ -62,9 +62,6 @@ class GrimoriaMigrationTests(unittest.TestCase):
         self.assertEqual(self.memory.verify_assets(), [])
 
     def test_event_conflict_is_not_silently_overwritten(self):
-        apply_migration(self.memory, self.plan)
-        with self.memory._connect() as db:
-            db.execute("DELETE FROM research_events WHERE event_id='legacy-ev-har-016v-image'")
         with self.memory._connect() as db:
             db.execute(
                 "INSERT INTO research_events VALUES (?, ?, ?, ?, ?, ?, ?)",
