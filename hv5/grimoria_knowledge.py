@@ -6,14 +6,14 @@ caller; this module never executes generated source or runs arbitrary commands.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
-import math
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Callable, Literal
+from typing import Callable, Literal, Sequence
 
 
 @dataclass(frozen=True)
@@ -130,8 +130,11 @@ class KnowledgeGraph:
             raise ValueError("claim requires non-empty ID and text")
         if claim.claim_id in self.claims:
             raise ValueError("duplicate claim_id")
-        if not isinstance(claim.source_ids, tuple):
-            raise ValueError("claim source_ids must be a tuple")
+        if not isinstance(claim.source_ids, tuple) or any(
+            not isinstance(source_id, str) or not source_id.strip()
+            for source_id in claim.source_ids
+        ):
+            raise ValueError("claim source_ids must be a tuple of non-empty strings")
         if len(set(claim.source_ids)) != len(claim.source_ids):
             raise ValueError("claim source_ids must be unique")
         if any(source_id not in self.sources for source_id in claim.source_ids):
@@ -261,3 +264,38 @@ def run_discovery_cycle(
         completed=tuple(completed),
         remaining_gaps=tuple(item.question_id for item in graph.detect_gaps()),
     )
+
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Ingest source files and reviewed claims, then emit an auditable graph."""
+    parser = argparse.ArgumentParser(description="Build a Grimoria evidence knowledge graph")
+    parser.add_argument("sources", nargs="+", help="TXT, Markdown, CSV, JSON, or GraphML files")
+    parser.add_argument("--claims", help="JSON file containing a list of reviewed claim objects")
+    parser.add_argument("--output", default="grimoria-knowledge.json")
+    args = parser.parse_args(argv)
+    graph = KnowledgeGraph()
+    try:
+        for index, source_path in enumerate(args.sources):
+            graph.ingest_file(source_path, source_id=f"source-{index + 1}")
+        if args.claims:
+            claim_data = json.loads(Path(args.claims).read_text(encoding="utf-8"))
+            if not isinstance(claim_data, list):
+                raise ValueError("claims file must contain a JSON list")
+            for item in claim_data:
+                if not isinstance(item, dict):
+                    raise ValueError("each claim must be a JSON object")
+                graph.add_claim(Claim(
+                    item["claim_id"], item["text"], tuple(item.get("source_ids", ()))
+                ))
+        report = graph.export()
+        rendered = json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\\n"
+        Path(args.output).write_text(rendered, encoding="utf-8")
+    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+        parser.exit(2, f"hv5-grimoria-knowledge: error: {exc}\\n")
+    print(rendered, end="")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
