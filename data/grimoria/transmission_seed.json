@@ -141,15 +141,15 @@
     }
   ],
   "limitations": [
-    "No target image in this seed has been visually re-examined by this experiment.",
     "Folio correspondences are catalogue attestations, not machine-derived matches.",
     "The seed does not prove direct copying, a common exemplar, or direction of transmission.",
     "No verified Sloane MS 1171 f.120r image/IIIF link was located in the catalogue audit dated 2026-12-26.",
     "Bentick's five-diagram copying claim is recorded as attributed secondary scholarship; the exact five folio pairings are not yet independently collated.",
     "A public derivative image record for Sloane 1171 f.120v was found; it is not the target f.120r and cannot be substituted.",
     "No British Library imaging order has been placed; the project cannot request or pay for the image on the user's behalf.",
-    "The printed page number, PDF page index, LOC sequence number and Internet Archive page position are distinct identifiers; page 350 is not treated as verified until the printed number and illustration are visually checked.",
-    "Ashmole p.350 has been retrieved and visually identified in the Internet Archive PDF as PDF page 374 (zero-based index 373); the printed page number 350 and inscription 'Spiritus, Anima, Corpus' are visible. This verifies the printed witness page identity, but not yet a visual match against Harley f.16v."
+    "Ashmole p.350 has been retrieved and visually identified in the Internet Archive PDF as PDF page 374 (zero-based index 373); the printed page number 350 and inscription 'Spiritus, Anima, Corpus' are visible. This verifies the printed witness page identity, but not yet a visual match against Harley f.16v.",
+    "Harley f.16v and Ashmole 1652 p.350 have now both been retrieved and visually inspected. Their compositional relationship is recorded as a human visual comparison; this does not independently establish direction of copying.",
+    "No direct comparison with Sloane MS 1171 f.120r is possible until that exact recto image is obtained."
   ],
   "priority_pair": {
     "correspondence_id": "h16v_s120r",
@@ -259,7 +259,59 @@
         "artifact_expires": "2027-03-26T19:46:04Z"
       },
       "extraction_method_note": "The text layer matched the printed number 350, but did not OCR the Latin inscription; the inscription was confirmed by direct visual inspection of the rendered page.",
-      "comparison_status": "awaiting_direct_harley_f16v_visual_collation"
+      "comparison_status": "direct_visual_comparison_completed_with_harley_f16v; sloane_f120r_pending",
+      "visual_comparison_with_harley": {
+        "status": "human_visual_comparison_completed",
+        "harley_folio": "Harley MS 2407 f.16v",
+        "ashmole_page": "Theatrum chemicum britannicum (1652), printed p.350",
+        "shared_compositional_features": [
+          "cloud or cloud-like upper register",
+          "upper anthropomorphic head/figure",
+          "radiant or solar face below the upper figure",
+          "paired winged, serpent-like or bird-like flank figures",
+          "central vertical axis and pedestal/plinth base"
+        ],
+        "differences": [
+          "Harley is a coloured manuscript drawing with yellow/ochre washes and red annotations or flame-like strokes; Ashmole is a monochrome printed engraving.",
+          "The lower central group is substantially redrawn: Harley has a single dominant central figure/body with red descending strokes and a small lower creature-like form, while Ashmole shows two human figures facing/embracing between the flanking creatures.",
+          "The pedestal inscription is legible in Ashmole as 'Spiritus, Anima, Corpus'; Harley has red writing on the pedestal, but its exact reading has not been established in this inspection.",
+          "Ashmole places the engraving above printed verse beginning 'Schal yow tel wyth hert mode'; Harley's image occupies a manuscript folio with marginal notes."
+        ],
+        "interpretation": "The two witnesses share a distinctive overall compositional scheme and several corresponding visual elements, while the central lower figures and graphic treatment are transformed. This is consistent with a derivative/reworked relationship, and with the British Library catalogue's statement that Ashmole copied Harley f.16v; the image comparison alone does not prove direction of copying or exclude an intermediate model.",
+        "textual_collation_status": "pending; Harley marginal and pedestal writing not fully transcribed, and the adjacent verse has not yet been collated line by line.",
+        "pigment_status": "Harley pigment observations recorded descriptively only; Ashmole engraving is monochrome, so pigment correspondence cannot be tested.",
+        "layout_status": "Harley full-page manuscript image with marginal notes; Ashmole printed engraving integrated with adjacent verse on p.350.",
+        "reviewer_note": "No Sloane image was used or substituted."
+      }
+    }
+  ],
+  "image_assets": [
+    {
+      "id": "harley_2407_f16v_preview",
+      "manuscript": "Harley MS 2407",
+      "folio": "16v",
+      "source_url": "https://bl.digirati.io/images/ark:/81055/vdc_100057740058.0x000028/full/1800,/0/default.jpg",
+      "manifest_url": "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001",
+      "canvas_id": "https://bl.digirati.io/images/ark:/81055/vdc_100057740058.0x000028/canvas/c/40",
+      "sha256": "5e3bd8d1000cc2c1dce264e3ad0edd22429427f37db6fc9e88d1fd4fbdd45c79",
+      "bytes": 977183,
+      "format": "image/jpeg",
+      "retrieval_run_id": 51999486726,
+      "artifact_id": 17932555345,
+      "status": "retrieved_jpeg_validated_and_visually_inspected"
+    },
+    {
+      "id": "ashmole_1652_p350_render",
+      "work": "Theatrum chemicum britannicum (1652)",
+      "printed_page": "350",
+      "pdf_page_index_zero_based": 373,
+      "pdf_page_number_one_based": 374,
+      "source_pdf_sha256": "adb6c34a25a277dc7810724ad6eadc5e6dfd9994bc658528228f7d2233fdb1d6",
+      "render_sha256": "24dd8b8d1d90acb0125514200914c1f32d87c2eec5d4287330a533e492069d87",
+      "format": "image/png",
+      "retrieval_run_id": 51999486726,
+      "artifact_id": 17932555345,
+      "status": "printed_page_verified_and_visually_inspected"
     }
   ]
 }
