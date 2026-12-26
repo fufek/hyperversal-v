@@ -1,0 +1,157 @@
+{
+  "schema": "grimoria.source-catalog.seed.v1",
+  "provenance_note": "Curated from the linked institutional catalog records. This is a starter dataset, not an exhaustive catalog or live API harvest.",
+  "sources": [
+    {
+      "source_id": "bl-harley-2407",
+      "repository": "British Library",
+      "shelfmark": "Harley MS 2407",
+      "title": "Alchemical treatises, recipes and poems, including works attributed to Arnaldus de Villa Nova and Geber",
+      "languages": [
+        "Middle English",
+        "Latin"
+      ],
+      "date_description": "Second half of the 15th century",
+      "date_start_year": 1450,
+      "date_end_year": 1499,
+      "material": "Paper; parchment on ff. 36–57",
+      "scope_note": "Catalog describes planetary herb names (f. 1v), lunar-cycle verses (f. 2r), Mercury poem (f. 2v), alchemical texts and diagrams, recipes and a Picatrix excerpt (f. 111v).",
+      "metadata_status": "catalog_verified",
+      "resources": [
+        {
+          "resource_id": "bl-harley-2407-catalog",
+          "kind": "catalog",
+          "title": "British Library Archives and Manuscripts: Harley MS 2407",
+          "url": "https://searcharchives.bl.uk/catalog/040-002048238",
+          "access": "open",
+          "rights_note": "British Library catalog text is marked CC-BY except where otherwise stated.",
+          "description": "Institutional catalog record with folio-level contents, physical description, provenance and bibliography."
+        },
+        {
+          "resource_id": "bl-harley-2407-iiif",
+          "kind": "iiif_manifest",
+          "title": "British Library IIIF manifest for Harley MS 2407",
+          "url": "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001",
+          "access": "open",
+          "rights_note": "Check image reuse rights on the British Library item.",
+          "description": "IIIF manifest linked from the institutional catalog; viewer URL is also recorded there."
+        }
+      ]
+    },
+    {
+      "source_id": "bl-sloane-3667",
+      "repository": "British Library",
+      "shelfmark": "Sloane MS 3667",
+      "title": "Chemical tract and collection of chemical and alchemical receipts and processes",
+      "languages": [
+        "Catalan",
+        "Dutch",
+        "English",
+        "French",
+        "German",
+        "Italian",
+        "Latin",
+        "Spanish"
+      ],
+      "date_description": "14th–18th centuries (catalog date range)",
+      "date_start_year": 1300,
+      "date_end_year": 1799,
+      "material": "Manuscript volume; detailed material description not supplied in the catalog record",
+      "scope_note": "Catalog lists alchemical works associated with Samuel Norton and George Ripley, translations, extracts, and multilingual medical charms and receipts. Digitized content is not listed on the record.",
+      "metadata_status": "catalog_verified",
+      "resources": [
+        {
+          "resource_id": "bl-sloane-3667-catalog",
+          "kind": "catalog",
+          "title": "British Library Archives and Manuscripts: Sloane MS 3667",
+          "url": "https://searcharchives.bl.uk/catalog/040-002116057",
+          "access": "open",
+          "rights_note": "British Library catalog text is marked CC-BY except where otherwise stated.",
+          "description": "Institutional catalog record; physical consultation and request conditions are described on the record."
+        }
+      ]
+    },
+    {
+      "source_id": "vkol-picatrix-mi119",
+      "repository": "Vědecká knihovna v Olomouci / Olomouc Research Library",
+      "shelfmark": "M I 119",
+      "title": "Picatrix",
+      "languages": [
+        "Latin"
+      ],
+      "date_description": "First half of the 16th century",
+      "date_start_year": 1501,
+      "date_end_year": 1550,
+      "material": "Paper",
+      "scope_note": "Manuscripta record identifies the Latin Picatrix manuscript, paper support, dating and a digitized copy.",
+      "metadata_status": "catalog_verified",
+      "resources": [
+        {
+          "resource_id": "vkol-picatrix-catalog",
+          "kind": "catalog",
+          "title": "Manuscripta: VKOL M I 119",
+          "url": "https://manuscripta.cz/manuscript/VKOL_M_I_119/",
+          "access": "open",
+          "rights_note": "Catalog and digital viewer terms should be checked before reuse.",
+          "description": "Manuscripta record for the Olomouc Research Library manuscript."
+        },
+        {
+          "resource_id": "vkol-picatrix-digital",
+          "kind": "digital_facsimile",
+          "title": "Manuscriptorium digital copy of VKOL M I 119",
+          "url": "https://www.manuscriptorium.com/hub/catalog/default/detail/single/manuscriptorium%7CAIPDIG-VKO___M_I_119_____1U24RFB-cs?lang=en",
+          "access": "open",
+          "rights_note": "Image reuse rights are not asserted by this catalog entry.",
+          "description": "Digital copy linked from the Manuscripta record."
+        }
+      ]
+    }
+  ],
+  "interpretations": [
+    {
+      "interpretation_id": "harley2407-f2v-mercury",
+      "source_id": "bl-harley-2407",
+      "folio_reference": "f. 2v",
+      "literal_form": "Mercury",
+      "source_phrase": "Middle English poem on Mercury",
+      "attested_context": "The institutional catalog describes a Middle English poem on Mercury at folio 2v.",
+      "proposed_meaning": "The name Mercury is a subject of a poem at this location; the catalog alone does not settle whether the referent is planetary, personified, material, or layered.",
+      "semantic_domain": "named_celestial_or_alchemical_reference",
+      "status": "source_attested",
+      "evidence_resource_id": "bl-harley-2407-catalog",
+      "concept_id": null,
+      "confidence": null,
+      "rationale": "The source catalog attests the phrase and folio location, but not a definitive semantic gloss."
+    },
+    {
+      "interpretation_id": "harley2407-f32r-mercuri",
+      "source_id": "bl-harley-2407",
+      "folio_reference": "f. 32r",
+      "literal_form": "mercuri",
+      "source_phrase": "To make water of mercuri",
+      "attested_context": "The institutional catalog identifies a recipe title containing the term mercuri at folio 32r.",
+      "proposed_meaning": "Mercury occurs in an alchemical recipe context; the exact historical referent and operation require examination of the manuscript image and scholarly edition.",
+      "semantic_domain": "alchemical_material_context",
+      "status": "source_attested",
+      "evidence_resource_id": "bl-harley-2407-catalog",
+      "concept_id": null,
+      "confidence": null,
+      "rationale": "Context class is grounded in the catalog's recipe description; no modern chemical identity is assigned."
+    },
+    {
+      "interpretation_id": "harley2407-f51r-mercurio",
+      "source_id": "bl-harley-2407",
+      "folio_reference": "f. 51r",
+      "literal_form": "mercurio",
+      "source_phrase": "Saturnus ex sulphure et mercurio fit.",
+      "attested_context": "The catalog records a Latin alchemical note at folio 51r naming sulphur and mercurio in a statement about Saturn.",
+      "proposed_meaning": "Mercurio appears in a material/alchemical statement; the precise theory and whether the term is literal, coded, or multi-layered remain open.",
+      "semantic_domain": "alchemical_material_context",
+      "status": "source_attested",
+      "evidence_resource_id": "bl-harley-2407-catalog",
+      "concept_id": null,
+      "confidence": null,
+      "rationale": "The phrase is a catalog attestation. It is not treated as a modern chemical recipe or a universal definition of the glyph."
+    }
+  ]
+}

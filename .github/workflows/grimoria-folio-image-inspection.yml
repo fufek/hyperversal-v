@@ -1,0 +1,119 @@
+name: Grimoria real folio image inspection
+
+on:
+  push:
+    branches:
+      - experiment/grimoria-folio-image-inspection
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-folio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Configure temporary Quad9 resolver
+        shell: bash
+        run: |
+          set -euo pipefail
+          iface="$(ip -o route show default | awk '{print $5; exit}')"
+          test -n "$iface"
+          if command -v resolvectl >/dev/null 2>&1; then
+            sudo resolvectl dns "$iface" 9.9.9.10 149.112.112.10
+            sudo resolvectl flush-caches
+          else
+            printf 'nameserver 9.9.9.10\nnameserver 149.112.112.10\noptions timeout:2 attempts:2\n' | sudo tee /etc/resolv.conf
+          fi
+          getent ahostsv4 bl.digirati.io
+      - name: Retrieve and parse actual IIIF manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          url='https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001'
+          curl --fail --show-error --location --retry 2 --retry-all-errors --connect-timeout 10 --max-time 60 \
+            -H 'Accept: application/ld+json, application/json;q=0.9' \
+            -H 'User-Agent: HYPERVERSAL-V-Grimoria/0.2' \
+            "$url" --output artifacts/harley-ms-2407-manifest.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("artifacts/harley-ms-2407-manifest.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          canvases = []
+          context = data.get("@context", data.get("context", ""))
+          v3 = "presentation/3" in str(context)
+          if v3:
+              for canvas in data.get("items", []):
+                  if canvas.get("type") != "Canvas":
+                      continue
+                  label = canvas.get("label", "")
+                  if isinstance(label, dict):
+                      label = next((v[0] for v in label.values() if isinstance(v, list) and v), "")
+                  service = None
+                  resource = None
+                  for page in canvas.get("items", []):
+                      for ann in page.get("items", []):
+                          bodies = ann.get("body", [])
+                          if not isinstance(bodies, list): bodies = [bodies]
+                          for body in bodies:
+                              if isinstance(body, dict):
+                                  resource = body.get("id", resource)
+                                  services = body.get("service", [])
+                                  if not isinstance(services, list): services = [services]
+                                  for s in services:
+                                      if isinstance(s, dict): service = s.get("id", s.get("@id", service))
+                  canvases.append({"id":canvas.get("id"),"label":str(label),"width":canvas.get("width"),"height":canvas.get("height"),"service":service,"resource":resource})
+          else:
+              for seq in data.get("sequences", []):
+                  for canvas in seq.get("canvases", []):
+                      label = canvas.get("label", "")
+                      if isinstance(label, dict):
+                          label = next((v[0] for v in label.values() if isinstance(v, list) and v), "")
+                      service = resource = None
+                      for ann in canvas.get("images", []):
+                          body = ann.get("resource", {})
+                          resource = body.get("@id", body.get("id", resource))
+                          services = body.get("service", [])
+                          if not isinstance(services, list): services = [services]
+                          for s in services:
+                              if isinstance(s, dict): service = s.get("@id", s.get("id", service))
+                      canvases.append({"id":canvas.get("@id",canvas.get("id")),"label":str(label),"width":canvas.get("width"),"height":canvas.get("height"),"service":service,"resource":resource})
+          if not canvases:
+              raise SystemExit("No IIIF canvases parsed")
+          matches = [c for c in canvases if c["label"].strip().casefold() == "f.2v"]
+          if len(matches) != 1:
+              raise SystemExit(f"Expected exactly one f.2v canvas, found {len(matches)}")
+          target = matches[0]
+          if not target["service"] or not str(target["service"]).startswith("https://"):
+              raise SystemExit("f.2v canvas has no HTTPS IIIF Image API service")
+          report = {"manifest_type":data.get("type",data.get("@type")),"canvas_count":len(canvases),"target_folio":target,"manifest_bytes":p.stat().st_size,"inspection_scope":"manifest metadata only; image pixels not interpreted"}
+          Path("artifacts/folio-2v-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - name: Download a readable full-page preview for f.2v
+        shell: bash
+        run: |
+          set -euo pipefail
+          service="$(python -c 'import json; print(json.load(open("artifacts/folio-2v-report.json"))["target_folio"]["service"])')"
+          curl --fail --show-error --location --retry 2 --retry-all-errors --connect-timeout 10 --max-time 90 \
+            -H 'User-Agent: HYPERVERSAL-V-Grimoria/0.2' \
+            "${service%/}/full/!1800,1800/0/default.jpg" \
+            --output artifacts/harley-ms-2407-folio-2v-preview.jpg
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("artifacts/harley-ms-2407-folio-2v-preview.jpg")
+          data = p.read_bytes()
+          if len(data) < 1000 or not data.startswith(bytes.fromhex("ffd8ff")):
+              raise SystemExit("Downloaded preview is not a plausible JPEG image")
+          print(f"JPEG signature validated; bytes={len(data)}")
+          PY
+      - name: Upload manifest, folio preview and report
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grimoria-harley-ms-2407-folio-2v-inspection
+          path: artifacts/
+          retention-days: 14
