@@ -182,3 +182,22 @@ In the chapter's discussion around printed pp.107–110, Bentick explicitly stat
 - Ashmole p.350: full-book digital scans located; exact page image still to be resolved and visually checked.
 - Harley f.16v: IIIF manifest known; prior workflow downloaded and validated a preview, but this experiment has not yet made a documented side-by-side image assessment.
 - Bentick five diagrams: five-copy claim confirmed as his published statement; one exact Harley/Egerton pair independently isolated from the text; full five-pair map still unresolved.
+
+
+### British Library route if f.120r remains unavailable
+
+The Library's digitisation guidance asks for the shelfmark, title and exact folio side; it explicitly distinguishes recto (r) from verso (v). For this request the specification should be:
+
+- Shelfmark: **Sloane MS 1171**
+- Title: *Collectanea de Lapide Philosophiae* (catalogue title/description)
+- Required side: **f.120r only** (recto/front); optionally request f.120v as context/control
+- Preferred deliverable: digital image for research/reference; request colour photography if colour/pigment comparison is intended.
+- Ask whether an existing surrogate or image file exists before commissioning new photography.
+
+Important service limitation: the British Library states that scans are only supplied from surrogate copies; for original manuscripts, expert photography may be required. The exact service, permissions and costs should be confirmed with the Library before ordering. Official guidance:
+https://www.bl.uk/services/digitisation
+https://www.bl.uk/terms/imaging-services
+
+The Library's current digitisation guidance states that standard imaging orders are processed within 30 working days after payment, subject to acceptance and item restrictions. This is a service estimate, not a confirmed quote or order.
+
+The project cannot place this order on the user's behalf. Until an image is supplied or a trustworthy existing image is found, the comparison remains blocked.
