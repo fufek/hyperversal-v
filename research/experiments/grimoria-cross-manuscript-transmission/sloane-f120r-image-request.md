@@ -70,3 +70,15 @@ Kind regards,
 - Subject: `Sloane MS 1171, f.120r — image availability and imaging enquiry`
 - The message asks for an existing surrogate/stable URL or imaging instructions and quotation. It explicitly prohibits chargeable work without prior approval.
 - Current state: awaiting British Library reply. The f.120r image has not been received or inspected.
+
+
+## Automated source-trace result (2026-12-26)
+
+A GitHub Actions source-trace job ran against the exact f.120r target and preserved an artifact (grimoria-sloane-source-trace, artifact ID 17937748897; run 52014708721). The report tested three guessed derivative-page URL patterns for f.120r and checked the known f.120v derivative leads.
+
+- All tested Picryl/GetArchive requests returned HTTP 403 or an access-challenge page.
+- No page metadata, image URL, Europeana identifier or usable image bytes were recovered.
+- The f.120v leads are not substitutes for f.120r.
+- Because the pages were access-restricted, this is not evidence that no f.120r derivative exists; it is an unsuccessful retrieval attempt with a documented access limitation.
+
+The artifact and report are retained as a negative retrieval result, not as evidence about the manuscript's contents. The British Library enquiry remains the primary path to an authenticated image. No f.120r image has been received, authenticated or inspected.

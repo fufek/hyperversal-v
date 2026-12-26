@@ -1,0 +1,209 @@
+{
+  "schema": "grimoria.atomic_observation_set.v1",
+  "review_status": "provisional_human_curated",
+  "case_id": "CASE-HARLEY-016V-ASHMOLE-1652-P350",
+  "title": "Harley MS 2407 f.16v and Ashmole 1652 p.350",
+  "scope": "Directly inspected images and recorded project observations only; no new image analysis performed by this data entry.",
+  "source_record_ids": [
+    "EV-HAR-016V-IMAGE",
+    "EV-ASH-350-IMAGE",
+    "EV-HAR-ASH-350-COLLATION",
+    "EV-HAR-ASH-TEXT",
+    "EV-HAR-ASH-PIGMENT",
+    "EV-ASH-350"
+  ],
+  "observations": [
+    {
+      "id": "OBS-HAR-ASH-COMP-001",
+      "category": "composition",
+      "proposition": "Both witnesses contain an upper cloud-like register.",
+      "evidence_record_ids": [
+        "EV-HAR-ASH-350-COLLATION"
+      ],
+      "status": "human_visual_observation",
+      "scope": "Harley MS 2407 f.16v compared with Ashmole 1652 p.350",
+      "limitations": [
+        "The observation is qualitative; no geometric registration or measured coordinates are recorded."
+      ]
+    },
+    {
+      "id": "OBS-HAR-ASH-COMP-002",
+      "category": "composition",
+      "proposition": "Both witnesses contain an anthropomorphic head or figure in the upper portion of the composition.",
+      "evidence_record_ids": [
+        "EV-HAR-ASH-350-COLLATION"
+      ],
+      "status": "human_visual_observation",
+      "scope": "Harley MS 2407 f.16v compared with Ashmole 1652 p.350",
+      "limitations": [
+        "The exact iconographic identity is not established by this observation."
+      ]
+    },
+    {
+      "id": "OBS-HAR-ASH-COMP-003",
+      "category": "composition",
+      "proposition": "Both witnesses contain a radiant face-like element below the upper register.",
+      "evidence_record_ids": [
+        "EV-HAR-ASH-350-COLLATION"
+      ],
+      "status": "human_visual_observation",
+      "scope": "Harley MS 2407 f.16v compared with Ashmole 1652 p.350",
+      "limitations": [
+        "No identification of the represented entity is asserted."
+      ]
+    },
+    {
+      "id": "OBS-HAR-ASH-COMP-004",
+      "category": "composition",
+      "proposition": "Both witnesses contain paired creature-like forms flanking a central area.",
+      "evidence_record_ids": [
+        "EV-HAR-ASH-350-COLLATION"
+      ],
+      "status": "human_visual_observation",
+      "scope": "Harley MS 2407 f.16v compared with Ashmole 1652 p.350",
+      "limitations": [
+        "The forms are described visually; their species or symbolic identity is unresolved."
+      ]
+    },
+    {
+      "id": "OBS-HAR-ASH-COMP-005",
+      "category": "composition",
+      "proposition": "Both witnesses organize major elements around a strong vertical axis and a pedestal-like lower structure.",
+      "evidence_record_ids": [
+        "EV-HAR-ASH-350-COLLATION"
+      ],
+      "status": "human_visual_observation",
+      "scope": "Harley MS 2407 f.16v compared with Ashmole 1652 p.350",
+      "limitations": [
+        "No measured alignment or proportional analysis has been performed."
+      ]
+    },
+    {
+      "id": "OBS-HAR-ASH-COMP-006",
+      "category": "composition_difference",
+      "proposition": "The lower central figures differ between the witnesses: Harley is described as having a single dominant central body or figure, while Ashmole shows two human figures facing or embracing.",
+      "evidence_record_ids": [
+        "EV-HAR-ASH-350-COLLATION"
+      ],
+      "status": "human_visual_observation",
+      "scope": "Lower central area of the two witnesses",
+      "limitations": [
+        "This is a descriptive contrast, not an explanation of how or why the difference arose."
+      ]
+    },
+    {
+      "id": "OBS-ASH-INS-001",
+      "category": "inscription",
+      "proposition": "The Ashmole p.350 pedestal inscription is read as 'Spiritus, Anima, Corpus'.",
+      "evidence_record_ids": [
+        "EV-ASH-350-IMAGE"
+      ],
+      "status": "human_transcription",
+      "scope": "Ashmole 1652 printed p.350 pedestal",
+      "limitations": [
+        "Transcription is based on the inspected print image; no separate typographic or edition collation is recorded."
+      ]
+    },
+    {
+      "id": "OBS-ASH-TEXT-001",
+      "category": "textual_context",
+      "proposition": "The Ashmole engraving is accompanied by a verse beginning 'Schal yow tel wyth hert mode'.",
+      "evidence_record_ids": [
+        "EV-HAR-ASH-TEXT"
+      ],
+      "status": "human_visual_observation",
+      "scope": "Ashmole 1652 p.350",
+      "limitations": [
+        "Only the opening phrase is recorded here; no full textual collation is included."
+      ]
+    },
+    {
+      "id": "OBS-HAR-INS-001",
+      "category": "inscription",
+      "proposition": "Red writing is present on or near the Harley f.16v pedestal, but its exact reading remains unresolved.",
+      "evidence_record_ids": [
+        "EV-HAR-ASH-TEXT"
+      ],
+      "status": "partially_transcribed_unresolved",
+      "scope": "Harley MS 2407 f.16v pedestal",
+      "limitations": [
+        "Do not infer a transcription or equivalence with the Ashmole inscription."
+      ]
+    },
+    {
+      "id": "OBS-HAR-LAYOUT-001",
+      "category": "textual_layout",
+      "proposition": "Harley f.16v contains marginal notes.",
+      "evidence_record_ids": [
+        "EV-HAR-ASH-TEXT"
+      ],
+      "status": "human_visual_observation",
+      "scope": "Harley MS 2407 f.16v margins",
+      "limitations": [
+        "The notes have not been fully transcribed or collated against Ashmole."
+      ]
+    },
+    {
+      "id": "OBS-HAR-ASH-MED-001",
+      "category": "medium",
+      "proposition": "The inspected Harley witness is a coloured drawing, whereas the Ashmole witness is a monochrome engraving.",
+      "evidence_record_ids": [
+        "EV-HAR-ASH-PIGMENT",
+        "EV-HAR-ASH-350-COLLATION"
+      ],
+      "status": "human_visual_observation",
+      "scope": "Physical/representational medium of the two witnesses",
+      "limitations": [
+        "No pigment sampling, spectral analysis, paper analysis or print-process examination is represented."
+      ]
+    },
+    {
+      "id": "OBS-HAR-ASH-COLOR-001",
+      "category": "colour",
+      "proposition": "Yellow or ochre washes and red annotations or flame-like strokes are described in the Harley witness.",
+      "evidence_record_ids": [
+        "EV-HAR-ASH-PIGMENT"
+      ],
+      "status": "human_visual_observation",
+      "scope": "Harley MS 2407 f.16v",
+      "limitations": [
+        "Colour names are visual descriptions, not chemical pigment identifications."
+      ]
+    },
+    {
+      "id": "HYP-HAR-ASH-TRANS-001",
+      "category": "transmission_hypothesis",
+      "proposition": "The compositional parallel is compatible with a derivative or reworked relationship between the Harley and Ashmole witnesses.",
+      "evidence_record_ids": [
+        "EV-HAR-ASH-350-COLLATION",
+        "EV-ASH-350"
+      ],
+      "status": "hypothesis_not_established",
+      "scope": "Relationship between Harley MS 2407 f.16v and Ashmole 1652 p.350",
+      "limitations": [
+        "Visual similarity does not establish copying direction.",
+        "An intermediate exemplar is not excluded.",
+        "Catalogue attribution is a separate source claim, not independent proof of the mechanism."
+      ]
+    },
+    {
+      "id": "HYP-HAR-ASH-DIRECTION-001",
+      "category": "transmission_direction",
+      "proposition": "The direction and pathway of transmission between the Harley and Ashmole witnesses remain unresolved by the recorded visual comparison alone.",
+      "evidence_record_ids": [
+        "EV-HAR-ASH-350-COLLATION"
+      ],
+      "status": "open_question",
+      "scope": "Relationship between Harley MS 2407 f.16v and Ashmole 1652 p.350",
+      "limitations": [
+        "Requires additional textual, codicological, bibliographical and historical evidence."
+      ]
+    }
+  ],
+  "policy": {
+    "atomicity": "Each observation expresses one bounded feature or one bounded contrast. Compound legacy records remain cited as provenance but are not silently treated as atomic findings.",
+    "no_truth_upgrade": "An observation status records how it was obtained, not whether the proposition is universally true.",
+    "hypothesis_separation": "Transmission hypotheses are not observations and cannot be promoted by compositional similarity alone.",
+    "assertion_key_policy": "No shared assertion keys are assigned in this file. Equivalence across independent records requires a separate reviewed decision."
+  }
+}
