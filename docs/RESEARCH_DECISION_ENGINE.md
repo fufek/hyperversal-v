@@ -67,13 +67,3 @@ Version 1 uses a small, explicitly authored candidate set and fixed heuristic sc
 It does not discover arbitrary research topics, inspect the entire repository, estimate
 statistical power, or learn calibrated utility weights. Those capabilities require
 separate validated components and evaluation against held-out decision cases.
-
-
-## Evidence integrity check
-
-Before ranking, the selector requires the embedded `experiments` object and matching
-track keys in `dialectical_analyses`. It recomputes the canonical SHA-256 digest of the
-embedded experiment object and rejects missing, malformed, or mismatched digests. This
-detects accidental or post-hoc changes to the embedded experiment payload. It does not
-authenticate who produced the report, prove that the experiment was run as described,
-or independently validate scientific correctness.
