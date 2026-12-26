@@ -132,6 +132,7 @@ def _collect_differences(before: Any, after: Any, path: str = "") -> list[str]:
                 found.extend(_nested_protected_paths(after[key], child))
             elif key not in after:
                 found.append(child)
+                found.extend(_nested_protected_paths(before[key], child))
             else:
                 found.extend(_collect_differences(before[key], after[key], child))
         return found
