@@ -198,7 +198,7 @@ def apply_proposal(
     Reserved authority-bearing path segments are always rejected.
     """
     if not isinstance(allowed_paths, tuple) or not allowed_paths:
-        raise VariationError("a non-empty host-supplied allowed_paths tuple is required")
+        raise VariationError("a non-empty host-supplied allowlist (allowed_paths tuple) is required")
     normalized_allowlist = tuple("/" + "/".join(_path_segments(path)) for path in allowed_paths)
     if not isinstance(baseline_version, str) or not baseline_version.strip():
         raise VariationError("baseline_version must be non-empty")
