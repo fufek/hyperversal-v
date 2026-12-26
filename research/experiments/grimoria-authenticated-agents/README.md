@@ -9,7 +9,8 @@
 - Short-lived one-use actor tokens, role separation, and persistent replay protection.
 - Immutable task expectation: allow-listed repository + exact full commit SHA.
 - GitHub Actions verification: same-repository `push`, approved workflow ID, completed successful conclusion, exact head SHA.
-- HTTP/WSGI adapter for task creation, assignment, agent submission, independent review, human reward approval, and balance reads.
+- HTTP/WSGI adapter for task creation, assignment, authenticated agent task inbox, submission, independent review, human reward approval, and balance reads.
+- Task creation stores instructions, repository, and expected commit atomically; an agent inbox returns only tasks assigned to the authenticated agent.
 - Request size limits, bearer-token authentication, no-store responses, no credential logging, and generic internal-error responses.
 - Built-in development server binds to loopback only.
 
@@ -23,6 +24,7 @@
 | POST | `/v1/tasks/{task_id}/submissions` | assigned agent |
 | POST | `/v1/submissions/{submission_id}/review` | independent agent |
 | POST | `/v1/submissions/{submission_id}/approve` | human approver |
+| GET | `/v1/agents/me/tasks` | authenticated agent |
 | GET | `/v1/balances` | human approver |
 
 All protected routes require `Authorization: Bearer <one-use-actor-token>`. Request bodies are JSON. Tokens are signed client-side with each actor's own secret; the service verifies them against its private registry. There is deliberately no token-minting endpoint.
