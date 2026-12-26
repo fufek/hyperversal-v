@@ -31,3 +31,19 @@ cross-check certificates with a third-party SAT proof checker.
 
 A verified finite pigeonhole instance confirms only that particular encoded CNF is
 UNSAT. It does not prove P != NP, a general lower bound, or any asymptotic statement.
+
+
+## Integration with the bounded P-vs-NP study
+
+The study now runs both implementations for pigeonhole instances with 2 through 6
+pigeons. Each of those records includes the independent solver result, decision-tree
+certificate, verification status, and SHA-256 digest of the certificate. The default
+7-pigeon instance remains a primary-solver-only check in this version to keep the
+certificate-producing search bounded. The CLI fails if any required certificate fails
+verification. Use a smaller range for quick validation:
+
+```bash
+hv5-pvsnp-study --min-pigeons 2 --max-pigeons 6 --output research/results/pvsnp-crosscheck.json
+```
+
+The report preserves the complete certificate tree for audit and later rechecking.
