@@ -61,6 +61,15 @@ concept 0.30, chronology 0.10. Missing dimensions are omitted and remaining
 weights are renormalized. The component values and actual weights are returned
 so a researcher can audit the score.
 
+For numerical experiments, `numeric_vocabulary()` builds a deterministic
+corpus-specific vocabulary and `numeric_vector()` produces a one-hot vector
+for lexical, context, and source-backed concept features. The vocabulary has a
+SHA-256 digest so runs can record exactly which dimensions were used. Date
+bounds are emitted separately as normalized year metadata, not mixed into
+symbol identity. This supports transparent clustering and retrieval experiments
+without inventing a universal numeric value for a glyph. A vector from one
+vocabulary version must not be compared with a different vocabulary version.
+
 This is a **retrieval score**, not a probability that two signs mean the same
 thing. Unicode code points do not capture handwritten shape, stroke order,
 colour, layout or image geometry. The next visual-analysis stage would need
