@@ -281,3 +281,6 @@ The legacy British Library URL cited by Sloane Lab was tested from GitHub Action
 - Audit artifact: https://api.github.com/repos/fufek/hyperversal-v/actions/artifacts/17931687322
 
 Conclusion: the specific legacy MSID=1217 pointer is now a dead end; it no longer resolves to the old manuscript record, and no archived capture was found by this CDX query. This does **not** prove that no surrogate or other digitised copy exists elsewhere. The next practical route is a direct British Library query for an existing surrogate, image access, or digitisation of Sloane MS 1171 f.120r (recto), with f.120v requested as context only.
+
+
+A ready-to-review, **unsent** British Library request is stored at `sloane-f120r-image-request.md`. It asks first whether a surrogate already exists, then about ordering colour imaging of f.120r and optional f.120v, with fees and rights. No request or paid order has been submitted.
