@@ -108,4 +108,4 @@ jobs:
         with:
           name: grimoria-ashmole-page350-candidates
           path: artifacts/ashmole-page350/
-          retention-days: 14
+          retention-days: 90
