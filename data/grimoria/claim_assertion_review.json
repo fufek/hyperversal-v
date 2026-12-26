@@ -202,5 +202,6 @@
       "decision": "abstain",
       "rationale": "This overlaps the event recorded in EV-BL-REQUEST and cites the same message; do not treat the duplicate ledger entries as independent corroboration."
     }
-  ]
+  ],
+  "shared_assertion_groups": []
 }
