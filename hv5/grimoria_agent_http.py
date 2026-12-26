@@ -81,6 +81,8 @@ def create_app(service: AuthenticatedGrimoriaAgentEconomy) -> Callable:
         try:
             if method == "GET" and path == "/v1/balances":
                 return respond(start_response, "200 OK", {"balances": service.balances(token=token)})
+            if method == "GET" and path == "/v1/agents/me/tasks":
+                return respond(start_response, "200 OK", {"tasks": service.assigned_tasks(token=token)})
 
             if method != "POST":
                 return respond(start_response, "405 Method Not Allowed", {"error": "method not allowed"})
@@ -107,6 +109,7 @@ def create_app(service: AuthenticatedGrimoriaAgentEconomy) -> Callable:
                     title=payload["title"],
                     repository=payload["repository"],
                     expected_commit=payload["expected_commit"],
+                    instructions=payload.get("instructions", ""),
                 )
                 return respond(start_response, "201 Created", {"task_id": payload["task_id"]})
 
