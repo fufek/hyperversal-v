@@ -201,3 +201,24 @@ https://www.bl.uk/terms/imaging-services
 The Library's current digitisation guidance states that standard imaging orders are processed within 30 working days after payment, subject to acceptance and item restrictions. This is a service estimate, not a confirmed quote or order.
 
 The project cannot place this order on the user's behalf. Until an image is supplied or a trustworthy existing image is found, the comparison remains blocked.
+
+
+## Readable data formats and Ashmole extraction
+
+All research assertions are now kept in parallel formats:
+- `data/grimoria/transmission_seed.json` — structured source data and access state.
+- `data/grimoria/transmission_register.csv` — flat evidence ledger suitable for spreadsheets.
+- `data/grimoria/transmission-data-dictionary.md` — field meanings and controlled vocabulary.
+- `data/grimoria/README.md` — update and provenance rules.
+- `ashmole-page350.md` — focused extraction and comparison protocol.
+
+The CSV and JSON must be updated together. Every row has a stable ID, source URL, evidence status and limitation. Recto/verso notation is preserved exactly. Missing images, access leads and actual inspected images are different states.
+
+A new GitHub Actions workflow, `.github/workflows/grimoria-ashmole-page350.yml`, retrieves the Internet Archive PDF, computes SHA-256, searches its text layer for the p.350 locator (*Spiritus, Anima, Corpus*) and renders candidate pages. It uploads the original PDF, candidate page images and a readable JSON report. The workflow has been added but has not yet been confirmed as run. A text match is only a locator; it cannot establish that the image is the Harley f.16v reproduction.
+
+Useful page-level source links:
+- LOC image sequence position 350: https://www.loc.gov/resource/rbc.2017gen04720/?sp=350
+- Internet Archive BookReader page position 350: https://archive.org/details/theatrumchemicum00ashm/page/350/mode/2up
+- Printed p.350 contents locator (*Spiritus, Anima, Corpus*): https://theemeraldtablet.com/books/ashmole-theatrum-chemicum-1652/
+
+The printed page number, PDF page index and image sequence positions must be recorded separately and visually reconciled. No visual collation is claimed until the candidate image is inspected.
