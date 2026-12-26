@@ -1,49 +1,101 @@
-name: Grimoria legacy register adapter
-on:
-  push:
-    branches:
-      - experiment/grimoria-research-problem-foundation
-  pull_request:
-    branches:
-      - experiment/grimoria-research-memory
-    paths:
-      - "hv5/grimoria_*.py"
-      - "tests/test_grimoria_*.py"
-      - "data/grimoria/transmission_register.csv"
-      - "data/grimoria/claim_assertion_review.json"
-      - "data/grimoria/cases/**"
-      - "data/grimoria/domains/**"
-      - ".github/workflows/grimoria-register-adapter.yml"
-permissions:
-  contents: read
-jobs:
-  adapter-dry-run:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Configure Git for the repository object format
-        run: git config --global init.defaultObjectFormat sha256
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install project and test dependencies
-        run: python -m pip install -e ".[dev]"
-      - name: Run finding, relation, adapter, benchmark and claim-review tests
-        run: >-
-          python -m pytest -q
-          tests/test_grimoria_findings.py
-          tests/test_grimoria_relations.py
-          tests/test_grimoria_register_adapter.py
-          tests/test_grimoria_register_real_data.py
-          tests/test_grimoria_relation_benchmark.py
-          tests/test_grimoria_claim_assertion_review.py
-      - name: Convert the actual register in dry-run mode
-        run: python -m hv5.grimoria_register_adapter_cli --input data/grimoria/transmission_register.csv --output /tmp/grimoria-register-adapter-report.json --imported-at "2026-12-26T00:00:00Z"
-      - name: Upload dry-run conversion report
-        uses: actions/upload-artifact@v4
-        with:
-          name: grimoria-register-adapter-dry-run
-          path: /tmp/grimoria-register-adapter-report.json
-          retention-days: 30
+"""Structured research findings with explicit provenance and epistemic status.
+
+This module deliberately does not infer claims from prose. Extraction from new
+publications is a separate, reviewable step; only structured records enter the
+relation engine.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from typing import Any
+import json
+
+SOURCE_CHANNELS = {"internal_memory", "external_discovery"}
+SOURCE_STATUSES = {
+    "discovered", "metadata_recorded", "retrieved", "access_restricted",
+    "unavailable", "reviewed", "rejected",
+}
+FINDING_TYPES = {
+    "literature_claim", "catalogue_claim", "visual_observation",
+    "textual_observation", "experimental_result", "negative_result",
+    "hypothesis", "method_description",
+}
+FINDING_STATUSES = {
+    "unreviewed", "source_verified", "extracted", "corroborated",
+    "contested", "rejected", "superseded",
+}
+POLARITIES = {"positive", "negative", "neutral", "unknown"}
+
+
+@dataclass(frozen=True)
+class ResearchSource:
+    source_id: str
+    title: str
+    source_type: str
+    locator: str
+    channel: str
+    status: str
+    discovered_at: str
+    accessed_at: str | None = None
+    authors: tuple[str, ...] = ()
+    publication_date: str | None = None
+    doi: str | None = None
+    repository: str | None = None
+    content_sha256: str | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    def validate(self) -> None:
+        for name in ("source_id", "title", "source_type", "locator", "discovered_at"):
+            if not getattr(self, name).strip():
+                raise ValueError(f"{name} must not be empty")
+        if self.channel not in SOURCE_CHANNELS:
+            raise ValueError(f"unknown source channel: {self.channel}")
+        if self.status not in SOURCE_STATUSES:
+            raise ValueError(f"unknown source status: {self.status}")
+        if self.content_sha256 is not None:
+            value = self.content_sha256.lower()
+            if len(value) != 64 or any(c not in "0123456789abcdef" for c in value):
+                raise ValueError("content_sha256 must be a 64-character SHA-256 hex digest")
+
+
+@dataclass(frozen=True)
+class ResearchFinding:
+    finding_id: str
+    claim: str
+    finding_type: str
+    status: str
+    source_ids: tuple[str, ...]
+    method: str
+    scope_key: str
+    assertion_key: str | None = None
+    polarity: str = "unknown"
+    depends_on: tuple[str, ...] = ()
+    missing_evidence: tuple[str, ...] = ()
+    limitations: tuple[str, ...] = ()
+    confidence_note: str = ""
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    def validate(self) -> None:
+        for name in ("finding_id", "claim", "method", "scope_key"):
+            if not getattr(self, name).strip():
+                raise ValueError(f"{name} must not be empty")
+        if self.finding_type not in FINDING_TYPES:
+            raise ValueError(f"unknown finding_type: {self.finding_type}")
+        if self.status not in FINDING_STATUSES:
+            raise ValueError(f"unknown finding status: {self.status}")
+        if self.polarity not in POLARITIES:
+            raise ValueError(f"unknown polarity: {self.polarity}")
+        if not self.source_ids:
+            raise ValueError("a finding must cite at least one source")
+        if self.assertion_key and self.polarity == "unknown":
+            raise ValueError("assertion_key requires an explicit polarity")
+
+
+def finding_to_json(finding: ResearchFinding) -> str:
+    finding.validate()
+    return json.dumps(asdict(finding), ensure_ascii=False, sort_keys=True, indent=2)
+
+
+def source_to_json(source: ResearchSource) -> str:
+    source.validate()
+    return json.dumps(asdict(source), ensure_ascii=False, sort_keys=True, indent=2)
