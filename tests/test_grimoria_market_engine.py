@@ -90,3 +90,32 @@ def test_registration_rejects_bad_capability_and_non_agent_namespace(tmp_path):
         engine.register_agent(agent_id="human:operator", capabilities=["source-analysis"])
     with pytest.raises(MarketEngineError):
         engine.register_agent(agent_id="agent:bad", capabilities=[])
+
+
+def test_concurrent_dispatches_cannot_overbook_one_agent_across_engine_instances(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    path = tmp_path / "market-concurrent.sqlite"
+    funded(path)
+    first = GrimoriaMarketEngine(path, heartbeat_ttl=120)
+    second = GrimoriaMarketEngine(path, heartbeat_ttl=120)
+    offer(first, "M-C1", "T-C1")
+    offer(first, "M-C2", "T-C2")
+    first.register_agent(agent_id="agent:single-slot",
+        capabilities=["source-analysis"], max_concurrent=1, now=1000)
+
+    def dispatch(engine, order_id):
+        try:
+            return engine.dispatch(order_id=order_id, agent_id="agent:single-slot",
+                                   confirm_dispatch=True, now=1000)["order_id"]
+        except MarketEngineError:
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda item: dispatch(*item), [
+            (first, "M-C1"), (second, "M-C2")
+        ]))
+    assert sum(value is not None for value in results) == 1
+    accepted = first.exchange.order_book(status="accepted")
+    assert len(accepted) == 1
+    assert accepted[0]["provider_id"] == "agent:single-slot"
