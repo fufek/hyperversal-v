@@ -78,3 +78,10 @@ def test_unreviewed_external_source_blocks_candidate_generation():
     a, b = finding("A"), finding("B", polarity="negative")
     with pytest.raises(ValueError, match="not reviewed"):
         generate_problem_candidates([a, b], [source("SRC-A"), source("SRC-B", status="discovered", channel="external_discovery")])
+
+
+def test_unreviewed_finding_blocks_candidate_generation():
+    a = finding("A", status="unreviewed")
+    b = finding("B", polarity="negative")
+    with pytest.raises(ValueError, match="findings are not reviewed"):
+        generate_problem_candidates([a, b], [source("SRC-A"), source("SRC-B")])
