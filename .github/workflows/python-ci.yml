@@ -99,7 +99,7 @@ jobs:
               page_text = page.get_text("text") or ""
               normalized = re.sub(r"[^a-z]+", " ", page_text.lower())
               keyword_match = all(term in normalized for term in ("spiritus", "anima", "corpus"))
-              number_match = bool(re.search(r"(?m)^\\s*350\\s*$", page_text))
+              number_match = bool(re.search(r"(?m)^\s*350\s*$", page_text))
               if keyword_match or number_match:
                   candidate = {
                       "pdf_page_index_zero_based": index,
@@ -128,7 +128,7 @@ jobs:
               ]
           }
           Path("artifacts/ashmole-page350/report.json").write_text(
-              json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
           )
           print(json.dumps({key: report[key] for key in (
               "pdf_filename", "pdf_sha256", "pdf_page_count", "candidate_count"
