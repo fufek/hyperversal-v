@@ -4,7 +4,7 @@
   "witness_id": "British Library Harley MS 2407",
   "locator": "f.57r",
   "acquisition_status": "downloaded_and_decode_verified",
-  "visual_inspection": "not_performed",
+  "visual_inspection": "preliminary_visual_inspection_recorded",
   "manifest_url": "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001",
   "canvas_id": "https://bl.digirati.io/images/ark:/81055/vdc_100057740058.0x000079/canvas/c/121",
   "canvas_label": "f.57r",
@@ -38,6 +38,9 @@
   "limitations": [
     "Canvas advertises 4787x6363 px, while the delivered full/max JPEG decodes to 3762x5000 px; this discrepancy is preserved and not interpreted as a full-resolution master.",
     "Successful HTTP retrieval, JPEG signature validation and Pillow decoding do not constitute visual inspection.",
-    "No iconographic, palaeographic or comparative observation is made in this report."
-  ]
+    "No iconographic, palaeographic or comparative observation is made in this report.",
+    "A preliminary visual inspection report now exists; it does not constitute independent palaeographical confirmation or a diplomatic transcription."
+  ],
+  "visual_inspection_report_id": "VIS-HARLEY-2407-F57R-001",
+  "visual_inspection_status": "preliminary_machine_assisted_visual_review_pending_human_confirmation"
 }
