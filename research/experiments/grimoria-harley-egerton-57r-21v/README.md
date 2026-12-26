@@ -15,11 +15,13 @@
 
 ### Harley MS 2407 f.57r
 
-The British Library catalogue reports full digital coverage and links the manuscript's IIIF manifest:
+The British Library IIIF manifest is:
 
 `https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001`
 
-The exact canvas for f.57r has not yet been resolved. No original bytes, dimensions or SHA-256 digest have been recorded for this folio. The IIIF manifest is an institutional retrieval route, not proof that the target canvas has already been downloaded and identified.
+The exact canvas `c/121` is labelled `f.57r`. Its canvas metadata advertises 4787 × 6363 px. The delivered `/full/max/` JPEG decodes to 3762 × 5000 px (3,280,267 bytes), SHA-256 `024636ac34ea3e1612c2c55c43b5ba8c68f8c11bdcea331bf731bc84a44cb754`. The canvas/delivered-JPEG discrepancy remains unresolved; the JPEG is not represented as a preservation master.
+
+The JPEG has been visually inspected at full-page scale and enlarged regions. Preliminary report `VIS-HARLEY-2407-F57R-001` is stored at `data/grimoria/visual_inspections/harley-ms-2407-f57r.preliminary.json`. The diagram geometry and visible labels are recorded as preliminary visual observations. The proposed readings `Aer/Aër`, `Ignis`, `Terra`, and `Aqua` remain tentative and require independent palaeographical confirmation. No diplomatic transcription exists.
 
 ### Egerton MS 845 f.21v
 
@@ -38,12 +40,11 @@ A Gmail draft has been prepared to ask the British Library whether a higher-reso
 
 ## What Grimoria has not done
 
-- Retrieved and verified the original image bytes for Harley f.57r or Egerton f.21v.
-- Verified the Harley IIIF canvas-to-folio mapping for f.57r.
-- Authenticated the British Library blog image as an original or full-resolution surrogate.
-- Retrieved the Egerton image from an institutional original/master endpoint.
-- Recorded original image dimensions, rights metadata or SHA-256 digests for either target folio.
-- Performed an independent side-by-side visual inspection.
+- Retrieved and verified an institutional image for Egerton f.21v.
+- Authenticated the British Library blog reproduction as an original or full-resolution surrogate.
+- Retrieved Egerton f.21v from an institutional original/master endpoint.
+- Obtained independent palaeographical confirmation of the tentative Harley label readings.
+- Performed a side-by-side comparison of verified institutional images.
 - Collated inscriptions, adjacent text, page layout, hands, pigments or codicological structure.
 - Enumerated the other four individual diagram pairings in Bentick's five-diagram claim.
 
@@ -58,5 +59,7 @@ Accordingly, the machine-readable comparison has empty observation arrays and st
 5. Compare distinctive details, diagram geometry, labels, errors/omissions, pigments and line work.
 6. Collate adjacent text and page layout; record counter-evidence and alternative transmission hypotheses.
 7. Only after this work, revise the comparison status and assessment with explicit evidence links.
+
+An institutional enquiry about an Egerton f.21v surrogate was sent to the British Library on 2026-12-26; no reply had been received at the latest inbox check. A follow-up also asks whether a manuscript specialist can independently assess the tentative Harley f.57r readings. No paid imaging or other chargeable work was authorised.
 
 The structured record is stored separately at `data/grimoria/comparisons/harley_2407_f57r__egerton_845_f21v.json`.
