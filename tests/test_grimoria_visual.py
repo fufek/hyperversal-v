@@ -234,3 +234,40 @@ def test_export_states_no_automatic_vision_and_preserves_rights_note():
     assert exported["schema"] == "grimoria.folio-annotations.v1"
     assert any("No OCR" in note for note in exported["limitations"])
     assert exported["images"][0]["rights_note"] == image.rights_note
+
+
+def test_iiif_crop_url_is_derived_from_human_annotation_without_fetching():
+    store = FolioAnnotationStore(_catalog())
+    store.add_image(_image(_catalog()))
+    store.add_annotation(_annotation())
+    assert store.crop_url("harley2407-f2v-mercury-mark") == (
+        "https://example.org/iiif/2v/100,200,300,450/full/0/default.jpg"
+    )
+
+
+def test_crop_url_requires_iiif_image_service():
+    catalog = _catalog()
+    store = FolioAnnotationStore(catalog)
+    image = FolioImageRecord(
+        image_record_id="no-service",
+        source_id="bl-harley-2407",
+        resource_id="bl-harley-2407-iiif",
+        manifest_url="https://example.org/manifest.json",
+        canvas=IIIFCanvas("https://example.org/canvas/no-service", "Folio", 100, 100, None),
+        folio_reference="f. 2v",
+    )
+    store.add_image(image)
+    annotation = SymbolAnnotation(
+        annotation_id="no-service-annotation",
+        image_record_id="no-service",
+        interpretation_id=None,
+        xywh=(1, 1, 10, 10),
+        label="mark",
+        observed_form="?",
+        transcription="",
+        annotator="researcher",
+        review_status="unreviewed",
+    )
+    store.add_annotation(annotation)
+    with pytest.raises(ValueError, match="no IIIF Image API service"):
+        store.crop_url(annotation.annotation_id)
