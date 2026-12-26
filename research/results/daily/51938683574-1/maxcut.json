@@ -1,0 +1,108 @@
+{
+  "configuration": {
+    "annealing_iterations": 1000,
+    "edge_probability": 0.35,
+    "instances": 3,
+    "seed": 20261226,
+    "tabu_iterations": 200,
+    "vertex_count": 12
+  },
+  "limitations": [
+    "Small graphs only; exact enumeration is exponential.",
+    "Random graph instances are a controlled benchmark, not a representative sample of all Max-Cut workloads.",
+    "No claim of superiority over state-of-the-art solvers.",
+    "Wall-clock runtime is intentionally not used as a quality metric in this deterministic report."
+  ],
+  "method": "Weighted Erdos-Renyi graphs; exact enumeration reference; seeded SA and tabu search.",
+  "records": [
+    {
+      "algorithms": {
+        "simulated_annealing": {
+          "absolute_gap": 0.0,
+          "best_objective": 14.987,
+          "optimality_hit": true,
+          "relative_gap": 0.0
+        },
+        "tabu_search": {
+          "absolute_gap": 0.0,
+          "best_objective": 14.987,
+          "optimality_hit": true,
+          "relative_gap": 0.0
+        }
+      },
+      "edges": 15,
+      "evaluations": {
+        "simulated_annealing": 1001,
+        "tabu_search": 2401
+      },
+      "exact_optimum": 14.987,
+      "instance": "erdos_renyi_12_20261226",
+      "seed": 20261226,
+      "vertices": 12
+    },
+    {
+      "algorithms": {
+        "simulated_annealing": {
+          "absolute_gap": 0.0,
+          "best_objective": 21.593,
+          "optimality_hit": true,
+          "relative_gap": 0.0
+        },
+        "tabu_search": {
+          "absolute_gap": 0.0,
+          "best_objective": 21.593,
+          "optimality_hit": true,
+          "relative_gap": 0.0
+        }
+      },
+      "edges": 25,
+      "evaluations": {
+        "simulated_annealing": 1001,
+        "tabu_search": 2401
+      },
+      "exact_optimum": 21.593,
+      "instance": "erdos_renyi_12_20261227",
+      "seed": 20261227,
+      "vertices": 12
+    },
+    {
+      "algorithms": {
+        "simulated_annealing": {
+          "absolute_gap": 0.22799999999999798,
+          "best_objective": 24.62,
+          "optimality_hit": false,
+          "relative_gap": 0.009175788795878864
+        },
+        "tabu_search": {
+          "absolute_gap": 0.0,
+          "best_objective": 24.848,
+          "optimality_hit": true,
+          "relative_gap": 0.0
+        }
+      },
+      "edges": 33,
+      "evaluations": {
+        "simulated_annealing": 1001,
+        "tabu_search": 2401
+      },
+      "exact_optimum": 24.848,
+      "instance": "erdos_renyi_12_20261228",
+      "seed": 20261228,
+      "vertices": 12
+    }
+  ],
+  "schema_version": "1.0",
+  "study": "HYPERVERSAL Max-Cut exact-reference comparison",
+  "summary": {
+    "simulated_annealing": {
+      "instances": 3,
+      "mean_relative_gap": 0.0030585962652929545,
+      "optimality_hits": 2
+    },
+    "tabu_search": {
+      "instances": 3,
+      "mean_relative_gap": 0.0,
+      "optimality_hits": 3
+    }
+  }
+}
