@@ -154,7 +154,7 @@ def solve_graph(
         })
 
     verified = MaxCut(vertex_count, normalized).evaluate(partition)
-    if not verified.valid or not math.isclose(verified.objective, total_weight, rel_tol=1e-12, abs_tol=1e-12):
+    if not verified.feasible or not math.isclose(verified.objective, total_weight, rel_tol=1e-12, abs_tol=1e-12):
         raise RuntimeError("internal consistency check failed for combined partition")
     return GrimoriaResult(
         vertex_count=vertex_count,
