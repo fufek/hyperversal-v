@@ -1,0 +1,9 @@
+HYPERVERSAL V is offered under a choice of the following licenses:
+
+- MIT License — see [LICENSE-MIT](LICENSE-MIT).
+- GNU General Public License v3.0 only — see [LICENSE-GPL-3.0](LICENSE-GPL-3.0).
+- Apache License 2.0 — see [LICENSE-APACHE-2.0](LICENSE-APACHE-2.0).
+
+For each component, you may choose and comply with ONE of these licenses. The licenses are alternatives; they are not combined. This is a multi-license offer by the applicable copyright holders, not a statement that third-party components are relicensed. Third-party components remain subject to their own notices and license terms.
+
+SPDX-License-Identifier: MIT OR GPL-3.0-only OR Apache-2.0
