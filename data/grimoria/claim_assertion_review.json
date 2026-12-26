@@ -1,0 +1,206 @@
+{
+  "schema": "grimoria.claim_assertion_review.v1",
+  "review_status": "provisional_human_curated",
+  "scope": "data/grimoria/transmission_register.csv",
+  "reviewed_on": "2026-12-26",
+  "semantics": {
+    "assertion_key": "Stable identifier for one normalized proposition, not a truth label.",
+    "polarity": "Logical polarity of the proposition, not confidence or evidential strength.",
+    "relation_policy": "A relation may be considered only when two records intentionally share an assertion_key and compatible scope; shared topic, manuscript, source, or vocabulary is insufficient.",
+    "abstention_policy": "Compound, underspecified, or non-propositional records remain unkeyed until decomposed or clarified."
+  },
+  "records": [
+    {
+      "record_id": "EV-HAR-016V",
+      "assertion_key": "ASR-CAT-HAR-016V-001",
+      "normalized_proposition": "The British Library catalogue describes Harley MS 2407 f.16v as a full-page alchemical drawing.",
+      "polarity": "positive",
+      "decision": "keyed",
+      "rationale": "The catalogue description is one attributable proposition; its component iconographic details are not normalized separately."
+    },
+    {
+      "record_id": "EV-SLO-120R",
+      "assertion_key": "ASR-CAT-SLO-120R-001",
+      "normalized_proposition": "The British Library catalogue identifies Sloane MS 1171 f.120r as a corresponding illustration to Harley MS 2407 f.16v.",
+      "polarity": "positive",
+      "decision": "keyed",
+      "rationale": "A catalogue correspondence claim, not a project-verified visual match."
+    },
+    {
+      "record_id": "EV-SLO-120V",
+      "assertion_key": "ASR-LEAD-SLO-120V-001",
+      "normalized_proposition": "A public derivative image record is attributed to British Library material for Sloane MS 1171 f.120v.",
+      "polarity": "positive",
+      "decision": "keyed",
+      "rationale": "The folio is explicitly 120v; this is not a proposition about f.120r."
+    },
+    {
+      "record_id": "EV-ASH-350",
+      "assertion_key": "ASR-CAT-ASH-350-001",
+      "normalized_proposition": "The British Library catalogue attributes the printed reproduction on Ashmole 1652 p.350 to Harley MS 2407 f.16v.",
+      "polarity": "positive",
+      "decision": "keyed",
+      "rationale": "Catalogue attribution remains distinct from the project's visual comparison."
+    },
+    {
+      "record_id": "EV-HAR-EGE-057R",
+      "assertion_key": "ASR-LIT-HAR-EGE-057R-001",
+      "normalized_proposition": "Bentick's published account states that the diagram on Harley MS 2407 f.57r was copied to Egerton MS 845 f.21v.",
+      "polarity": "positive",
+      "decision": "keyed",
+      "rationale": "A secondary-literature claim pending independent image recheck; not an observation by this project."
+    },
+    {
+      "record_id": "EV-HAR-EGE-GROUP1",
+      "assertion_key": "ASR-CAT-HAR-EGE-GROUP1-001",
+      "normalized_proposition": "The British Library catalogue records a grouped correspondence between Harley MS 2407 ff.55r–57r and Egerton MS 845 ff.21r–21v.",
+      "polarity": "positive",
+      "decision": "keyed",
+      "rationale": "Group-level proposition only; it does not identify a unique one-to-one folio pair."
+    },
+    {
+      "record_id": "EV-HAR-EGE-GROUP2",
+      "assertion_key": "ASR-CAT-HAR-EGE-GROUP2-001",
+      "normalized_proposition": "The British Library catalogue records a grouped correspondence between Harley MS 2407 f.57v and f.68r and Egerton MS 845 ff.15v–16r.",
+      "polarity": "positive",
+      "decision": "keyed",
+      "rationale": "Different folios from the exact f.57r/f.21v literature claim."
+    },
+    {
+      "record_id": "EV-ASH-DIGI",
+      "assertion_key": null,
+      "normalized_proposition": "The Ashmole 1652 digital source was retrieved and printed p.350 was resolved to PDF page 374 and visually inspected.",
+      "polarity": "unknown",
+      "decision": "abstain",
+      "rationale": "Operational record combines retrieval, page mapping, and inspection; retain as process evidence rather than a historical proposition."
+    },
+    {
+      "record_id": "EV-BL-REQUEST",
+      "assertion_key": null,
+      "normalized_proposition": "An enquiry was sent to the British Library about an existing Sloane MS 1171 f.120r surrogate or imaging route.",
+      "polarity": "unknown",
+      "decision": "abstain",
+      "rationale": "A workflow event, not a proposition about manuscript transmission or image availability."
+    },
+    {
+      "record_id": "EV-ASH-350-EXTRACT",
+      "assertion_key": null,
+      "normalized_proposition": "A standalone retrieval workflow ran and identified a candidate PDF page for Ashmole printed p.350.",
+      "polarity": "unknown",
+      "decision": "abstain",
+      "rationale": "Workflow execution evidence; not a manuscript-content assertion."
+    },
+    {
+      "record_id": "EV-ASH-350-IMAGE",
+      "assertion_key": null,
+      "normalized_proposition": "The rendered Ashmole scan shows printed page number 350 and the plinth inscription Spiritus Anima Corpus.",
+      "polarity": "unknown",
+      "decision": "abstain",
+      "rationale": "Contains at least two separable visual/textual observations; do not force them into one assertion key."
+    },
+    {
+      "record_id": "EV-ASH-350-ARTIFACT",
+      "assertion_key": null,
+      "normalized_proposition": "A GitHub Actions artifact containing the Ashmole source PDF, page render, and report was available at the time recorded.",
+      "polarity": "unknown",
+      "decision": "abstain",
+      "rationale": "Temporary artifact-availability event, not a research proposition."
+    },
+    {
+      "record_id": "EV-HAR-016V-IMAGE",
+      "assertion_key": null,
+      "normalized_proposition": "The British Library IIIF canvas corresponding to Harley MS 2407 f.16v was retrieved as a JPEG and visually inspected.",
+      "polarity": "unknown",
+      "decision": "abstain",
+      "rationale": "Asset retrieval/inspection event; image identity and content observations should be separately represented."
+    },
+    {
+      "record_id": "EV-HAR-ASH-350-COLLATION",
+      "assertion_key": null,
+      "normalized_proposition": "The Harley f.16v and Ashmole p.350 images share several compositional features while differing in lower figures and medium.",
+      "polarity": "unknown",
+      "decision": "abstain",
+      "rationale": "Compound comparative observation with multiple features and differences; requires decomposition before any proposition-level relation."
+    },
+    {
+      "record_id": "EV-HAR-ASH-TEXT",
+      "assertion_key": null,
+      "normalized_proposition": "The Ashmole engraving is accompanied by a verse beginning 'Schal yow tel wyth hert mode', while Harley has marginal notes and an incompletely transcribed red pedestal inscription.",
+      "polarity": "unknown",
+      "decision": "abstain",
+      "rationale": "Combines distinct textual/layout observations and an unresolved transcription."
+    },
+    {
+      "record_id": "EV-HAR-ASH-PIGMENT",
+      "assertion_key": "ASR-VIS-HAR-ASH-MEDIUM-001",
+      "normalized_proposition": "The inspected Harley witness is a coloured drawing, whereas the Ashmole witness is a monochrome engraving.",
+      "polarity": "positive",
+      "decision": "keyed",
+      "rationale": "A bounded medium contrast; it does not identify pigments or establish copying direction."
+    },
+    {
+      "record_id": "EV-SLO-LEGACY-1217",
+      "assertion_key": "ASR-CAT-SLO-LEGACY-1217-001",
+      "normalized_proposition": "The Sloane Lab catalogue overview points to British Library legacy record MSID=1217 for Sloane MS 1171.",
+      "polarity": "positive",
+      "decision": "keyed",
+      "rationale": "A proposition about a catalogue pointer only, not about the content or digitisation of f.120r."
+    },
+    {
+      "record_id": "EV-SLO-LEGACY-PROBE",
+      "assertion_key": null,
+      "normalized_proposition": "The probe of legacy record MSID=1217 redirected to a generic collection page and exposed no Sloane/f.120r identifiers; the Wayback CDX query returned no snapshots.",
+      "polarity": "unknown",
+      "decision": "abstain",
+      "rationale": "Compound technical outcome; absence from this probe is not evidence that no surrogate exists."
+    },
+    {
+      "record_id": "EV-SLO-PICRYL-120V",
+      "assertion_key": "ASR-LEAD-PICRYL-SLO-120V-001",
+      "normalized_proposition": "The Picryl record identifies its derivative image as Sloane MS 1171 f.120v.",
+      "polarity": "positive",
+      "decision": "keyed",
+      "rationale": "Exact folio label only; do not substitute it for f.120r."
+    },
+    {
+      "record_id": "EV-SLO-OTHER-FOLIOS",
+      "assertion_key": null,
+      "normalized_proposition": "A Picryl page for Sloane MS 1171 ff.19v–20 links related records including f.122 and f.120v.",
+      "polarity": "unknown",
+      "decision": "abstain",
+      "rationale": "A compound statement about related-item metadata; no claim about f.120r availability."
+    },
+    {
+      "record_id": "EV-SLO-PICRYL-100V",
+      "assertion_key": "ASR-LEAD-PICRYL-SLO-100V-101-001",
+      "normalized_proposition": "The Picryl search index lists an image described as Sloane MS 1171 ff.100v–101 and titled as a sun-and-dragon image.",
+      "polarity": "positive",
+      "decision": "keyed",
+      "rationale": "Index listing only; the page was not directly accessible or visually inspected."
+    },
+    {
+      "record_id": "EV-SLO-EUROPEANA-LINK",
+      "assertion_key": "ASR-META-PICRYL-EUROPEANA-001",
+      "normalized_proposition": "The inspected Picryl page exposes a generic Europeana homepage URL rather than a recoverable Europeana record identifier.",
+      "polarity": "positive",
+      "decision": "keyed",
+      "rationale": "A metadata-observation proposition; it does not establish whether a Europeana record exists elsewhere."
+    },
+    {
+      "record_id": "EV-SLO-PICRYL-403",
+      "assertion_key": "ASR-ACCESS-PICRYL-403-001",
+      "normalized_proposition": "The source-trace requests to the specified Picryl candidate pages returned HTTP 403 Access Restricted.",
+      "polarity": "positive",
+      "decision": "keyed",
+      "rationale": "An access result only; HTTP 403 does not prove that the image or source record is absent."
+    },
+    {
+      "record_id": "EV-SLO-BL-ENQUIRY-SENT",
+      "assertion_key": null,
+      "normalized_proposition": "An enquiry about Sloane MS 1171 f.120r image availability was sent to the British Library.",
+      "polarity": "unknown",
+      "decision": "abstain",
+      "rationale": "This overlaps the event recorded in EV-BL-REQUEST and cites the same message; do not treat the duplicate ledger entries as independent corroboration."
+    }
+  ]
+}
