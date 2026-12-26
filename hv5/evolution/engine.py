@@ -92,6 +92,7 @@ def evolve(
     bounds: Sequence[tuple[int, int]],
     config: EvolutionConfig = EvolutionConfig(),
     seed: int = 0,
+    initial_hypotheses: Sequence[Hypothesis] = (),
 ) -> EvolutionResult:
     """Search a bounded integer parameter space.
 
@@ -102,9 +103,16 @@ def evolve(
         raise ValueError("family must be a non-empty allow-listed identifier")
     _validate_bounds(bounds)
     rng = random.Random(seed)
-    population = [
+    if len(initial_hypotheses) > config.population_size:
+        raise ValueError("initial_hypotheses cannot exceed population_size")
+    for candidate in initial_hypotheses:
+        if candidate.family != family or len(candidate.parameters) != len(bounds):
+            raise ValueError("initial hypotheses must match family and parameter dimensions")
+        if any(not low <= value <= high for value, (low, high) in zip(candidate.parameters, bounds)):
+            raise ValueError("initial hypothesis parameters must lie within bounds")
+    population = list(initial_hypotheses) + [
         _random_hypothesis(rng, family, bounds)
-        for _ in range(config.population_size)
+        for _ in range(config.population_size - len(initial_hypotheses))
     ]
     fitness_cache: dict[Hypothesis, float] = {}
     evaluations = 0

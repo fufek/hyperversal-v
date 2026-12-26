@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import product
+import math
 from typing import Sequence
 
 from hv5.core.contracts import Evaluation
@@ -22,8 +23,8 @@ class MaxCut:
                 raise ValueError("edge endpoint outside graph")
             if u == v:
                 raise ValueError("self-loops are not supported")
-            if weight < 0:
-                raise ValueError("edge weights must be non-negative")
+            if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not math.isfinite(float(weight)) or weight < 0:
+                raise ValueError("edge weights must be finite non-negative numbers")
 
     def evaluate(self, candidate: Sequence[int]) -> Evaluation:
         if len(candidate) != self.vertex_count or any(bit not in (0, 1) for bit in candidate):

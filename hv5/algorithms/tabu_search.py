@@ -63,8 +63,11 @@ def tabu_search(
                 candidate = list(current)
                 candidate[index] ^= 1
                 proposal = tuple(candidate)
-                choices.append((float(objective(proposal)), index, proposal))
+                score = float(objective(proposal))
                 evaluations += 1
+                if not math.isfinite(score):
+                    raise ValueError("objective must return a finite number")
+                choices.append((score, index, proposal))
         score, move, proposal = max(choices, key=lambda item: (item[0], -item[1]))
         tabu_until[move] = step + tenure + 1
         current, current_score = proposal, score
