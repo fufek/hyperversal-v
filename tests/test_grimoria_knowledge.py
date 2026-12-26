@@ -68,8 +68,8 @@ def test_inconclusive_results_are_preserved_but_not_counted_as_support():
     assert report.remaining_gaps == ("gap:c1",)
 
 
-def test_ingestion_rejects_bad_json_and_unknown_sources():
-    path = __import__("pathlib").Path("bad.json")
+def test_ingestion_rejects_bad_json_and_unknown_sources(tmp_path):
+    path = tmp_path / "bad.json"
     graph = KnowledgeGraph()
     with pytest.raises((ValueError, json.JSONDecodeError)):
         path.write_text("{bad", encoding="utf-8")
@@ -92,3 +92,20 @@ def test_cycle_is_bounded():
     assert len(report.questions) == 2
     assert len(report.completed) == 2
     assert len(report.remaining_gaps) == 3
+
+
+
+def test_cli_builds_exportable_graph_from_sources_and_reviewed_claims(tmp_path):
+    source_path = tmp_path / "paper.md"
+    claims_path = tmp_path / "claims.json"
+    output_path = tmp_path / "graph.json"
+    source_path.write_text("A measured observation.", encoding="utf-8")
+    claims_path.write_text(json.dumps([
+        {"claim_id": "c1", "text": "A reviewed claim", "source_ids": ["source-1"]}
+    ]), encoding="utf-8")
+    from hv5.grimoria_knowledge import main
+    assert main([str(source_path), "--claims", str(claims_path),
+                 "--output", str(output_path)]) == 0
+    report = json.loads(output_path.read_text(encoding="utf-8"))
+    assert report["claims"][0]["claim_id"] == "c1"
+    assert report["gaps"][0]["kind"] == "unsupported_claim"
