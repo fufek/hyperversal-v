@@ -110,7 +110,8 @@
     "harley_iiif_manifest": "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001",
     "sloane_access_audit": "The catalogue record located in this audit confirms the 16th-century, 122-folio illustrated codex but did not expose a digitised-content or IIIF link for f.120r.",
     "sloane_image_status": "not_yet_located",
-    "comparison_status": "blocked_pending_verified_sloane_image"
+    "comparison_status": "blocked_pending_verified_sloane_image",
+    "auxiliary_control": "Ashmole's 1652 printed reproduction on p.350 is independently recorded by the British Library catalogue as copied from Harley 2407 f.16v; compare as a third, later witness, while keeping the main Sloane pair intact."
   },
   "bentick_transmission_claim": {
     "author": "Eoin Bentick",
@@ -121,5 +122,17 @@
     "notes": "Bentick discusses Robert Freelove's selection and recontextualisation; his published analysis remains attributed secondary scholarship pending independent image and textual collation.",
     "exact_five_pair_map": "not_yet_independently_collated",
     "source": "https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A"
-  }
+  },
+  "additional_witnesses": [
+    {
+      "id": "ashmole_tcb_1652_p350",
+      "type": "printed_reproduction",
+      "work": "Elias Ashmole, Theatrum Chemicum Britannicum (1652)",
+      "location": "p. 350",
+      "source_manuscript": "Harley MS 2407 f.16v",
+      "basis": "British Library catalogue provenance note states Ashmole copied the illustration from f.16v",
+      "status": "catalogue_attested",
+      "use": "Control witness for tracing the image's later reception; not a substitute for Sloane MS 1171 f.120r."
+    }
+  ]
 }
