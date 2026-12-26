@@ -68,7 +68,11 @@ def review_research_program(
                 if isinstance(event["payload"].get("outcome"), str)
                 and event["payload"]["outcome"]
             })
-            conflicting = len(outcomes) > 1
+            expected_outcome = criterion.get("outcome")
+            conflicting = len(outcomes) > 1 or (
+                expected_outcome is not None
+                and any(outcome != expected_outcome for outcome in outcomes)
+            )
             if conflicting:
                 conflict = {
                     "criterion_id": criterion["id"],
