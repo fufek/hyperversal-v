@@ -57,6 +57,8 @@ class ManuscriptPairComparison:
     right_manuscript_id: str
     left_witness_count: int
     right_witness_count: int
+    left_witness_ids: tuple[str, ...]
+    right_witness_ids: tuple[str, ...]
     label_set_jaccard: float
     candidate_matches: tuple[SymbolMatchCandidate, ...]
     chronology_relation: Literal[
@@ -255,6 +257,8 @@ class ManuscriptCorpus:
 
         return ManuscriptPairComparison(
             left_manuscript_id, right_manuscript_id, len(left), len(right),
+            tuple(item.witness_id for item in left),
+            tuple(item.witness_id for item in right),
             _label_set_jaccard(left, right), tuple(candidates), chronology, note,
         )
 
@@ -308,11 +312,7 @@ def store_corpus_comparison(
     existing = {item["record_id"] for item in graph.export()["records"]}
     if record_id in existing:
         raise ValueError(f"duplicate corpus comparison: {record_id}")
-    witness_ids = tuple(sorted({
-        witness_id
-        for match in comparison.candidate_matches
-        for witness_id in (match.left_witness_id, match.right_witness_id)
-    }))
+    witness_ids = tuple(sorted(set(comparison.left_witness_ids + comparison.right_witness_ids)))
     input_ids = tuple(f"historical-witness:{witness_id}" for witness_id in witness_ids)
     existing_inputs = existing.intersection(input_ids)
     if existing_inputs != set(input_ids):
