@@ -84,8 +84,9 @@ PYTHONPATH=. python deploy/grimoria/worker.py \
   run --task-id TASK-001
 ```
 
-The report is written atomically as JSON outside the repository. Its SHA-256
-digest is returned by the CLI. To submit, use a *different fresh* one-use agent
+The worker writes a JSON report and a human-readable Markdown summary outside
+the repository. Both files are written atomically and their SHA-256 digests are
+returned by the CLI. To submit, use a *different fresh* one-use agent
 token, a successful allow-listed GitHub Actions run on the exact pinned commit,
 and the report file:
 
@@ -113,7 +114,7 @@ must be obtained from the repository's approved Actions workflows; do not guess.
   clean tracked worktree before reading the commit tree.
 - File count, individual blob size, total bytes and report size are bounded.
 - Reports contain hashes and findings, not source file contents.
-- Submission binds the report SHA-256 into the evidence references and separately
+- Submission binds both the JSON report and Markdown summary SHA-256 into the evidence references and separately
   verifies the exact successful GitHub Actions run.
 - A successful CI run is provenance, not proof that the report's conclusions are
   correct. Independent review remains mandatory.
