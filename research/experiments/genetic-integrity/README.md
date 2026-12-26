@@ -17,6 +17,9 @@ corrupt the project's verified methodological identity or erase ancestry.
 - A SHA-256 fingerprint makes the exact genome metadata reproducibly identifiable.
 - `LineageLedger` is append-only in memory, rejects unknown parents and prevents
   replacing an existing project ID. Register parents before descendants.
+- `reproduce_generation` creates a validated batch of descendants. A parent can
+  appear in multiple pairings and create multiple children; the complete batch is
+  checked before registration, so a bad pairing does not leave a partial generation.
 
 ## Important limits
 
@@ -28,7 +31,8 @@ future work. The module handles metadata only and does not execute generated cod
 
 ## Generation protocol
 
-Register initial projects, reproduce a child from two registered parents,
-validate its scientific results independently, then register the child only
-after review. The child can later reproduce with another registered project.
-Keep rejected candidates and their fingerprints in experiment reports.
+Register initial projects, let each project participate in one or more pairings,
+and create a branching generation with `reproduce_generation`. Validate scientific
+results independently before treating any child as a successful research result.
+Registered descendants can participate in later generations. Keep rejected
+candidates and their fingerprints in experiment reports.
