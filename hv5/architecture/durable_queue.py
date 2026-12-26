@@ -48,7 +48,7 @@ class DurableMessageQueue:
                 connection.execute("PRAGMA journal_mode=WAL")
                 connection.execute("PRAGMA synchronous=FULL")
                 version = connection.execute("PRAGMA user_version").fetchone()[0]
-                if version not in (0, self._SCHEMA_VERSION):
+                if version not in (0, 1, self._SCHEMA_VERSION):
                     raise DurableQueueError("unsupported durable queue schema version")
                 connection.execute("""
                     CREATE TABLE IF NOT EXISTS messages (
@@ -303,11 +303,26 @@ class DurableMessageQueue:
                 raise DurableQueueError("receipt must be a DeliveryAcknowledgement")
             if receipt.acknowledged_at > now:
                 raise DurableQueueError("acknowledgement timestamp is in the future")
-            if self._verify_ack(
-                receipt.recipient,
-                acknowledgement_signing_bytes(receipt),
-                receipt.signature,
-            ) is not True:
+            if (
+                not isinstance(receipt.message_id, str) or not receipt.message_id.strip()
+                or not isinstance(receipt.recipient, str) or not receipt.recipient.strip()
+                or not isinstance(receipt.payload_sha256, str)
+                or len(receipt.payload_sha256) != 64
+                or any(char not in "0123456789abcdef" for char in receipt.payload_sha256)
+                or isinstance(receipt.acknowledged_at, bool)
+                or not isinstance(receipt.acknowledged_at, int)
+                or not isinstance(receipt.signature, bytes) or not receipt.signature
+            ):
+                raise DurableQueueError("malformed acknowledgement receipt")
+            try:
+                verified = self._verify_ack(
+                    receipt.recipient,
+                    acknowledgement_signing_bytes(receipt),
+                    receipt.signature,
+                ) is True
+            except Exception:
+                verified = False
+            if not verified:
                 raise DurableQueueError("acknowledgement signature verification failed")
             with closing(self._connect()) as connection:
                 connection.execute("BEGIN IMMEDIATE")
