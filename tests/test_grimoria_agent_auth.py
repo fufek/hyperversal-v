@@ -183,6 +183,8 @@ def test_github_actions_verifier_checks_repository_workflow_conclusion_and_sha()
         "status": "completed",
         "conclusion": "success",
         "head_sha": SHA,
+        "event": "push",
+        "head_repository": {"full_name": "fufek/hyperversal-v"},
         "repository": {"full_name": "fufek/hyperversal-v"},
         "html_url": "https://github.com/fufek/hyperversal-v/actions/runs/987",
     }
@@ -205,6 +207,10 @@ def test_github_actions_verifier_checks_repository_workflow_conclusion_and_sha()
     assert requests[0][0].full_url.endswith("/repos/fufek/hyperversal-v/actions/runs/987")
     assert requests[0][0].headers["Authorization"] == "Bearer read-only-test-token"
 
+    payload["event"] = "pull_request"
+    with pytest.raises(EvidenceVerificationError, match="push CI"):
+        verifier.verify_run(run_id=987, repository="fufek/hyperversal-v", expected_commit=SHA)
+    payload["event"] = "push"
     payload["workflow_id"] = 88
     with pytest.raises(EvidenceVerificationError, match="not approved"):
         verifier.verify_run(run_id=987, repository="fufek/hyperversal-v", expected_commit=SHA)
