@@ -14,7 +14,7 @@ from typing import Any, Mapping
 
 _NODE_ID = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._:-]{2,127}$")
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
-_VERSION = re.compile(r"^[0-9]+\\.[0-9]+(?:\\.[0-9]+)?$")
+_VERSION = re.compile(r"^[0-9]+\.[0-9]+(?:\.[0-9]+)?$")
 
 
 class NodeOperationalState(str, Enum):
@@ -103,7 +103,10 @@ class NodeManifest:
         if len(set(self.capabilities)) != len(self.capabilities):
             raise ValueError("capabilities must not contain duplicates")
         if self.operational_state != NodeOperationalState.STOPPED or self.trust_state != NodeTrustState.QUARANTINED:
-            raise ValueError("new node manifests must default to STOPPED and QUARANTINED")
+        if not isinstance(self.resource_ceiling, ResourceBudget):
+            raise ValueError("resource_ceiling must be a ResourceBudget")
+        if not isinstance(self.operational_state, NodeOperationalState) or not isinstance(self.trust_state, NodeTrustState):
+            raise ValueError("node states must use their declared enum types")
         if not _VERSION.fullmatch(self.schema_version):
             raise ValueError("unsupported schema_version format")
 
