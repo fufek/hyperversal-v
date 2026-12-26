@@ -142,3 +142,31 @@ experimental validation.
 
 This is a schema and methodology profile only: it does not add biological
 findings, automate PubMed ingestion, or claim experimental results.
+
+
+## Shared ResearchFinding model and domain extensions
+
+The shared Python model in `hv5/grimoria_findings.py` now carries a domain-neutral
+provenance and epistemic layer plus three explicit extension fields:
+
+- `domain`: `general`, `manuscript_studies`, or `molecular_biology`;
+- `evidence_kind`: source/literature/catalogue claim, database annotation,
+  human observation, experimental observation, computational prediction,
+  negative result, hypothesis, or method description;
+- `evidence_level`: unassessed, reported, single observation, orthogonally
+  validated, independently replicated, or systematic synthesis;
+- `domain_evidence`: a structured domain-specific payload.
+
+The extension is backward compatible: existing findings default to the general
+domain and unassessed evidence. Domain payload validation is in
+`hv5/grimoria_domain_evidence.py`. Manuscript observations require witness,
+locator and feature type. Molecular experimental results require target,
+organism, sample/dataset, assay, condition, replicate metadata and controls;
+negative results additionally require a detection limit. Computational
+predictions require algorithm and reference versions and remain explicitly
+separate from experimental observations.
+
+The current model validates record structure, not biological truth or the
+comparability of two experiments. Expression-result comparison, normalization
+compatibility, effect-size harmonization, and cross-study relation rules remain
+separate next-stage work. No biological findings are fabricated or imported.
