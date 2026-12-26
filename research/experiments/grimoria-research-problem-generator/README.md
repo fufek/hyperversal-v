@@ -111,12 +111,15 @@ The CI workflow uploads the generated report as a temporary artifact. No
 SQLite writes, data migration, or modification of legacy CSV rows occurs.
 
 
-## Current validation checkpoint
+## Current validation checkpoint (2026-12-26)
 
-The first PR CI run before adding the legacy adapter passed 182 tests and 4
-subtests on Python 3.13; the full matrix reported success. The adapter-specific
-workflow is being rerun against the final branch head so its checkout cannot
-race later commits. No generated report is treated as accepted research data.
+The current branch head passed Python CI on Python 3.10, 3.11, 3.12 and 3.13:
+206 tests passed and 4 subtests passed. The adapter-specific workflow also
+passed and its dry-run reported 24 sources, 24 findings and 0 relations for
+the actual legacy register. The zero-relations result is expected because
+the register contains no curated shared assertion keys; it is not a failure.
+The controlled biology comparator tests are included in that workflow.
+No generated report or synthetic fixture is treated as accepted research data.
 
 
 ## Atomized comparative observations: Harley f.16v / Ashmole p.350
