@@ -30,7 +30,10 @@ def verify(bundle, expected_repo):
     if not isinstance(m["workflow_id"], int) or m["workflow_id"] < 1:
         raise ValueError("invalid workflow ID")
     sha = m["commit_sha"]
-    if len(sha) != 40 or any(c not in "0123456789abcdef" for c in sha):
+    # Git repositories may use either SHA-1 (40 hex) or SHA-256 (64 hex).
+    if not isinstance(sha, str) or len(sha) not in (40, 64) or any(
+        c not in "0123456789abcdef" for c in sha
+    ):
         raise ValueError("invalid commit SHA")
     if m["conclusion"] != "success":
         raise ValueError("unsuccessful workflow")
