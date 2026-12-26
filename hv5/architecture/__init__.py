@@ -1,6 +1,7 @@
 """Executable HTA-1 architecture contracts and constitutional primitives."""
 
 from .audit import AuditIntegrityError, HashChainAuditLog
+from .archive import ArchiveError, ArchiveIntegrityError, ArchiveReceipt, ArchivedItem, CivilizationalArchive
 from .contracts import (
     ApprovalRecord, NodeManifest, NodeOperationalState, NodeTrustState,
     OperationRequest, PolicyDecision, PolicyOutcome, ResearchArtifact, ResourceBudget,
@@ -21,7 +22,8 @@ from .variation import (
 )
 
 __all__ = [
-    "ApprovalRecord", "AuditIntegrityError", "EvidenceIntegrityError",
+    "ApprovalRecord", "ArchiveError", "ArchiveIntegrityError", "ArchiveReceipt",
+    "ArchivedItem", "CivilizationalArchive", "AuditIntegrityError", "EvidenceIntegrityError",
     "HashChainAuditLog", "ImmutableEvidenceStore", "NodeManifest",
     "NodeActivationError", "NodeAuditError", "NodeLifecycleController",
     "NodeOperationalState", "NodeRuntimeSnapshot", "NodeTrustState", "OperationRequest",
