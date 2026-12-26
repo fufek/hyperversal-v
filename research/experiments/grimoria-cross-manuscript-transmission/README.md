@@ -105,5 +105,38 @@ https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-
 - **Not yet independently verified:** Sloane f.120r image; direct visual comparison; exact full five-diagram mapping; text/page-layout collation across each pair.
 - **No conclusion yet:** direct copying versus common exemplar versus independent reuse for the Sloane pair. Bentick's published case for the Egerton copies remains attributed to Bentick pending our own collation.
 
+## Expanded source collation: priority pair and five-diagram claim (2026-12-26)
+
+### Harley 2407 f.16v / Sloane 1171 f.120r
+
+The British Library Harley 2407 catalogue explicitly states that many of its diagrams are copied in Sloane MS 1171, including this folio pair. It describes Harley f.16v as a full-page drawing of a spirit, sun, man, woman and toad. It also records that Ashmole copied the Harley f.16v illustration into *Theatrum chemicum britannicum* (1652), p.350. Thus the research comparison has three witnesses to pursue:
+- Harley 2407 f.16v (digitised; IIIF manifest below)
+- Sloane 1171 f.120r (catalogue correspondence confirmed; digitised image not yet located)
+- Ashmole 1652, p.350 (printed reproduction; secondary witness)
+
+Harley IIIF manifest:
+https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001
+
+The Sloane catalogue search record confirms a sixteenth-century, 122-folio illustrated alchemical collection, but the catalogue results located in this audit do not expose an IIIF/digitised-content link. This is not proof that no surrogate exists elsewhere. Do not infer the image from the folio description or replace it with a different manuscript.
+
+### Bentick's five Harley–Egerton diagrams: what is and is not enumerated
+
+Bentick explicitly states that Egerton 845 copies five diagrams from Harley 2407 and that these are unique to the two manuscripts. He gives one precise diagram pair in the chapter text: **Harley 2407 f.57r → Egerton 845 f.21v**. His discussion describes the Egerton image's concentric planetary arrangement, the Robert Freelove name-scroll, green pigment, and the same hand as earlier diagrams. He also describes a man and woman in an alchemical flask with a toad, snake and eagle among the copied imagery.
+
+The British Library catalogue independently gives only grouped ranges: Harley ff.55r–57r ↔ Egerton ff.21r–21v, and Harley ff.57v/68r ↔ Egerton ff.15v–16r. Those grouped ranges cannot be expanded into five exact one-to-one pairs without inspecting the folios. We therefore record one exact pair and the remaining candidate folio groups as **unresolved**, rather than fabricate a five-row mapping.
+
+Candidate collation inventory:
+1. Harley f.57r ↔ Egerton f.21v — exact pair stated by Bentick; high-priority visual/textual comparison.
+2. Harley ff.55r–57r ↔ Egerton ff.21r–21v — catalogue-attested range; individual diagram mapping within this range remains to be verified.
+3. Harley f.57v ↔ Egerton ff.15r–16r — candidate from catalogue grouped range; exact Egerton folio not yet established.
+4. Harley f.68r ↔ Egerton ff.15r–16r — candidate from catalogue grouped range; exact Egerton folio not yet established.
+5. Fifth diagram in Bentick's count — individual folio pairing not isolated from the accessible prose/catalogue evidence yet; must be identified from the manuscript images and full chapter context before assigning a pair.
+
+This is a worklist, not a claim that items 2–5 are four confirmed independent pairs. The five-diagram count is Bentick's scholarly statement; only the f.57r/f.21v pairing is individually explicit in the text retrieved during this audit.
+
+### Research implications
+
+The first comparison should include the Ashmole printed witness as a control. For Harley/Sloane, catalogue correspondence is confirmed but visual comparison is blocked pending a verified Sloane image. For Harley/Egerton, the f.57r/f.21v case can be tested first, while the other pairings remain provisional. In all cases, compare distinctive shared errors/details, image-text adjacency, page layout, hands, pigment and codex structure; visual resemblance alone does not establish a copying direction.
+
 ## Current status
 The schema and catalogue-attested seed correspondences are recorded. Target images have not yet been independently compared in this experiment. Catalogue evidence is not presented as a new discovery.
