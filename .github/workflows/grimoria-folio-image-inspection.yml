@@ -92,7 +92,7 @@ jobs:
           target = matches[0]
           if not target["service"] or not str(target["service"]).startswith("https://"):
               raise SystemExit(f"f.57r canvas has no HTTPS IIIF Image API service: {target}")
-          report = {"manifest_url":url,"manifest_bytes":p.stat().st_size,"manifest_type":data.get("type",data.get("@type")),"canvas_count":len(canvases),"target_folio":target,"inspection_scope":"canvas mapping and image metadata; no iconographic interpretation"}
+          report = {"manifest_url":"https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001","manifest_bytes":p.stat().st_size,"manifest_type":data.get("type",data.get("@type")),"canvas_count":len(canvases),"target_folio":target,"inspection_scope":"canvas mapping and image metadata; no iconographic interpretation"}
           Path("artifacts/harley-ms-2407-f57r-resolution.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(report,ensure_ascii=False,indent=2))
           PY
