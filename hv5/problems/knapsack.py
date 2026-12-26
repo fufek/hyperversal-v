@@ -21,8 +21,8 @@ class Knapsack:
             raise ValueError("weights and values must have equal length")
         if self.capacity < 0 or any(weight < 0 for weight in self.weights):
             raise ValueError("capacity and weights must be non-negative")
-        if any(value < 0 for value in self.values):
-            raise ValueError("values must be non-negative")
+        if any(isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)) or value < 0 for value in self.values):
+            raise ValueError("values must be finite non-negative numbers")
 
     def evaluate(self, candidate: Sequence[int]) -> Evaluation:
         if len(candidate) != len(self.weights) or any(bit not in (0, 1) for bit in candidate):
