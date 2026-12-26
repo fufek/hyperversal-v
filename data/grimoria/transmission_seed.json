@@ -157,15 +157,16 @@
     "No British Library imaging order has been placed; the project cannot request or pay for the image on the user's behalf.",
     "Ashmole p.350 has been retrieved and visually identified in the Internet Archive PDF as PDF page 374 (zero-based index 373); the printed page number 350 and inscription 'Spiritus, Anima, Corpus' are visible. This verifies the printed witness page identity, but not yet a visual match against Harley f.16v.",
     "Harley f.16v and Ashmole 1652 p.350 have now both been retrieved and visually inspected. Their compositional relationship is recorded as a human visual comparison; this does not independently establish direction of copying.",
-    "No direct comparison with Sloane MS 1171 f.120r is possible until that exact recto image is obtained."
+    "No direct comparison with Sloane MS 1171 f.120r is possible until that exact recto image is obtained.",
+    "The legacy BL Illuminated Manuscripts pointer MSID=1217 redirects to a generic collection page and has no Wayback CDX snapshots in the probe; it does not provide the Sloane 1171 f.120r image."
   ],
   "priority_pair": {
     "correspondence_id": "h16v_s120r",
     "priority": 1,
     "harley_catalogue_description": "Full-page alchemical drawing of a spirit, sun, man, woman and toad.",
     "harley_iiif_manifest": "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001",
-    "sloane_access_audit": "British Library catalogue confirms Sloane 1171 is a sixteenth-century illustrated alchemical collection of 122 folios and explicitly pairs Harley 2407 f.16v with Sloane 1171 f.120r. The catalogue search records located in this audit did not expose a digitised-content/IIIF link. A further lead was found in the Sloane Lab overview: it points to the legacy BL Catalogue of Illuminated Manuscripts record MSID=1217 for Sloane 1171. Whether that legacy record still resolves and whether it includes f.120r remains to be tested.",
-    "sloane_image_status": "f120r_not_located_f120v_public_derivative_found",
+    "sloane_access_audit": "British Library catalogue confirms Sloane 1171 is a sixteenth-century illustrated alchemical collection of 122 folios and explicitly pairs Harley 2407 f.16v with Sloane 1171 f.120r. The catalogue search records located in this audit did not expose a digitised-content/IIIF link. A further lead was found in the Sloane Lab overview: it points to the legacy BL Catalogue of Illuminated Manuscripts record MSID=1217 for Sloane 1171. Whether that legacy record still resolves and whether it includes f.120r remains to be tested. The Sloane Lab legacy pointer MSID=1217 was tested in GitHub Actions: it redirects to the generic https://www.bl.uk/collection?MSID=1217 page, which contains no Sloane 1171 or folio 120r/120v identifiers. Wayback CDX returned no snapshots for that exact legacy URL. This closes that specific lead, not the possibility of another existing surrogate.",
+    "sloane_image_status": "f120r_not_located; legacy_MSID_1217_pointer_redirects_to_generic_BL_collection_page; f120v_public_derivative_found",
     "comparison_status": "blocked_pending_verified_sloane_image",
     "auxiliary_control": "British Library catalogue states Elias Ashmole copied Harley 2407 f.16v into Theatrum chemicum britannicum (1652), p.350. Use as a third, later witness, not a substitute for Sloane f.120r.",
     "sloane_f120v_lead": {
@@ -199,7 +200,23 @@
       "statement": "The Sloane Lab overview states that the British Library Catalogue of Illuminated Manuscripts contains images and basic data for most Sloane Renaissance manuscripts, and cites the legacy record URL record.asp?MSID=1217 for Sloane MS 1171.",
       "legacy_record_url": "https://www.bl.uk/catalogues/illuminatedmanuscripts/record.asp?MSID=1217",
       "status": "catalogue_pointer_found; endpoint_and_folio_coverage_unverified",
-      "limitation": "The pointer does not itself establish that f.120r is digitised or exposed as a downloadable image. A runner probe is being added to inspect the legacy record and any archived version."
+      "limitation": "The pointer does not itself establish that f.120r is digitised or exposed as a downloadable image. A runner probe is being added to inspect the legacy record and any archived version.",
+      "probe": {
+        "run_id": 51999799544,
+        "artifact_id": 17931687322,
+        "artifact_url": "https://api.github.com/repos/fufek/hyperversal-v/actions/artifacts/17931687322",
+        "requested_url": "https://www.bl.uk/catalogues/illuminatedmanuscripts/record.asp?MSID=1217",
+        "http_status": 200,
+        "final_url": "https://www.bl.uk/collection?MSID=1217",
+        "page_title": "British Library collections - The British Library",
+        "contains_sloane_1171": false,
+        "contains_120r": false,
+        "contains_120v": false,
+        "wayback_cdx_http_status": 200,
+        "wayback_snapshots": 0,
+        "status": "legacy_pointer_redirects_to_generic_collection_page_no_historical_snapshot_found",
+        "interpretation": "The old MSID=1217 pointer no longer resolves to a record page in the current BL site. It did not expose a folio image or metadata."
+      }
     }
   },
   "bentick_transmission_claim": {
