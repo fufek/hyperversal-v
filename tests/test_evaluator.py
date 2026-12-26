@@ -83,6 +83,23 @@ def test_rejects_nested_protected_keys_inside_added_value():
     assert any("permissions" in path for path in report.changed_paths)
 
 
+def test_rejects_removing_ancestor_that_contains_protected_fields():
+    baseline = {
+        "strategy": {
+            "iterations": 10,
+            "nested": {"policy": {"version": "v1"}},
+        }
+    }
+    candidate = {}
+    report = evaluate(
+        baseline, candidate, paths=("/strategy",),
+        policy=make_policy(allowed_paths=("/strategy",)),
+    )
+    assert report.outcome == "REJECT"
+    assert any("policy" in path for path in report.changed_paths)
+    assert not next(c for c in report.checks if c.check_id == "authority_invariants").passed
+
+
 def test_requires_and_verifies_evidence():
     baseline = {"strategy": {"iterations": 10}}
     candidate = {"strategy": {"iterations": 8}}
