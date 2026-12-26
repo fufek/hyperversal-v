@@ -144,7 +144,7 @@ def _https_url(value: str) -> None:
 
 
 def _tokens(value: str) -> tuple[str, ...]:
-    return tuple(sorted(set(re.findall(r"[^\\W_]+", value.casefold(), flags=re.UNICODE))))
+    return tuple(sorted(set(re.findall(r"[^\W_]+", value.casefold(), flags=re.UNICODE))))
 
 
 class ManuscriptSourceCatalog:
@@ -306,6 +306,7 @@ def load_catalog_json(path: str | Path) -> ManuscriptSourceCatalog:
     catalog = ManuscriptSourceCatalog()
     for raw in payload["sources"]:
         resources = tuple(SourceResource(**item) for item in raw.pop("resources"))
+        raw["languages"] = tuple(raw["languages"])
         catalog.add_source(ManuscriptSource(**raw, resources=resources))
     for raw in payload.get("interpretations", []):
         catalog.add_interpretation(SymbolInterpretation(**raw))
