@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,10 @@ class MarketEngineError(ValueError):
     """Invalid market registration, planning, or dispatch operation."""
 
 
+_DISPATCH_LOCKS = {}
+_DISPATCH_LOCKS_GUARD = threading.Lock()
+
+
 class GrimoriaMarketEngine:
     def __init__(self, database: str | Path, *, heartbeat_ttl: int = 300) -> None:
         if isinstance(heartbeat_ttl, bool) or not isinstance(heartbeat_ttl, int) or heartbeat_ttl < 30:
@@ -29,6 +34,8 @@ class GrimoriaMarketEngine:
         if self.database != ":memory:":
             Path(self.database).parent.mkdir(parents=True, exist_ok=True)
         self.exchange = GrimoriaServiceExchange(self.database)
+        with _DISPATCH_LOCKS_GUARD:
+            self._dispatch_lock = _DISPATCH_LOCKS.setdefault(self.database, threading.RLock())
         self._initialize()
 
     def _connect(self) -> sqlite3.Connection:
@@ -204,6 +211,14 @@ class GrimoriaMarketEngine:
     def dispatch(self, *, order_id: str, agent_id: str,
                  confirm_dispatch: bool = False, now: int | None = None) -> dict[str, Any]:
         """Accept one matching offer only after explicit caller opt-in."""
+        with self._dispatch_lock:
+            return self._dispatch_locked(
+                order_id=order_id, agent_id=agent_id,
+                confirm_dispatch=confirm_dispatch, now=now,
+            )
+
+    def _dispatch_locked(self, *, order_id: str, agent_id: str,
+                         confirm_dispatch: bool, now: int | None) -> dict[str, Any]:
         if confirm_dispatch is not True:
             raise MarketEngineError("dispatch requires confirm_dispatch=True")
         plan = next((p for p in self.plan(now=now) if p["order_id"] == order_id), None)
