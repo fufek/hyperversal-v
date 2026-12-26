@@ -17,6 +17,8 @@ dev = ["pytest>=7.4"]
 
 [project.scripts]
 hv5 = "hv5.__main__:main"
+hv5-grimoria = "hv5.grimoria:main"
+hv5-grimoria-knowledge = "hv5.grimoria_knowledge:main"
 
 [tool.setuptools.packages.find]
 include = ["hv5*"]
