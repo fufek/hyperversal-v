@@ -114,14 +114,12 @@ def test_curator_cannot_attach_unrelated_source_id():
 def test_duplicate_witness_and_missing_comparison_inputs_rejected():
     graph = SymbolicDataGraph()
     a = witness("w1", "m1", "src1", "☽", "lunar correspondence")
+    from hv5.grimoria_manuscript_comparison import WitnessComparison
+    missing = WitnessComparison(
+        "w1", "w2", 0.0, 0.0, 0.0, False, False, ("no_simple_overlap_signal",)
+    )
     with pytest.raises(ValueError, match="both witness"):
-        add_comparison_candidate(
-            graph,
-            type("Comparison", (), {
-                "left_witness_id": "w1", "right_witness_id": "w2",
-            })(),
-            experiment_id="exp",
-        )
+        add_comparison_candidate(graph, missing, experiment_id="exp")
     ingest_symbol_witness(graph, a, experiment_id="exp")
     with pytest.raises(ValueError, match="duplicate"):
         ingest_symbol_witness(graph, a, experiment_id="exp")
