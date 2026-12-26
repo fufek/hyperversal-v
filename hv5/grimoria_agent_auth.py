@@ -353,8 +353,11 @@ class AuthenticatedGrimoriaAgentEconomy:
 
     def submit_for_review(
         self, *, token: str, submission_id: str, task_id: str, ci_run_id: int,
+        report_sha256: str | None = None,
     ) -> VerifiedCIRun:
         principal = self.authenticator.verify(token, required_role="agent")
+        if report_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", report_sha256):
+            raise EvidenceVerificationError("report_sha256 must be a lowercase SHA-256 digest")
         with self.economy._connect() as db:
             assignment = db.execute(
                 "SELECT agent_id FROM economy_assignments WHERE task_id = ?", (task_id,)
@@ -377,6 +380,7 @@ class AuthenticatedGrimoriaAgentEconomy:
                 f"commit:{ci.head_sha}",
                 f"github-actions:{ci.repository}/runs/{ci.run_id}",
                 f"workflow:{ci.workflow_id}",
+                *([f"report-sha256:{report_sha256}"] if report_sha256 else []),
             ],
         )
         return ci
