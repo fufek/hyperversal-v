@@ -3,6 +3,11 @@
 A reproducible research engine with bounded evolutionary optimization and a
 review-gated GitHub automation path.
 
+
+## Project documentation
+
+Start here for the complete project overview: [Project Dossier](docs/PROJECT_DOSSIER.md). Operational setup and experiment procedures are in [Operations Runbook](docs/OPERATIONS_RUNBOOK.md); autonomy boundaries, STOP behavior, permissions, and replication policy are in [Security and Governance](docs/SECURITY_GOVERNANCE.md). The dated implementation/CI/PR audit is in [Project Status](docs/PROJECT_STATUS.md).
+
 ## Current capabilities
 
 - Typed research contracts, deterministic reference problems, and bounded scheduling.
