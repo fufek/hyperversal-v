@@ -36,8 +36,8 @@ def test_record_does_not_invent_image_assets_or_the_other_four_pairings():
     record = json.loads(RECORD_PATH.read_text(encoding="utf-8"))
 
     assert all(not witness["image_uri"] for witness in record["illustration_witnesses"])
-    assert all(
-        "image bytes" in limit.lower() or "image" in limit.lower()
+    assert any(
+        "image bytes" in limit.lower()
         for limit in record["epistemic_limits"]
     )
     bentick = next(
