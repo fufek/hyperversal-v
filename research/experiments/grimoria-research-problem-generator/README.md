@@ -166,7 +166,15 @@ negative results additionally require a detection limit. Computational
 predictions require algorithm and reference versions and remain explicitly
 separate from experimental observations.
 
-The current model validates record structure, not biological truth or the
-comparability of two experiments. Expression-result comparison, normalization
-compatibility, effect-size harmonization, and cross-study relation rules remain
-separate next-stage work. No biological findings are fabricated or imported.
+The current model validates record structure, not biological truth. The first
+controlled comparison layer is implemented in `hv5/grimoria_bio_comparator.py`.
+It classifies prediction-versus-experiment, scope mismatch, assay differences,
+measurement incompatibility, insufficient context, and directional agreement
+or contradiction candidates. It requires explicit target, organism, tissue,
+condition, assay, normalization, reference version and effect direction.
+Candidate relations are not claims of truth, independent replication, or
+causation. Missing context causes abstention. Negative results are not
+converted into directional comparisons without a dedicated detection-limit
+interpretation. The synthetic examples live only in
+`tests/test_grimoria_bio_comparator.py`; they are not added to the research
+register or treated as scientific evidence.
