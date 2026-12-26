@@ -87,6 +87,12 @@ def test_rejects_duplicate_team_and_malformed_evidence():
     with pytest.raises(ResearchProgramError, match="SHA-256"):
         coordinate([bad])
 
+def test_rejects_non_string_outcome_without_type_error():
+    bad = assessment("team-a", "lab-a")
+    bad["outcome"] = ["supports"]
+    with pytest.raises(ResearchProgramError, match="unsupported outcome"):
+        coordinate([bad])
+
 def test_requires_host_verifier_and_minimum_two_domains():
     with pytest.raises(ResearchProgramError, match="host-owned"):
         coordinate_research_teams(
