@@ -99,6 +99,25 @@ def test_variation_cannot_introduce_protected_keys_inside_values():
         )
 
 
+def test_cannot_remove_or_replace_ancestor_containing_protected_fields():
+    baseline = {
+        "strategy": {
+            "iterations": 10,
+            "nested": {"policy": {"version": "v1"}},
+        }
+    }
+    remove_item = proposal(baseline, [VariationChange("remove", "/strategy")])
+    replace_item = proposal(
+        baseline, [VariationChange("replace", "/strategy", {"iterations": 8})]
+    )
+    for item in (remove_item, replace_item):
+        with pytest.raises(VariationError, match="nested protected"):
+            apply_proposal(
+                baseline, baseline_version="v1", proposal=item,
+                allowed_paths=("/strategy",),
+            )
+
+
 def test_host_allowlist_is_required_and_enforced():
     baseline = {"strategy": {"iterations": 10}, "limits": {"cpu": 5}}
     item = proposal(baseline, [VariationChange("replace", "/limits/cpu", 3)])
