@@ -13,10 +13,28 @@ from typing import Any, Mapping
 
 _SAFE_SEGMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
 _ALLOWED_OPERATIONS = frozenset({"add", "replace", "remove"})
+# Reserved at every depth: data variation must never mutate authority-bearing
+# configuration, even if a caller accidentally includes it in an allowlist.
+_PROTECTED_SEGMENTS = frozenset({
+    "approval", "approvals", "authorization", "budget", "capabilities",
+    "governance", "identity", "owner", "permissions", "policy",
+    "resource-ceiling", "resource_ceiling", "secrets", "security", "trust",
+})
 
 
 class VariationError(ValueError):
     """A variation proposal violates the data-only variation contract."""
+
+
+def _path_segments(path: str) -> tuple[str, ...]:
+    if not isinstance(path, str) or not path.startswith("/") or path == "/":
+        raise VariationError("path must be a non-root JSON pointer")
+    segments = tuple(path[1:].split("/"))
+    if any(not _SAFE_SEGMENT.fullmatch(segment) for segment in segments):
+        raise VariationError("path contains an unsafe or unsupported segment")
+    if any(segment.lower() in _PROTECTED_SEGMENTS for segment in segments):
+        raise VariationError("path targets a protected authority-bearing configuration field")
+    return segments
 
 
 def _validate_json(value: Any, *, depth: int = 0) -> None:
@@ -69,11 +87,7 @@ class VariationChange:
     def __post_init__(self) -> None:
         if self.operation not in _ALLOWED_OPERATIONS:
             raise VariationError("operation must be add, replace, or remove")
-        if not isinstance(self.path, str) or not self.path.startswith("/") or self.path == "/":
-            raise VariationError("path must be a non-root JSON pointer")
-        segments = self.path[1:].split("/")
-        if any(not _SAFE_SEGMENT.fullmatch(segment) for segment in segments):
-            raise VariationError("path contains an unsafe or unsupported segment")
+        _path_segments(self.path)
         if self.operation == "remove" and self.value is not None:
             raise VariationError("remove operations cannot carry a value")
         if self.operation != "remove":
@@ -144,7 +158,7 @@ class VariationComparison:
 
 
 def _parent_and_key(document: dict[str, Any], path: str) -> tuple[dict[str, Any], str]:
-    segments = path[1:].split("/")
+    segments = _path_segments(path)
     current: Any = document
     for segment in segments[:-1]:
         if not isinstance(current, dict) or segment not in current:
@@ -160,13 +174,29 @@ def apply_proposal(
     *,
     baseline_version: str,
     proposal: VariationProposal,
+    allowed_paths: tuple[str, ...],
 ) -> dict[str, Any]:
-    """Apply data-only changes to a copy; reject stale or mismatched baselines."""
+    """Apply changes only under a host-supplied allowlist; fail closed otherwise.
+
+    The allowlist must be constructed by a trusted host component, not by the
+    proposal generator. Entries authorize an exact object path and descendants.
+    Reserved authority-bearing path segments are always rejected.
+    """
+    if not isinstance(allowed_paths, tuple) or not allowed_paths:
+        raise VariationError("a non-empty host-supplied allowed_paths tuple is required")
+    normalized_allowlist = tuple("/" + "/".join(_path_segments(path)) for path in allowed_paths)
     if not isinstance(baseline_version, str) or not baseline_version.strip():
         raise VariationError("baseline_version must be non-empty")
     actual_digest = configuration_digest(baseline)
     if baseline_version != proposal.baseline_version or actual_digest != proposal.baseline_digest:
         raise VariationError("proposal baseline version or digest does not match")
+    for change in proposal.changes:
+        _path_segments(change.path)
+        if not any(
+            change.path == allowed or change.path.startswith(allowed + "/")
+            for allowed in normalized_allowlist
+        ):
+            raise VariationError(f"path is outside the host allowlist: {change.path}")
     candidate = json.loads(_canonical(dict(baseline)).decode("utf-8"))
     for change in proposal.changes:
         parent, key = _parent_and_key(candidate, change.path)
