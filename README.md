@@ -121,3 +121,15 @@ hv5-philosophical-critique --self-test \
 ```
 
 These are question-generating frameworks, not impersonations of historical philosophers or automated verdicts. In particular, the Freudian-inspired lens is not clinical and must not diagnose people or infer private unconscious motives. A question is not a finding; every suspected flaw requires evidence and review. See [Philosophical Adversarial Review](docs/PHILOSOPHICAL_CRITIQUE.md).
+
+
+## Licensing
+
+HYPERVERSAL V is offered under a choice of three alternative licenses: **MIT**, **GNU GPL v3.0 only**, or **Apache License 2.0**. For a component covered by this offer, recipients may choose one license and must comply with its terms; the licenses are not combined.
+
+- [MIT License](LICENSE-MIT)
+- [GNU General Public License v3.0 only](LICENSE-GPL-3.0)
+- [Apache License 2.0](LICENSE-APACHE-2.0)
+- [License selection and third-party notices](LICENSE)
+
+SPDX expression: `MIT OR GPL-3.0-only OR Apache-2.0`. Third-party components remain under their respective licenses. See the relevant notices before redistributing bundled or incorporated third-party material.
