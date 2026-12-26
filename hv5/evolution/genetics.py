@@ -129,6 +129,48 @@ def reproduce(
     )
 
 
+def reproduce_generation(
+    ledger: "LineageLedger",
+    pairings: tuple[tuple[str, str, str], ...],
+    *,
+    mutations_by_child: Mapping[str, Mapping[str, str]] | None = None,
+) -> tuple[Genome, ...]:
+    """Create and register a batch of descendants from registered parents.
+
+    A project may appear in multiple pairings and therefore create multiple
+    descendants. The full batch is validated before any child is registered,
+    preventing partial generation commits on ordinary validation failures.
+    """
+    if not isinstance(ledger, LineageLedger):
+        raise ValueError("ledger must be a LineageLedger")
+    if not isinstance(pairings, tuple) or not pairings:
+        raise ValueError("pairings must be a non-empty tuple")
+    if mutations_by_child is not None and not isinstance(mutations_by_child, Mapping):
+        raise ValueError("mutations_by_child must be a mapping")
+
+    child_ids: list[str] = []
+    children: list[Genome] = []
+    for pairing in pairings:
+        if not isinstance(pairing, tuple) or len(pairing) != 3:
+            raise ValueError("each pairing must be (left_id, right_id, child_id)")
+        left_id, right_id, child_id = pairing
+        if not ledger.contains(left_id) or not ledger.contains(right_id):
+            raise ValueError("all parents must already be registered")
+        if child_id in child_ids or ledger.contains(child_id):
+            raise ValueError(f"duplicate or existing child ID: {child_id}")
+        child_ids.append(child_id)
+        mutations = (mutations_by_child or {}).get(child_id)
+        children.append(reproduce(
+            ledger.get(left_id), ledger.get(right_id), child_id,
+            mutations=mutations,
+        ))
+
+    # All children are constructed and validated before the ledger is changed.
+    for child in children:
+        ledger.register(child)
+    return tuple(children)
+
+
 class LineageLedger:
     """Append-only in-memory ancestry ledger; persist snapshots externally."""
 
@@ -144,6 +186,9 @@ class LineageLedger:
         if missing:
             raise ValueError(f"unknown parent(s): {', '.join(missing)}")
         self._genomes[genome.project_id] = genome
+
+    def contains(self, project_id: str) -> bool:
+        return project_id in self._genomes
 
     def get(self, project_id: str) -> Genome:
         return self._genomes[project_id]
