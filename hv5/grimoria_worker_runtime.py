@@ -138,7 +138,7 @@ class GrimoriaWorkerRuntime:
             if os.path.exists(temporary):
                 os.unlink(temporary)
         return {
-            "task_id": task["task_id"], "agent_id": self._agent_id_from_token_context(),
+            "task_id": task["task_id"],
             "repository": repository, "commit": head, "report_path": str(destination),
             "report_sha256": digest, "files_analyzed": report["summary"]["files_analyzed"],
             "status": "report_created_pending_ci_and_review",
@@ -182,12 +182,6 @@ class GrimoriaWorkerRuntime:
             "report_sha256": digest, "ci_run_id": ci.run_id,
             "ci_url": ci.html_url, "status": "submitted_for_independent_review",
         }
-
-    def _agent_id_from_token_context(self) -> str:
-        # The authenticated inbox call has already verified the token. The
-        # service intentionally does not expose identity through caller input.
-        # Report omits actor identity rather than decoding an untrusted token.
-        return "authenticated_agent"
 
     def _python_static_review(self, task: dict[str, str], *, max_files: int) -> dict[str, Any]:
         import ast
