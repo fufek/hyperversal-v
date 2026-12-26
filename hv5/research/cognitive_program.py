@@ -18,7 +18,8 @@ def _nonempty(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 def _positive_number(value: Any) -> bool:
-    return (isinstance(value, (int, float)) and not isinstance(value, bool)\n            and isfinite(value) and value > 0)
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and isfinite(value) and value > 0)
 
 def _validate_program(program: Any) -> dict[str, Any]:
     if not isinstance(program, dict):
