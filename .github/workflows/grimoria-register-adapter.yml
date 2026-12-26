@@ -17,6 +17,8 @@ jobs:
   adapter-dry-run:
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git for the repository object format
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
           # Checkout the branch name; checkout@v4 treats a bare commit SHA as a ref name here.
