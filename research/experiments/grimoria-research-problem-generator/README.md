@@ -109,3 +109,11 @@ python -m hv5.grimoria_register_adapter_cli \\
 
 The CI workflow uploads the generated report as a temporary artifact. No
 SQLite writes, data migration, or modification of legacy CSV rows occurs.
+
+
+## Current validation checkpoint
+
+The first PR CI run before adding the legacy adapter passed 182 tests and 4
+subtests on Python 3.13; the full matrix reported success. The adapter-specific
+workflow is being rerun against the final branch head so its checkout cannot
+race later commits. No generated report is treated as accepted research data.
