@@ -126,6 +126,18 @@
     {
       "id": "bl_imaging_terms",
       "url": "https://www.bl.uk/terms/imaging-services"
+    },
+    {
+      "id": "loc_ashmole_page_sequence_350",
+      "url": "https://www.loc.gov/resource/rbc.2017gen04720/?sp=350"
+    },
+    {
+      "id": "ia_ashmole_page_position_350",
+      "url": "https://archive.org/details/theatrumchemicum00ashm/page/350/mode/2up"
+    },
+    {
+      "id": "ashmole_contents_page350",
+      "url": "https://theemeraldtablet.com/books/ashmole-theatrum-chemicum-1652/"
     }
   ],
   "limitations": [
@@ -136,7 +148,8 @@
     "Bentick's five-diagram copying claim is recorded as attributed secondary scholarship; the exact five folio pairings are not yet independently collated.",
     "A public derivative image record for Sloane 1171 f.120v was found; it is not the target f.120r and cannot be substituted.",
     "Full digitised copies of Ashmole's 1652 Theatrum chemicum britannicum were located, but the exact p.350 scan page has not yet been resolved or visually collated.",
-    "No British Library imaging order has been placed; the project cannot request or pay for the image on the user's behalf."
+    "No British Library imaging order has been placed; the project cannot request or pay for the image on the user's behalf.",
+    "The printed page number, PDF page index, LOC sequence number and Internet Archive page position are distinct identifiers; page 350 is not treated as verified until the printed number and illustration are visually checked."
   ],
   "priority_pair": {
     "correspondence_id": "h16v_s120r",
@@ -216,10 +229,15 @@
       "use": "Control witness for tracing the image's later reception; not a substitute for Sloane MS 1171 f.120r.",
       "digital_full_book_sources": [
         "https://www.loc.gov/item/15004720/",
+        "https://www.loc.gov/resource/rbc.2017gen04720/?sp=350",
         "https://archive.org/details/theatrumchemicum00ashm",
+        "https://archive.org/details/theatrumchemicum00ashm/page/350/mode/2up",
         "https://digital.sciencehistory.org/works/hq37vp21f"
       ],
-      "image_status": "full_book_digitisation_located_exact_p350_scan_page_not_yet_resolved_or_visually_checked"
+      "image_status": "digitised_book_sources_located; extraction_workflow_added; candidate_page_not_yet_verified",
+      "printed_page": "350",
+      "content_locator": "Spiritus, Anima, Corpus is listed at printed p.350 in a digitised contents transcription; candidate text locator only, not a visual verification.",
+      "extraction_workflow": ".github/workflows/grimoria-ashmole-page350.yml"
     }
   ]
 }
