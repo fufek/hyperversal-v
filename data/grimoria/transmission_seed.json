@@ -1,22 +1,125 @@
 {
-  "schema":"grimoria.transmission_seed.v1",
-  "status":"catalogue_attested_not_independently_reinspected",
-  "manuscripts":[
-    {"id":"harley_2407","shelfmark":"Harley MS 2407","repository":"British Library","date_note":"second half of the 15th century","date_basis":"institutional catalogue"},
-    {"id":"egerton_845","shelfmark":"Egerton MS 845","repository":"British Library","date_note":"composite: alchemical fragments from 15th century and paper material from 16th century","date_basis":"institutional catalogue"},
-    {"id":"sloane_1171","shelfmark":"Sloane MS 1171","repository":"British Library","date_note":"16th century; 122 folios","date_basis":"institutional catalogue"}
+  "schema": "grimoria.transmission_seed.v1",
+  "status": "catalogue_attested_not_independently_reinspected",
+  "manuscripts": [
+    {
+      "id": "harley_2407",
+      "shelfmark": "Harley MS 2407",
+      "repository": "British Library",
+      "date_note": "second half of the 15th century",
+      "date_basis": "institutional catalogue"
+    },
+    {
+      "id": "egerton_845",
+      "shelfmark": "Egerton MS 845",
+      "repository": "British Library",
+      "date_note": "composite: alchemical fragments from 15th century and paper material from 16th century",
+      "date_basis": "institutional catalogue"
+    },
+    {
+      "id": "sloane_1171",
+      "shelfmark": "Sloane MS 1171",
+      "repository": "British Library",
+      "date_note": "16th century; 122 folios",
+      "date_basis": "institutional catalogue"
+    }
   ],
-  "correspondences":[
-    {"id":"h55r-57r_e21r-21v","left":{"manuscript":"harley_2407","folio":"55r-57r"},"right":{"manuscript":"egerton_845","folio":"21r-21v"},"basis":"British Library catalogue","status":"catalogue_attested"},
-    {"id":"h57v-68r_e15v-16r","left":{"manuscript":"harley_2407","folio":"57v; 68r"},"right":{"manuscript":"egerton_845","folio":"15v-16r"},"basis":"British Library catalogue","status":"catalogue_attested"},
-    {"id":"h16v_s120r","left":{"manuscript":"harley_2407","folio":"16v"},"right":{"manuscript":"sloane_1171","folio":"120r"},"basis":"British Library catalogue","status":"catalogue_attested"},
-    {"id":"h57v_s122r","left":{"manuscript":"harley_2407","folio":"57v"},"right":{"manuscript":"sloane_1171","folio":"122r"},"basis":"British Library catalogue","status":"catalogue_attested"}
+  "correspondences": [
+    {
+      "id": "h55r-57r_e21r-21v",
+      "left": {
+        "manuscript": "harley_2407",
+        "folio": "55r-57r"
+      },
+      "right": {
+        "manuscript": "egerton_845",
+        "folio": "21r-21v"
+      },
+      "basis": "British Library catalogue",
+      "status": "catalogue_attested"
+    },
+    {
+      "id": "h57v-68r_e15v-16r",
+      "left": {
+        "manuscript": "harley_2407",
+        "folio": "57v; 68r"
+      },
+      "right": {
+        "manuscript": "egerton_845",
+        "folio": "15v-16r"
+      },
+      "basis": "British Library catalogue",
+      "status": "catalogue_attested"
+    },
+    {
+      "id": "h16v_s120r",
+      "left": {
+        "manuscript": "harley_2407",
+        "folio": "16v"
+      },
+      "right": {
+        "manuscript": "sloane_1171",
+        "folio": "120r"
+      },
+      "basis": "British Library catalogue",
+      "status": "catalogue_attested"
+    },
+    {
+      "id": "h57v_s122r",
+      "left": {
+        "manuscript": "harley_2407",
+        "folio": "57v"
+      },
+      "right": {
+        "manuscript": "sloane_1171",
+        "folio": "122r"
+      },
+      "basis": "British Library catalogue",
+      "status": "catalogue_attested"
+    }
   ],
-  "references":[
-    {"id":"harley_catalogue","url":"https://searcharchives.bl.uk/catalog/040-002048238"},
-    {"id":"egerton_catalogue","url":"https://searcharchives.bl.uk/catalog/032-001983909"},
-    {"id":"sloane_catalogue_search","url":"https://searcharchives.bl.uk/?q=Sloane%20MS%201171"},
-    {"id":"bentick_2022","url":"https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A"}
+  "references": [
+    {
+      "id": "harley_catalogue",
+      "url": "https://searcharchives.bl.uk/catalog/040-002048238"
+    },
+    {
+      "id": "egerton_catalogue",
+      "url": "https://searcharchives.bl.uk/catalog/032-001983909"
+    },
+    {
+      "id": "sloane_catalogue_search",
+      "url": "https://searcharchives.bl.uk/?q=Sloane%20MS%201171"
+    },
+    {
+      "id": "bentick_2022",
+      "url": "https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A"
+    }
   ],
-  "limitations":["No target image in this seed has been visually re-examined by this experiment.","Folio correspondences are catalogue attestations, not machine-derived matches.","The seed does not prove direct copying, a common exemplar, or direction of transmission."]
+  "limitations": [
+    "No target image in this seed has been visually re-examined by this experiment.",
+    "Folio correspondences are catalogue attestations, not machine-derived matches.",
+    "The seed does not prove direct copying, a common exemplar, or direction of transmission.",
+    "No verified Sloane MS 1171 f.120r image/IIIF link was located in the catalogue audit dated 2026-12-26.",
+    "Bentick's five-diagram copying claim is recorded as attributed secondary scholarship; the exact five folio pairings are not yet independently collated."
+  ],
+  "priority_pair": {
+    "correspondence_id": "h16v_s120r",
+    "priority": 1,
+    "harley_catalogue_description": "Full-page alchemical drawing of a spirit, sun, man, woman and toad.",
+    "harley_iiif_manifest": "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001",
+    "sloane_access_audit": "The catalogue record located in this audit confirms the 16th-century, 122-folio illustrated codex but did not expose a digitised-content or IIIF link for f.120r.",
+    "sloane_image_status": "not_yet_located",
+    "comparison_status": "blocked_pending_verified_sloane_image"
+  },
+  "bentick_transmission_claim": {
+    "author": "Eoin Bentick",
+    "work": "Literatures of Alchemy in Medieval and Early Modern England",
+    "chapter": "British Library, MS Harley 2407",
+    "claim": "Egerton MS 845 copies five diagrams from Harley MS 2407; Bentick describes these diagrams as unique to the two manuscripts.",
+    "example_pairing": "Harley 2407 f.57r / Egerton 845 f.21v",
+    "notes": "Bentick discusses Robert Freelove's selection and recontextualisation; his published analysis remains attributed secondary scholarship pending independent image and textual collation.",
+    "exact_five_pair_map": "not_yet_independently_collated",
+    "source": "https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A"
+  }
 }
