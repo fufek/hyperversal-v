@@ -31,12 +31,18 @@ class PolicyGrant:
     principal: str
     action: str
     resource_prefix: str
+    requested_scope: str = "bounded"
+
+    def __post_init__(self) -> None:
+        if any(not value.strip() for value in (self.principal, self.action, self.resource_prefix, self.requested_scope)):
+            raise ValueError("policy grant fields must be non-empty")
 
     def matches(self, request: OperationRequest) -> bool:
         return (
             request.principal == self.principal
             and request.action == self.action
             and request.resource.startswith(self.resource_prefix)
+            and request.requested_scope == self.requested_scope
         )
 
 
@@ -90,6 +96,10 @@ class ConstitutionalPolicyEngine:
                 return deny("approval scope does not match requested action and resource")
             if approval.expires_at <= self.now():
                 return deny("approval record has expired")
-            if self.approval_verifier is None or not self.approval_verifier(approval):
+            try:
+                verified = self.approval_verifier is not None and self.approval_verifier(approval)
+            except Exception:
+                verified = False
+            if not verified:
                 return deny("approval record could not be independently verified")
         return PolicyDecision(PolicyOutcome.ALLOW, "explicit local grant and all applicable controls passed", self.policy_version, request.request_id)
