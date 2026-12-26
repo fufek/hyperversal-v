@@ -11,6 +11,8 @@ on:
       - "tests/test_grimoria_*.py"
       - "data/grimoria/transmission_register.csv"
       - "data/grimoria/claim_assertion_review.json"
+      - "data/grimoria/cases/**"
+      - "data/grimoria/domains/**"
       - ".github/workflows/grimoria-register-adapter.yml"
 permissions:
   contents: read
