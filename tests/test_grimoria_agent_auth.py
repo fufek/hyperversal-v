@@ -87,11 +87,25 @@ def test_complete_authenticated_assignment_ci_review_and_human_reward(tmp_path):
         token=token("owner", "human_approver", HUMAN_SECRET, "create"),
         task_id="TASK-AUTH-1", title="Run verified research task",
         repository="fufek/hyperversal-v", expected_commit=SHA,
+        instructions="Inspect the commit and report verified evidence.",
     )
     service.assign_task(
         token=token("owner", "human_approver", HUMAN_SECRET, "assign"),
         task_id="TASK-AUTH-1", agent_id="agent:researcher",
     )
+    inbox = service.assigned_tasks(
+        token=token("agent:researcher", "agent", AGENT_SECRET, "inbox")
+    )
+    assert inbox == [{
+        "task_id": "TASK-AUTH-1",
+        "title": "Run verified research task",
+        "instructions": "Inspect the commit and report verified evidence.",
+        "repository": "fufek/hyperversal-v",
+        "expected_commit": SHA,
+    }]
+    assert service.assigned_tasks(
+        token=token("agent:reviewer", "agent", REVIEWER_SECRET, "empty-inbox")
+    ) == []
     ci = service.submit_for_review(
         token=token("agent:researcher", "agent", AGENT_SECRET, "submit"),
         submission_id="SUB-AUTH-1", task_id="TASK-AUTH-1", ci_run_id=987654,
