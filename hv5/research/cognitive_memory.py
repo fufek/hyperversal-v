@@ -1,4 +1,4 @@
-"Append-only hash-chained memory for bounded cognitive research cycles."""
+"""Append-only hash-chained memory for bounded cognitive research cycles."""
 from __future__ import annotations
 import hashlib, json, os
 from pathlib import Path
