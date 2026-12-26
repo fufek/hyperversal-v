@@ -56,11 +56,12 @@ def _pearson(left: Sequence[float], right: Sequence[float]) -> float | None:
 def analyze_records(records: Iterable[Mapping[str, Any]], *, iqr_factor: float = 1.5) -> dict:
     if not math.isfinite(iqr_factor) or iqr_factor <= 0:
         raise ValueError("iqr_factor must be finite and > 0")
-    rows = [dict(row) for row in records]
-    if not rows:
+    raw_rows = list(records)
+    if not raw_rows:
         raise ValueError("dataset must contain at least one record")
-    if any(not isinstance(row, dict) for row in rows):
-        raise ValueError("each record must be an object")
+    if any(not isinstance(row, Mapping) for row in raw_rows):
+        raise ValueError("each record must be a mapping/object")
+    rows = [dict(row) for row in raw_rows]
     columns = sorted({str(key) for row in rows for key in row})
     numeric: dict[str, list[float | None]] = {}
     summaries: dict[str, dict] = {}
