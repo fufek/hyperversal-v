@@ -116,7 +116,7 @@ jobs:
           manifest_response = requests.get(manifest_url, timeout=60)
           manifest_response.raise_for_status()
           manifest = manifest_response.json()
-          canvases = manifest.get("sequences", [{}])[0].get("canvases", [])
+          canvases = manifest.get("items") or manifest.get("sequences", [{}])[0].get("canvases", [])
           target_canvas = None
           for canvas in canvases:
               label = canvas.get("label", "")
@@ -128,10 +128,17 @@ jobs:
                   break
           if target_canvas is None:
               raise SystemExit("Harley MS 2407 f.16v was not found in the verified IIIF manifest.")
+          # IIIF Presentation 2 uses canvas.images[].resource; Presentation 3 uses canvas.items[].items[].body.
           image_records = target_canvas.get("images", [])
-          if not image_records:
-              raise SystemExit("Harley f.16v canvas has no image annotation.")
-          resource = image_records[0].get("resource", {})
+          if image_records:
+              resource = image_records[0].get("resource", {})
+          else:
+              annotation_pages = target_canvas.get("items", [])
+              annotations = [annotation for page in annotation_pages for annotation in page.get("items", [])]
+              resource = next((annotation.get("body", {}) for annotation in annotations
+                               if annotation.get("motivation") == "painting"), {})
+          if not resource:
+              raise SystemExit("Harley f.16v canvas has no painting image annotation.")
           services = resource.get("service", [])
           if isinstance(services, dict):
               services = [services]
