@@ -19,8 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # PR merge refs can be transient; test the exact reviewed head commit.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Checkout the branch name; checkout@v4 treats a bare commit SHA as a ref name here.
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
