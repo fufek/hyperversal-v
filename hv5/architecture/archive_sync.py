@@ -63,13 +63,19 @@ def apply_delta(existing: Mapping[str, bytes], delta: SyncDelta) -> dict[str, by
     """
     if not isinstance(existing, Mapping) or not isinstance(delta, SyncDelta):
         raise SyncError("invalid input")
+    _inventory([delta.source_digest])
+    if not isinstance(delta.missing, tuple):
+        raise SyncError("invalid delta")
     current = dict(existing)
     for digest, data in current.items():
         if not isinstance(data, bytes) or _inventory([digest])[0] != _digest(data):
             raise SyncError("corrupt existing object")
     if _inventory(current) != delta.receiver_inventory:
         raise SyncError("receiver inventory changed; replan")
-    for digest, data in delta.missing:
+    for entry in delta.missing:
+        if not isinstance(entry, tuple) or len(entry) != 2:
+            raise SyncError("invalid delta entry")
+        digest, data = entry
         if not isinstance(data, bytes) or _inventory([digest])[0] != _digest(data):
             raise SyncError("corrupt delta object")
         if digest in current:
