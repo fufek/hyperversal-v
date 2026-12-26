@@ -125,9 +125,28 @@ class GrimoriaWorkerRuntime:
             raise WorkerError("report directory cannot be a symlink")
         safe_id = re.sub(r"[^A-Za-z0-9_.-]", "_", task["task_id"])[:100]
         destination = self.report_directory / f"{safe_id}.{digest[:12]}.json"
-        if destination.exists():
+        summary_path = destination.with_suffix(".md")
+        if destination.exists() or summary_path.exists():
             raise WorkerError("refusing to overwrite an existing report")
-        fd, temporary = tempfile.mkstemp(prefix=".grimoria-", suffix=".tmp", dir=self.report_directory)
+        summary_payload = self._render_markdown(report).encode("utf-8")
+        if len(summary_payload) > MAX_REPORT_BYTES:
+            raise WorkerError("human-readable summary exceeds maximum permitted size")
+        summary_digest = hashlib.sha256(summary_payload).hexdigest()
+        self._write_atomic(destination, payload)
+        self._write_atomic(summary_path, summary_payload)
+        return {
+            "task_id": task["task_id"],
+            "repository": repository, "commit": head, "report_path": str(destination),
+            "report_sha256": digest, "summary_path": str(summary_path),
+            "summary_sha256": summary_digest,
+            "files_analyzed": report["summary"]["files_analyzed"],
+            "status": "report_created_pending_ci_and_review",
+            "next_step": "run the approved CI workflow on the pinned commit, then submit report digest for review",
+        }
+
+    @staticmethod
+    def _write_atomic(destination: Path, payload: bytes) -> None:
+        fd, temporary = tempfile.mkstemp(prefix=".grimoria-", suffix=".tmp", dir=destination.parent)
         try:
             with os.fdopen(fd, "wb") as stream:
                 stream.write(payload)
@@ -137,13 +156,47 @@ class GrimoriaWorkerRuntime:
         finally:
             if os.path.exists(temporary):
                 os.unlink(temporary)
-        return {
-            "task_id": task["task_id"],
-            "repository": repository, "commit": head, "report_path": str(destination),
-            "report_sha256": digest, "files_analyzed": report["summary"]["files_analyzed"],
-            "status": "report_created_pending_ci_and_review",
-            "next_step": "run the approved CI workflow on the pinned commit, then submit report digest for review",
-        }
+
+    @staticmethod
+    def _render_markdown(report: dict[str, Any]) -> str:
+        task = report["task"]
+        source = report["source"]
+        summary = report["summary"]
+        lines = [
+            "# Grimoria — raport z przeglądu",
+            "",
+            f"- Zadanie: {task['task_id']} — {task['title']}",
+            f"- Repozytorium: {source['repository']}",
+            f"- Commit: `{source['commit']}`",
+            f"- Metoda: `{report['method']}`",
+            "",
+            "## Podsumowanie",
+            "",
+        ]
+        for key, value in summary.items():
+            lines.append(f"- **{key}:** {json.dumps(value, ensure_ascii=False, sort_keys=True)}")
+        findings = report.get("findings", [])
+        if findings:
+            lines.extend(["", "## Ustalenia", "", "| Ważność | Reguła | Lokalizacja | Opis |",
+                          "|---|---|---|---|"])
+            for item in findings:
+                path = str(item.get("path", "")).replace("|", "\\|")
+                message = str(item.get("message", "")).replace("|", "\\|")
+                lines.append(
+                    f"| {item.get('severity','review')} | `{item.get('rule','')}` | "
+                    f"`{path}:{item.get('line','?')}` | {message} |"
+                )
+        else:
+            lines.extend(["", "Brak ustaleń według włączonych reguł. Nie oznacza to braku błędów ani podatności."])
+        lines.extend(["", "## Ograniczenia", ""])
+        lines.extend(f"- {item}" for item in report.get("limitations", []))
+        lines.extend([
+            "",
+            "Raport wygenerowany deterministycznie dla wskazanego commita. "
+            "Ustalenia automatyczne wymagają interpretacji człowieka.",
+            "",
+        ])
+        return "\n".join(lines)
 
     def submit_report(self, *, task_id: str, submission_id: str,
                       ci_run_id: int, report_path: str | Path,
@@ -173,13 +226,22 @@ class GrimoriaWorkerRuntime:
         source = report.get("source") or {}
         if source.get("repository") != expected["repository"] or source.get("commit") != expected["expected_commit"]:
             raise WorkerError("report source does not match the immutable task expectation")
+        summary_path = path.with_suffix(".md")
+        if summary_path.is_symlink() or not summary_path.is_file():
+            raise WorkerError("human-readable summary companion is missing or unsafe")
+        summary_raw = summary_path.read_bytes()
+        if len(summary_raw) > MAX_REPORT_BYTES:
+            raise WorkerError("human-readable summary exceeds maximum permitted size")
+        summary_digest = hashlib.sha256(summary_raw).hexdigest()
         ci = self.agent_service.submit_for_review(
             token=submission_token, submission_id=submission_id,
-            task_id=task_id, ci_run_id=ci_run_id, report_sha256=digest,
+            task_id=task_id, ci_run_id=ci_run_id,
+            report_sha256=digest, summary_sha256=summary_digest,
         )
         return {
             "task_id": task_id, "submission_id": submission_id,
-            "report_sha256": digest, "ci_run_id": ci.run_id,
+            "report_sha256": digest, "summary_sha256": summary_digest,
+            "ci_run_id": ci.run_id,
             "ci_url": ci.html_url, "status": "submitted_for_independent_review",
         }
 
