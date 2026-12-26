@@ -10,7 +10,7 @@ from hashlib import sha256
 from typing import Iterable
 import json
 
-from .grimoria_findings import ResearchFinding
+from .grimoria_findings import ResearchFinding, ResearchSource
 from .grimoria_relations import FindingRelation, detect_relations
 
 
@@ -22,6 +22,7 @@ class ResearchProblemCandidate:
     relation_type: str
     finding_ids: tuple[str, ...]
     source_ids: tuple[str, ...]
+    source_channels: tuple[str, ...]
     rule_id: str
     rationale: str
     testability: tuple[str, ...]
@@ -74,6 +75,7 @@ _TEMPLATES = {
 
 def generate_problem_candidates(
     findings: Iterable[ResearchFinding],
+    sources: Iterable[ResearchSource],
     relations: Iterable[FindingRelation] | None = None,
 ) -> list[ResearchProblemCandidate]:
     records = list(findings)
@@ -82,6 +84,13 @@ def generate_problem_candidates(
     by_id = {finding.finding_id: finding for finding in records}
     if len(by_id) != len(records):
         raise ValueError("finding_id values must be unique")
+
+    source_records = list(sources)
+    for source in source_records:
+        source.validate()
+    source_by_id = {source.source_id: source for source in source_records}
+    if len(source_by_id) != len(source_records):
+        raise ValueError("source_id values must be unique")
 
     detected = list(relations) if relations is not None else detect_relations(records)
     output = []
@@ -93,6 +102,13 @@ def generate_problem_candidates(
             raise ValueError(f"relation references unknown findings: {', '.join(missing_ids)}")
         selected = [by_id[fid] for fid in relation.finding_ids]
         source_ids = tuple(sorted({sid for item in selected for sid in item.source_ids}))
+        absent_sources = sorted(set(source_ids) - set(source_by_id))
+        if absent_sources:
+            raise ValueError(f"candidate sources are not registered: {', '.join(absent_sources)}")
+        unreviewed = sorted(sid for sid in source_ids if source_by_id[sid].status != "reviewed")
+        if unreviewed:
+            raise ValueError(f"candidate sources are not reviewed: {', '.join(unreviewed)}")
+        source_channels = tuple(sorted({source_by_id[sid].channel for sid in source_ids}))
         question, tests, falsifiers, safeguards = _TEMPLATES[relation.relation_type]
         identity = "|".join((relation.relation_id, *relation.finding_ids, *source_ids))
         candidate_id = "RPC-" + sha256(identity.encode("utf-8")).hexdigest()[:16]
@@ -107,6 +123,7 @@ def generate_problem_candidates(
             relation_type=relation.relation_type,
             finding_ids=tuple(relation.finding_ids),
             source_ids=source_ids,
+            source_channels=source_channels,
             rule_id=relation.rule_id,
             rationale=relation.rationale,
             testability=tests,
