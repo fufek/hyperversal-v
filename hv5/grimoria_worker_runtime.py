@@ -188,32 +188,79 @@ class GrimoriaWorkerRuntime:
 
     def _repository_snapshot(self, task: dict[str, str], *, max_files: int) -> dict[str, Any]:
         commit = task["expected_commit"]
-        listing = _git(self.repository_path, "ls-tree", "-r", "--name-only", commit,
-                       max_output=2 * 1024 * 1024).decode("utf-8", "replace").splitlines()
-        if len(listing) > max_files:
-            raise WorkerError("commit contains more files than this task permits")
+        raw_tree = _git(self.repository_path, "ls-tree", "-r", "-z", commit,
+                        max_output=2 * 1024 * 1024)
+        entries: list[tuple[str, str]] = []
+        for record in raw_tree.split(b"\\0"):
+            if not record:
+                continue
+            try:
+                metadata, raw_path = record.split(b"\\t", 1)
+                mode, object_type, object_id = metadata.decode("ascii").split(" ")
+                path = raw_path.decode("utf-8")
+            except (ValueError, UnicodeDecodeError) as exc:
+                raise WorkerError("Git tree contains an unsupported entry") from exc
+            if object_type != "blob":
+                continue
+            if mode not in {"100644", "100755"}:
+                raise WorkerError("symlinks and special Git entries are not inspected")
+            if not path or path.startswith("/") or ".." in Path(path).parts:
+                raise WorkerError("unsafe path in Git tree")
+            entries.append((path, object_id))
+            if len(entries) > max_files:
+                raise WorkerError("commit contains more files than this task permits")
+
+        if entries:
+            request = b"".join((object_id + "\\n").encode("ascii") for _, object_id in entries)
+            try:
+                result = subprocess.run(
+                    ["git", "-C", str(self.repository_path), "cat-file", "--batch"],
+                    input=request, check=True, stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE, timeout=60,
+                )
+            except (OSError, subprocess.SubprocessError) as exc:
+                raise WorkerError("could not read pinned Git blobs") from exc
+            if len(result.stdout) > MAX_TOTAL_BYTES + len(entries) * 128:
+                raise WorkerError("repository snapshot exceeds total byte limit")
+            stream = memoryview(result.stdout)
+        else:
+            stream = memoryview(b"")
         extensions: Counter[str] = Counter()
         markers: Counter[str] = Counter()
         files = []
         total = 0
-        for path in sorted(listing):
-            if not path or path.startswith("/") or ".." in Path(path).parts:
-                raise WorkerError("unsafe path in Git tree")
-            blob = _git(self.repository_path, "show", f"{commit}:{path}",
-                        max_output=MAX_BLOB_BYTES)
-            total += len(blob)
-            if total > MAX_TOTAL_BYTES:
-                raise WorkerError("repository snapshot exceeds total byte limit")
+        offset = 0
+        for path, object_id in entries:
+            newline = result.stdout.find(b"\\n", offset)
+            if newline < 0:
+                raise WorkerError("truncated git cat-file response")
+            header = result.stdout[offset:newline].decode("ascii", "replace").split()
+            if len(header) != 3 or header[0] != object_id or header[1] != "blob":
+                raise WorkerError("git returned an unexpected blob identity")
+            try:
+                size = int(header[2])
+            except ValueError as exc:
+                raise WorkerError("git returned an invalid blob size") from exc
+            if size < 0 or size > MAX_BLOB_BYTES or total + size > MAX_TOTAL_BYTES:
+                raise WorkerError("repository snapshot exceeds blob or total byte limit")
+            begin, end = newline + 1, newline + 1 + size
+            if end >= len(result.stdout) or result.stdout[end:end + 1] != b"\\n":
+                raise WorkerError("truncated git blob data")
+            blob = bytes(stream[begin:end])
+            total += size
             suffix = Path(path).suffix.lower() or "[no-extension]"
             extensions[suffix] += 1
             text = blob.decode("utf-8", "ignore")
             for marker in ("TODO", "FIXME", "XXX"):
-                markers[marker] += len(re.findall(rf"\b{marker}\b", text))
+                markers[marker] += len(re.findall(rf"\\b{marker}\\b", text))
             files.append({
-                "path": path, "bytes": len(blob),
+                "path": path, "bytes": size,
                 "sha256": hashlib.sha256(blob).hexdigest(),
                 "extension": suffix,
             })
+            offset = end + 1
+        if offset != len(result.stdout):
+            raise WorkerError("unexpected trailing data from git cat-file")
         return {
             "schema": "grimoria.worker_report.v1",
             "task": {"task_id": task["task_id"], "title": task["title"]},
