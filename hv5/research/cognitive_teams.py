@@ -56,7 +56,7 @@ def coordinate_research_teams(
         if team_id in seen_teams:
             raise ResearchProgramError(f"duplicate team_id: {team_id}")
         seen_teams.add(team_id)
-        if outcome not in _VALID_OUTCOMES:
+        if not isinstance(outcome, str) or outcome not in _VALID_OUTCOMES:
             raise ResearchProgramError(f"assessment {team_id} has unsupported outcome")
         if not isinstance(evidence, list) or not evidence:
             raise ResearchProgramError(f"assessment {team_id} requires evidence provenance")
