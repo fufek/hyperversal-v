@@ -314,3 +314,22 @@ Sources checked:
 - Alternate GetArchive mirror: https://garystockbridge617.getarchive.net/media/drawing-from-bl-sloane-1171-f-120v-8a9a99
 
 The decision rule remains unchanged: do not mark a folio as image-compared until the actual file is downloaded, its recto/verso identity is verified from reliable provenance, its file signature and dimensions are checked, and its pixels are inspected. f.120v is not a substitute for f.120r. The three-witness comparison remains blocked pending the actual Sloane f.120r image.
+
+
+## Implementation validation hardening (2026-12-26)
+
+A follow-up validation pass adds stricter runtime checks to the research data model:
+
+- Folio sequence indices must be actual non-negative integers (booleans and floats are rejected).
+- Optional text fields must remain strings.
+- Evidence limitations, comparison observations, and evidence references must be tuples of non-empty strings.
+- Enum-valued fields must use their declared enum types.
+- Corpus insertion methods reject records of the wrong dataclass type before dereferencing fields.
+- Assessment evidence references are checked against the corpus; duplicate evidence IDs across support/counter lists are rejected to avoid accidental double-counting.
+- JSON export intentionally serializes tuples as JSON arrays. Tests assert the exported JSON shape, not the in-memory tuple representation.
+
+Regression tests cover these cases. This hardening validates structure and references; it does not validate the historical truth of a claim, image identity, or a transmission hypothesis.
+
+## British Library enquiry status correction (2026-12-26)
+
+The Sloane f.120r enquiry **was sent**, not merely drafted. Gmail sent-message record confirms delivery submission to `customer@bl.uk` on 2026-12-26 at 19:59:50 UTC, message ID `1a2b3f0280015f8e`, subject “Sloane MS 1171, f.120r — image availability and imaging enquiry”. The message asks for an existing surrogate/stable URL or imaging route and explicitly says not to begin paid work without approval. Status is now **awaiting reply**; no paid imaging order was placed.
