@@ -1,0 +1,111 @@
+name: Grimoria Ashmole page 350 extraction
+
+on:
+  push:
+    branches:
+      - experiment/grimoria-cross-manuscript-transmission
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  locate-and-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF tooling
+        run: python -m pip install --disable-pip-version-check pymupdf requests
+      - name: Download source and locate the printed page
+        run: |
+          mkdir -p artifacts/ashmole-page350
+          python - <<'PY'
+          import hashlib, json, re, time
+          from pathlib import Path
+          import requests
+          import fitz
+
+          item = "theatrumchemicum00ashm"
+          meta_url = f"https://archive.org/metadata/{item}"
+          response = requests.get(meta_url, timeout=45)
+          response.raise_for_status()
+          metadata = response.json()
+          files = metadata.get("files", [])
+          candidates = [
+              f for f in files
+              if str(f.get("name", "")).lower().endswith(".pdf")
+              and ("text pdf" in str(f.get("format", "")).lower()
+                   or "pdf" in str(f.get("format", "")).lower())
+          ]
+          if not candidates:
+              raise SystemExit("No PDF file listed in Internet Archive metadata.")
+          candidates.sort(key=lambda f: (0 if "text pdf" in str(f.get("format", "")).lower() else 1,
+                                         int(f.get("size", 0) or 0)))
+          pdf_name = candidates[0]["name"]
+          pdf_url = f"https://archive.org/download/{item}/{pdf_name}"
+          pdf_path = Path("artifacts/ashmole-page350/source.pdf")
+          with requests.get(pdf_url, stream=True, timeout=(30, 180)) as r:
+              r.raise_for_status()
+              with pdf_path.open("wb") as out:
+                  for chunk in r.iter_content(1024 * 1024):
+                      if chunk:
+                          out.write(chunk)
+          digest = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
+
+          doc = fitz.open(pdf_path)
+          matches = []
+          for i, page in enumerate(doc):
+              text = page.get_text("text") or ""
+              normalized = re.sub(r"[^a-z]+", " ", text.lower())
+              terms = all(term in normalized for term in ("spiritus", "anima", "corpus"))
+              printed_350 = bool(re.search(r"(?m)^\s*350\s*$", text))
+              if terms or printed_350:
+                  matches.append({
+                      "pdf_page_index_zero_based": i,
+                      "pdf_page_number_one_based": i + 1,
+                      "keyword_match_spiritus_anima_corpus": terms,
+                      "printed_page_number_350_text_match": printed_350,
+                      "text_excerpt": text[:1800]
+                  })
+                  if len(matches) <= 8:
+                      pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+                      pix.save(f"artifacts/ashmole-page350/candidate-pdf-page-{i+1:04d}.png")
+
+          report = {
+              "source": "Elias Ashmole, Theatrum chemicum britannicum (1652)",
+              "internet_archive_item": item,
+              "metadata_url": meta_url,
+              "pdf_filename": pdf_name,
+              "pdf_sha256": digest,
+              "pdf_page_count": len(doc),
+              "candidate_count": len(matches),
+              "candidates": matches,
+              "method": "Text-layer search for Spiritus/Anima/Corpus and printed page number 350; candidate pages rendered for human verification.",
+              "limitations": [
+                  "OCR/text-layer matching is a locator, not proof that the rendered page is the Harley f.16v reproduction.",
+                  "PDF page index is not assumed to equal printed pagination.",
+                  "No visual comparison with Harley or Sloane is performed by this workflow."
+              ]
+          }
+          Path("artifacts/ashmole-page350/report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          Path("artifacts/ashmole-page350/candidates.txt").write_text(
+              "\n\n".join(
+                  f"PDF page {m['pdf_page_number_one_based']} (zero-based {m['pdf_page_index_zero_based']})\n{m['text_excerpt']}"
+                  for m in matches
+              ) or "No text-layer candidate found; inspect source PDF manually.",
+              encoding="utf-8"
+          )
+          print(json.dumps({k: report[k] for k in ("pdf_filename","pdf_sha256","pdf_page_count","candidate_count")}, indent=2))
+          PY
+      - name: Upload source, candidate pages and readable report
+        uses: actions/upload-artifact@v4
+        with:
+          name: grimoria-ashmole-page350-candidates
+          path: artifacts/ashmole-page350/
+          retention-days: 14
