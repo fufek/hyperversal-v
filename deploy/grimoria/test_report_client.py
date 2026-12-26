@@ -38,6 +38,12 @@ class ReportClientTests(unittest.TestCase):
         self.assertTrue(client.record(self.db, m, h))
         self.assertFalse(client.record(self.db, m, h))
 
+    def test_sha256_commit_identifier(self):
+        self.m["commit_sha"] = "b" * 64
+        self.write_manifest()
+        manifest, _, _ = self.verify()
+        self.assertEqual(len(manifest["commit_sha"]), 64)
+
     def test_tampering(self):
         (self.bundle / "report.json").write_bytes(b"changed")
         with self.assertRaises(ValueError):
