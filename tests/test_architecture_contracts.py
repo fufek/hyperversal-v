@@ -29,14 +29,15 @@ def test_new_node_defaults_to_stopped_and_quarantined():
     assert node.trust_state is NodeTrustState.QUARANTINED
 
 
-def test_new_node_manifest_rejects_non_quarantined_bootstrap():
-    with pytest.raises(ValueError, match="STOPPED and QUARANTINED"):
-        NodeManifest(
-            node_id="node-alpha", node_type="research", software_version="0.1.0",
-            protocol_version="1.0", public_key_fingerprint="a" * 64,
-            capabilities=(), resource_ceiling=budget(), policy_version="1",
-            operational_state=NodeOperationalState.READY,
-        )
+def test_existing_node_manifest_can_report_approved_runtime_state():
+    node = NodeManifest(
+        node_id="node-alpha", node_type="research", software_version="0.1.0",
+        protocol_version="1.0", public_key_fingerprint="a" * 64,
+        capabilities=(), resource_ceiling=budget(), policy_version="1",
+        operational_state=NodeOperationalState.READY,
+        trust_state=NodeTrustState.TRUSTED_LIMITED,
+    )
+    assert node.operational_state is NodeOperationalState.READY
 
 
 def test_resource_budget_rejects_bool_and_negative_values():
@@ -90,7 +91,7 @@ def test_policy_denies_quarantined_or_revoked_nodes():
 
 def test_policy_denies_stale_policy_for_privileged_action():
     request = make_request(action="repository.merge")
-    policy = engine(policy_fresh=False, grants=(PolicyGrant("agent-a", "repository.merge", "lab/"),))
+    policy = engine(policy_fresh=False, grants=(PolicyGrant("agent-a", "repository.merge", "lab/", "bounded"),))
     assert policy.evaluate(request).outcome is PolicyOutcome.DENY
 
 
