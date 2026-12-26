@@ -94,6 +94,10 @@
     {
       "id": "bentick_2022",
       "url": "https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A"
+    },
+    {
+      "id": "bentick_full_pdf",
+      "url": "https://www.w.rexresearch1.com/AlchemyArchives/BentickLiteraturesAlchemy.pdf"
     }
   ],
   "limitations": [
@@ -108,10 +112,10 @@
     "priority": 1,
     "harley_catalogue_description": "Full-page alchemical drawing of a spirit, sun, man, woman and toad.",
     "harley_iiif_manifest": "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001",
-    "sloane_access_audit": "The catalogue record located in this audit confirms the 16th-century, 122-folio illustrated codex but did not expose a digitised-content or IIIF link for f.120r.",
-    "sloane_image_status": "not_yet_located",
+    "sloane_access_audit": "British Library catalogue confirms Sloane 1171 is a sixteenth-century illustrated alchemical collection of 122 folios and explicitly pairs Harley 2407 f.16v with Sloane 1171 f.120r. The catalogue search records located in this audit did not expose a digitised-content/IIIF link.",
+    "sloane_image_status": "catalogue_correspondence_confirmed_image_not_yet_located",
     "comparison_status": "blocked_pending_verified_sloane_image",
-    "auxiliary_control": "Ashmole's 1652 printed reproduction on p.350 is independently recorded by the British Library catalogue as copied from Harley 2407 f.16v; compare as a third, later witness, while keeping the main Sloane pair intact."
+    "auxiliary_control": "British Library catalogue states Elias Ashmole copied Harley 2407 f.16v into Theatrum chemicum britannicum (1652), p.350. Use as a third, later witness, not a substitute for Sloane f.120r."
   },
   "bentick_transmission_claim": {
     "author": "Eoin Bentick",
@@ -120,8 +124,29 @@
     "claim": "Egerton MS 845 copies five diagrams from Harley MS 2407; Bentick describes these diagrams as unique to the two manuscripts.",
     "example_pairing": "Harley 2407 f.57r / Egerton 845 f.21v",
     "notes": "Bentick discusses Robert Freelove's selection and recontextualisation; his published analysis remains attributed secondary scholarship pending independent image and textual collation.",
-    "exact_five_pair_map": "not_yet_independently_collated",
-    "source": "https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A"
+    "exact_five_pair_map": "not_enumerated_in_retrieved_chapter_passage; only Harley f.57r -> Egerton f.21v is individually explicit; catalogue gives grouped ranges",
+    "source": "https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A",
+    "exact_pairings": [
+      {
+        "harley": "57r",
+        "egerton": "21v",
+        "status": "explicit_in_bentick_text",
+        "note": "planetary concentric diagram; Freelove name-scroll; pigment/hand discussion"
+      }
+    ],
+    "grouped_catalogue_ranges": [
+      {
+        "harley": "55r-57r",
+        "egerton": "21r-21v",
+        "status": "catalogue_group_not_one_to_one"
+      },
+      {
+        "harley": "57v; 68r",
+        "egerton": "15r-16r",
+        "status": "catalogue_group_not_one_to_one"
+      }
+    ],
+    "other_four_pairings_status": "Do not infer exact pairings from grouped ranges; resolve by image and codicological collation."
   },
   "additional_witnesses": [
     {
