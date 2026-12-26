@@ -37,6 +37,20 @@ def _path_segments(path: str) -> tuple[str, ...]:
     return segments
 
 
+def _reject_protected_keys(value: Any) -> None:
+    """Reject authority-bearing keys embedded inside newly supplied values."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if key.lower() in _PROTECTED_SEGMENTS:
+                raise VariationError(
+                    "variation values cannot introduce protected authority-bearing fields"
+                )
+            _reject_protected_keys(item)
+    elif isinstance(value, list):
+        for item in value:
+            _reject_protected_keys(item)
+
+
 def _validate_json(value: Any, *, depth: int = 0) -> None:
     if depth > 32:
         raise VariationError("configuration exceeds maximum nesting depth")
@@ -92,6 +106,7 @@ class VariationChange:
             raise VariationError("remove operations cannot carry a value")
         if self.operation != "remove":
             _validate_json(self.value)
+            _reject_protected_keys(self.value)
 
 
 @dataclass(frozen=True)
