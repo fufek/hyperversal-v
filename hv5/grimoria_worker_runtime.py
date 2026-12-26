@@ -161,7 +161,7 @@ class GrimoriaWorkerRuntime:
     def _render_markdown(report: dict[str, Any]) -> str:
         def cell(value: Any) -> str:
             # Treat repository/task-derived text as untrusted Markdown input.
-            text = re.sub(r"[\\r\\n\\t\\x00-\\x1f\\x7f]+", " ", str(value))
+            text = re.sub(r"[\r\n\t\x00-\x1f\x7f]+", " ", str(value))
             return (text.replace("&", "&amp;").replace("|", "&#124;")
                     .replace("`", "&#96;").replace("<", "&lt;").replace(">", "&gt;"))
 
