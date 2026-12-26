@@ -1,8 +1,8 @@
 # British Library image/access request — Sloane MS 1171 f.120r
 
-**Status: Gmail draft created — not sent.**
+**Status: enquiry sent to British Library Customer Services / Reference route on 2026-12-26.**
 
-A copy is saved in the connected Gmail account as an unsent draft. Recipient address has not been filled in. No message, paid order, or imaging request has been submitted.
+The enquiry was sent to `customer@bl.uk` after updating the draft to request confirmation of existing surrogates and the correct imaging route. The message explicitly says not to begin chargeable imaging without prior approval. No paid order or payment was made.
 
 To: British Library Manuscripts / Imaging Services
 
@@ -52,3 +52,11 @@ Kind regards,
 - Ask for an existing surrogate before commissioning new imaging.
 - Preserve the original source URL, shelfmark, folio side, rights statement, image dimensions and SHA-256 if an image is supplied.
 - Do not label the image inspected until it is actually received, its folio identity verified and its pixels opened.
+
+
+## Follow-up and service constraints (checked 2026-12-26)
+
+- British Library general contact lists `customer@bl.uk` and says the Reference team handles collection access and research enquiries.
+- The Imaging Services page says scans of original manuscripts are not supplied as ordinary scans; scans are made from surrogate copies. If colour is needed, it must be requested explicitly. For precious/rare originals, expert photography may be required.
+- Therefore the enquiry asks BL to identify whether a surrogate exists and, if not, advise whether specialist photography can be quoted. No assumption is made that an ordinary scan of the original will be available.
+- Official information: https://www.bl.uk/about/contact and https://www.bl.uk/services/digitisation.
