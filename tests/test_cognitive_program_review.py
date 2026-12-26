@@ -48,6 +48,15 @@ def test_conflicting_verified_outcomes_are_flagged_not_voted(tmp_path):
     assert result["tasks"][1]["status"] == "blocked"
     assert result["governance"]["resolves_conflicts_automatically"] is False
 
+def test_single_verified_outcome_contradicting_criterion_is_flagged(tmp_path):
+    path = tmp_path / "memory.jsonl"
+    append_memory_event(path, "experiment_result", {
+        "entity_id": "verify", "outcome": "contradicts", "summary": "counter-evidence",
+    })
+    result = review_research_program(program(), str(path), evidence_verifier=lambda event: True)
+    assert result["tasks"][0]["status"] == "conflicted"
+    assert result["next_action_proposal"]["action"] == "resolve_evidence_conflict"
+
 def test_unverified_conflicting_record_does_not_create_conflict(tmp_path):
     path = tmp_path / "memory.jsonl"
     append_memory_event(path, "experiment_result", {
