@@ -289,20 +289,55 @@ class AuthenticatedGrimoriaAgentEconomy:
 
     def create_task(
         self, *, token: str, task_id: str, title: str,
-        repository: str, expected_commit: str,
+        repository: str, expected_commit: str, instructions: str = "",
     ) -> None:
         principal = self.authenticator.verify(token, required_role="human_approver")
         if repository not in self.allowed_repositories:
             raise EvidenceVerificationError("repository is not allow-listed")
         if not re.fullmatch(r"[0-9a-f]{40,64}", expected_commit):
             raise EvidenceVerificationError("expected commit must be a full Git object SHA")
-        self.economy.create_task(task_id=task_id, title=title, created_by=f"human:{principal.actor_id}")
+        task_id = self.economy._required(task_id, "task_id")
+        title = self.economy._required(title, "title")
+        if not isinstance(instructions, str) or len(instructions) > 20_000:
+            raise EvidenceVerificationError("task instructions must be text of at most 20000 characters")
+        try:
+            with self.economy._connect() as db:
+                db.execute(
+                    "INSERT INTO economy_tasks(task_id, title, created_by) VALUES (?, ?, ?)",
+                    (task_id, title, f"human:{principal.actor_id}"),
+                )
+                db.execute(
+                    """INSERT INTO economy_task_expectations
+                    (task_id, repository, expected_commit, instructions)
+                    VALUES (?, ?, ?, ?)""",
+                    (task_id, repository, expected_commit, instructions),
+                )
+        except sqlite3.IntegrityError as exc:
+            raise EvidenceVerificationError("task ID already exists or task constraints failed") from exc
+
+    def assigned_tasks(self, *, token: str) -> list[dict[str, str]]:
+        """List only tasks assigned to the authenticated agent."""
+        principal = self.authenticator.verify(token, required_role="agent")
         with self.economy._connect() as db:
-            db.execute(
-                """INSERT INTO economy_task_expectations(task_id, repository, expected_commit)
-                VALUES (?, ?, ?)""",
-                (task_id, repository, expected_commit),
-            )
+            rows = db.execute(
+                """SELECT t.task_id, t.title, e.instructions, e.repository, e.expected_commit
+                FROM economy_tasks AS t
+                JOIN economy_assignments AS a USING(task_id)
+                JOIN economy_task_expectations AS e USING(task_id)
+                WHERE a.agent_id = ?
+                ORDER BY t.created_at, t.task_id""",
+                (principal.actor_id,),
+            ).fetchall()
+        return [
+            {
+                "task_id": str(row["task_id"]),
+                "title": str(row["title"]),
+                "instructions": str(row["instructions"]),
+                "repository": str(row["repository"]),
+                "expected_commit": str(row["expected_commit"]),
+            }
+            for row in rows
+        ]
 
     def assign_task(self, *, token: str, task_id: str, agent_id: str) -> None:
         principal = self.authenticator.verify(token, required_role="human_approver")
