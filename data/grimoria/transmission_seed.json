@@ -160,7 +160,8 @@
     "No direct comparison with Sloane MS 1171 f.120r is possible until that exact recto image is obtained.",
     "The legacy BL Illuminated Manuscripts pointer MSID=1217 redirects to a generic collection page and has no Wayback CDX snapshots in the probe; it does not provide the Sloane 1171 f.120r image.",
     "Picryl/GetArchive exposes derivative records for several Sloane MS 1171 folios, including f.120v, but no verified f.120r image has been located. Related-folio availability is a search lead only.",
-    "Picryl's accessible metadata exposes only the generic Europeana homepage, not the underlying Europeana record URL or identifier; source identity must not be inferred from that link."
+    "Picryl's accessible metadata exposes only the generic Europeana homepage, not the underlying Europeana record URL or identifier; source identity must not be inferred from that link.",
+    "Picryl returned HTTP 403 to the CI runner for f.120v, ff.19v-20 and candidate f.120r pages; no metadata could be extracted. This is access restriction, not proof of non-existence. GetArchive mirror follow-up is pending."
   ],
   "priority_pair": {
     "correspondence_id": "h16v_s120r",
@@ -168,7 +169,7 @@
     "harley_catalogue_description": "Full-page alchemical drawing of a spirit, sun, man, woman and toad.",
     "harley_iiif_manifest": "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001",
     "sloane_access_audit": "British Library catalogue confirms Sloane 1171 is a sixteenth-century illustrated alchemical collection of 122 folios and explicitly pairs Harley 2407 f.16v with Sloane 1171 f.120r. The catalogue search records located in this audit did not expose a digitised-content/IIIF link. A further lead was found in the Sloane Lab overview: it points to the legacy BL Catalogue of Illuminated Manuscripts record MSID=1217 for Sloane 1171. Whether that legacy record still resolves and whether it includes f.120r remains to be tested. The Sloane Lab legacy pointer MSID=1217 was tested in GitHub Actions: it redirects to the generic https://www.bl.uk/collection?MSID=1217 page, which contains no Sloane 1171 or folio 120r/120v identifiers. Wayback CDX returned no snapshots for that exact legacy URL. This closes that specific lead, not the possibility of another existing surrogate.",
-    "sloane_image_status": "f120r_not_located; derivative metadata points to generic Europeana homepage; source record ID not yet recoverable",
+    "sloane_image_status": "f120r_not_located; Picryl source audit blocked by HTTP 403; direct British Library enquiry sent; no image inspected",
     "comparison_status": "blocked_pending_verified_sloane_image",
     "auxiliary_control": "British Library catalogue states Elias Ashmole copied Harley 2407 f.16v into Theatrum chemicum britannicum (1652), p.350. Use as a third, later witness, not a substitute for Sloane f.120r.",
     "sloane_f120v_lead": {
@@ -254,20 +255,31 @@
       ],
       "next_search": "Trace the Europeana source record behind the Picryl/ GetArchive derivative and enumerate all images from the same Sloane MS 1171 source object; check whether the sequence includes recto f.120r.",
       "source_trace": {
-        "status": "metadata_page_inspected;_source_identifier_not_exposed_in_public_html",
-        "f120v_page": "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99",
-        "ff19v20_page": "https://picryl.com/media/ink-drawing-from-bl-sloane-1171-ff-19v-20-222dea",
-        "ff19v20_related_items": [
-          "Sloane 1171 f.122",
-          "Sloane 1171 f.120v"
-        ],
-        "source_label": "British Library",
-        "source_link_displayed": "http://europeana.eu/",
-        "source_url_visibility": "Picryl page exposes only generic Europeana homepage and truncates full source URL behind subscription; no Europeana record identifier is visible in the accessible page text.",
-        "f120r_probe": "Three predictable Picryl f.120r slugs are included in GitHub Actions source trace; a successful HTTP response alone will not count unless metadata identifies exact folio 120r.",
-        "workflow_file": ".github/workflows/grimoria-sloane-source-trace.yml",
-        "workflow_status": "workflow added; current PR run availability not yet confirmed",
-        "web_audit": "Picryl ff.19v-20 HTML opened and related-items links inspected; f.120v Picryl page returned inaccessible in web open."
+        "status": "Picryl_access_restricted;_GetArchive_mirror_added_to_followup_probe",
+        "run_id": 52000523941,
+        "artifact_id": 17932291632,
+        "artifact_name": "grimoria-sloane-source-trace",
+        "results": {
+          "picryl_f120v_http": 403,
+          "picryl_ff19v20_http": 403,
+          "candidate_f120r_slugs": [
+            403,
+            403,
+            403
+          ],
+          "picryl_metadata_extracted": false,
+          "europeana_identifier": "not recovered",
+          "reason": "GitHub Actions runner received Access Restricted (HTTP 403) for all Picryl pages; absence of metadata is not evidence that no source record exists."
+        },
+        "follow_up": "GetArchive mirror URL added to source trace workflow; rerun still required to determine whether mirror exposes source metadata or original image.",
+        "direct_library_enquiry": {
+          "status": "sent",
+          "sent_date": "2026-12-26",
+          "recipient": "customer@bl.uk",
+          "message_subject": "Sloane MS 1171, f.120r — image availability and imaging enquiry",
+          "request": "Confirm existing surrogate and stable URL; if absent, advise whether surrogate scan or specialist photography can be quoted; optional f.120v contextual image.",
+          "financial_limit": "No chargeable work or paid order authorised; quotation and explicit approval required first."
+        }
       }
     }
   },
