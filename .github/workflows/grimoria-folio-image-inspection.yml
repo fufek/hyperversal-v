@@ -96,6 +96,12 @@ jobs:
           Path("artifacts/harley-ms-2407-f57r-resolution.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(report,ensure_ascii=False,indent=2))
           PY
+      - name: Install image validation dependency
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check Pillow
       - name: Retrieve IIIF image service metadata and full-resolution image
         shell: bash
         run: |
