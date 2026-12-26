@@ -15,6 +15,12 @@ from .evaluator import (
     EvaluationReport, evaluate_candidate,
 )
 from .node_runtime import NodeActivationError, NodeAuditError, NodeLifecycleController, NodeRuntimeSnapshot
+from .memory_integrity import (
+    ArchiveCheckpoint, ArchiveTransitionReport, IntegrityFinding,
+    MemoryIntegrityError, ReplicaComparison, checkpoint_digest,
+    checkpoint_from_archive, compare_replica_inventories,
+    inspect_archive_transition,
+)
 from .portable_memory import (
     PortableArchiveError, PortableArchiveReport, build_portable_archive,
     load_portable_archive, verify_portable_archive,
@@ -32,6 +38,10 @@ __all__ = [
     "PolicyDecision", "PolicyOutcome", "ResearchArtifact", "ResourceBudget",
     "InheritanceApproval", "InheritanceError", "InheritanceStage",
     "evaluation_report_digest", "stage_inheritance",
+    "ArchiveCheckpoint", "ArchiveTransitionReport", "IntegrityFinding",
+    "MemoryIntegrityError", "ReplicaComparison", "checkpoint_digest",
+    "checkpoint_from_archive", "compare_replica_inventories",
+    "inspect_archive_transition",
     "PortableArchiveError", "PortableArchiveReport", "build_portable_archive",
     "load_portable_archive", "verify_portable_archive",
     "DistributedEvaluation", "DistributedEvidenceError", "NodeEvidenceResult",
