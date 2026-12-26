@@ -7,6 +7,10 @@ from .contracts import (
 )
 from .evidence import EvidenceIntegrityError, ImmutableEvidenceStore
 from .node_runtime import NodeActivationError, NodeAuditError, NodeLifecycleController, NodeRuntimeSnapshot
+from .variation import (
+    VariationChange, VariationComparison, VariationError, VariationProposal,
+    apply_proposal, compare_variation, configuration_digest,
+)
 
 __all__ = [
     "ApprovalRecord", "AuditIntegrityError", "EvidenceIntegrityError",
@@ -14,4 +18,6 @@ __all__ = [
     "NodeActivationError", "NodeAuditError", "NodeLifecycleController",
     "NodeOperationalState", "NodeRuntimeSnapshot", "NodeTrustState", "OperationRequest",
     "PolicyDecision", "PolicyOutcome", "ResearchArtifact", "ResourceBudget",
+    "VariationChange", "VariationComparison", "VariationError", "VariationProposal",
+    "apply_proposal", "compare_variation", "configuration_digest",
 ]
