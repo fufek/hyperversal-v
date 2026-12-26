@@ -157,22 +157,46 @@ def build_migration_plan() -> dict[str, Any]:
 
 
 def apply_migration(memory: ResearchMemory, plan: dict[str, Any]) -> dict[str, int]:
-    inserted_sources = 0
-    inserted_events = 0
+    """Preflight every collision before writing anything, then append missing rows."""
+    source_rows: list[dict[str, Any]] = []
+    event_rows: list[tuple[dict[str, Any], dict[str, Any]]] = []
+
+    # Preflight: conflicts stop the migration before the first write.
     for source in plan["sources"]:
+        expected_metadata = json.dumps(source["metadata"], ensure_ascii=False,
+                                       sort_keys=True, separators=(",", ":"))
+        expected = (source["title"], source["source_type"], source["repository"],
+                    source["locator"], "2026-12-26", source["rights"], expected_metadata)
         with memory._connect() as db:
             existing = db.execute(
                 "SELECT title, source_type, repository, locator, accessed_at, rights, metadata_json "
                 "FROM sources WHERE source_id = ?", (source["source_id"],)
             ).fetchone()
-        if existing:
-            expected_metadata = json.dumps(source["metadata"], ensure_ascii=False,
-                                           sort_keys=True, separators=(",", ":"))
-            actual = tuple(existing)
-            expected = (source["title"], source["source_type"], source["repository"],
-                        source["locator"], "2026-12-26", source["rights"], expected_metadata)
-            if actual != expected:
-                raise ValueError(f"existing source {source['source_id']} conflicts with migration input")
+        if existing and tuple(existing) != expected:
+            raise ValueError(f"existing source {source['source_id']} conflicts with migration input")
+        source_rows.append(source)
+
+    for event in plan["events"]:
+        payload = dict(event["payload"])
+        payload["source_ids"] = event["source_ids"]
+        encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        with memory._connect() as db:
+            existing = db.execute(
+                "SELECT event_type, entity_type, entity_id, payload_json "
+                "FROM research_events WHERE event_id = ?", (event["event_id"],)
+            ).fetchone()
+        expected = (event["event_type"], event["entity_type"], event["entity_id"], encoded)
+        if existing and tuple(existing) != expected:
+            raise ValueError(f"existing event {event['event_id']} conflicts with migration input")
+        event_rows.append((event, payload))
+
+    inserted_sources = 0
+    inserted_events = 0
+    for source in source_rows:
+        with memory._connect() as db:
+            exists = db.execute("SELECT 1 FROM sources WHERE source_id = ?",
+                                (source["source_id"],)).fetchone()
+        if exists:
             continue
         memory.add_source(
             source_id=source["source_id"], title=source["title"],
@@ -182,18 +206,11 @@ def apply_migration(memory: ResearchMemory, plan: dict[str, Any]) -> dict[str, i
         )
         inserted_sources += 1
 
-    for event in plan["events"]:
-        payload = dict(event["payload"])
-        payload["source_ids"] = event["source_ids"]
+    for event, payload in event_rows:
         with memory._connect() as db:
-            existing = db.execute(
-                "SELECT event_type, entity_type, entity_id, payload_json "
-                "FROM research_events WHERE event_id = ?", (event["event_id"],)
-            ).fetchone()
-        encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-        if existing:
-            if tuple(existing) != (event["event_type"], event["entity_type"], event["entity_id"], encoded):
-                raise ValueError(f"existing event {event['event_id']} conflicts with migration input")
+            exists = db.execute("SELECT 1 FROM research_events WHERE event_id = ?",
+                                (event["event_id"],)).fetchone()
+        if exists:
             continue
         memory.append_event(
             event_id=event["event_id"], event_type=event["event_type"],
