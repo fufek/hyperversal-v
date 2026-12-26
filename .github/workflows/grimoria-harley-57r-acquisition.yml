@@ -3,7 +3,7 @@ name: Grimoria Harley MS 2407 f.57r acquisition
 on:
   push:
     branches:
-      - experiment/grimoria-harley-egerton-57r-21v
+      - experiment/grimoria-folio-inspection-57r
     paths:
       - .github/workflows/grimoria-harley-57r-acquisition.yml
   workflow_dispatch:
