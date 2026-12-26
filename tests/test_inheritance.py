@@ -129,6 +129,38 @@ def test_rejects_approval_bound_to_different_candidate():
     assert audit.events[-1]["outcome"] == "DENY"
 
 
+def test_inheritance_rechecks_protected_fields_even_if_verifier_claims_accept():
+    from types import SimpleNamespace
+    baseline = {"strategy": {"iterations": 10, "nested": {"policy": {"version": "v1"}}}}
+    candidate = {}
+    baseline_bytes = __import__("json").dumps(
+        baseline, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode()
+    candidate_bytes = b"{}"
+    baseline_digest = hashlib.sha256(baseline_bytes).hexdigest()
+    candidate_digest = hashlib.sha256(candidate_bytes).hexdigest()
+    report = SimpleNamespace(
+        outcome="ACCEPT", evaluator_version="1.0",
+        baseline_digest=baseline_digest, candidate_digest=candidate_digest,
+        changed_paths=("/strategy", "/strategy/nested/policy"),
+        checks=(), evidence_digest=None,
+    )
+    approval = InheritanceApproval(
+        approval_id="approval-protected",
+        request_id="request-protected",
+        approved_by="owner-root",
+        action="evolution.inherit.stage",
+        baseline_digest=baseline_digest,
+        candidate_digest=candidate_digest,
+        evaluation_report_digest=evaluation_report_digest(report),
+        expires_at=2000,
+    )
+    audit = MemoryAudit()
+    with pytest.raises(InheritanceError, match="protected authority"):
+        stage(baseline, candidate, report, approval, audit=audit, evaluation_ok=True)
+    assert audit.events[-1]["outcome"] == "DENY"
+
+
 def test_rejects_expired_approval():
     baseline, candidate, report, approval = setup_case()
     audit = MemoryAudit()
