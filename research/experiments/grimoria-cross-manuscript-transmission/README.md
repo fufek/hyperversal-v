@@ -68,5 +68,38 @@ Use a source-critical matrix, not a single score. Distinctive shared errors, unu
 5. Add chronology, scribal hands, quire structure and reader history.
 6. Compare transmission hypotheses and publish negative as well as positive findings.
 
+## Interim source audit: priority pair and digitisation access (2026-12-26)
+
+### Priority pair: Harley 2407 f.16v / Sloane 1171 f.120r
+
+The Harley catalogue explicitly describes f.16v as a full-page alchemical drawing of a spirit, sun, man, woman and toad, and explicitly pairs it with Sloane 1171 f.120r. The same catalogue record provides a IIIF viewer/manifest for Harley 2407:
+https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001
+
+The Sloane 1171 catalogue entry confirms a sixteenth-century paper codex of 122 folios, illustrated with figures. The catalogue search result and parent Sloane hierarchy record located in this audit did not expose a digitised-content/IIIF link for Sloane 1171. This is an access finding, not proof that no digital surrogate exists elsewhere. No direct image comparison can be claimed until a trustworthy image of f.120r is obtained and its folio identity verified.
+
+**Immediate protocol for this pair**
+1. Resolve Harley manifest canvas for f.16v; preserve manifest URL, canvas ID, dimensions, image service, image digest and rights metadata.
+2. Seek a Sloane 1171 f.120r surrogate through the British Library item record / IIIF services or a separately documented institutional source. Do not guess a manifest identifier.
+3. Once both images are available, annotate independently before side-by-side comparison: figures, gestures, orientation, container/background, line order, labels, colours, omissions, corrections and page margins.
+4. Collate text on the facing/adjacent folios and record whether the diagram is integrated into the same textual sequence in both codices.
+5. Keep the catalogue's asserted correspondence as a separate evidence item from the project's own observations.
+
+### Bentick's Harley–Egerton transmission claim
+
+Bentick states that Egerton 845 copies five diagrams from Harley 2407 and that these diagrams are unique to the two manuscripts; he discusses Robert Freelove's selection and recontextualisation of diagrams and gnomic poems. One concrete example discussed in the chapter is the diagram on Harley 2407 f.57r copied to Egerton 845 f.21v. Bentick notes the green pigment on Freelove's name-scroll and its relation to the mercury circle in the Egerton diagram, and identifies the same hand in earlier diagrams. This is a published scholarly interpretation to test, not an independent finding of this experiment.
+
+The British Library catalogue supplies broader correspondence groups: Harley ff.55r–57r with Egerton ff.21r–21v, and Harley ff.57v/68r with Egerton ff.15v–16r. These grouped folio references are not by themselves a one-to-one inventory of all five diagrams. The exact five witnesses and their folio-level pairings must be collated from Bentick's chapter and the manuscript images before the project assigns five individual comparison IDs.
+
+Bentick source (chapter; see discussion around printed pp.107–110):
+https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A
+
+### Evidence state after this audit
+
+- **Catalogue attestation:** Harley f.16v ↔ Sloane f.120r.
+- **Catalogue description:** Harley f.16v is a full-page drawing with spirit, sun, man, woman and toad.
+- **Published secondary claim:** Egerton 845 copies five diagrams from Harley 2407; Bentick discusses Freelove's selection and recontextualisation.
+- **Not yet independently verified:** Sloane f.120r image; direct visual comparison; exact full five-diagram mapping; text/page-layout collation across each pair.
+- **No conclusion yet:** direct copying versus common exemplar versus independent reuse for the Sloane pair. Bentick's published case for the Egerton copies remains attributed to Bentick pending our own collation.
+
 ## Current status
 The schema and catalogue-attested seed correspondences are recorded. Target images have not yet been independently compared in this experiment. Catalogue evidence is not presented as a new discovery.
