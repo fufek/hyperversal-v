@@ -80,6 +80,9 @@ class DurableMessageQueue:
                         reason TEXT NOT NULL
                     )
                 """)
+                connection.execute(
+                    "INSERT OR IGNORE INTO delivery_attempts(message_id) SELECT message_id FROM messages"
+                )
                 connection.execute(f"PRAGMA user_version={self._SCHEMA_VERSION}")
             if not self._path.is_symlink():
                 self._path.chmod(0o600)
