@@ -17,6 +17,12 @@ class StubService:
             raise AuthenticationError("bad token")
         return {"agent:one": 0}
 
+    def assigned_tasks(self, *, token):
+        self.calls.append(("assigned_tasks", token))
+        if token != "agent-token":
+            raise AuthenticationError("bad token")
+        return [{"task_id": "TASK-1", "title": "Research"}]
+
     def create_task(self, **kwargs):
         self.calls.append(("create_task", kwargs))
 
@@ -70,6 +76,9 @@ def test_http_health_is_public_and_balance_requires_authenticated_bearer():
     denied = invoke(app, "/v1/balances", token="bad-token")
     assert denied["status"] == "401 Unauthorized"
     assert denied["body"]["error"] == "actor authentication failed"
+    inbox = invoke(app, "/v1/agents/me/tasks", token="agent-token")
+    assert inbox["status"] == "200 OK"
+    assert inbox["body"]["tasks"][0]["task_id"] == "TASK-1"
 
 
 def test_http_task_assignment_submission_review_and_approval_routes():
