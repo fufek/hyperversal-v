@@ -102,7 +102,6 @@ class NodeManifest:
             raise ValueError("capabilities must be a tuple of non-empty strings")
         if len(set(self.capabilities)) != len(self.capabilities):
             raise ValueError("capabilities must not contain duplicates")
-        if self.operational_state != NodeOperationalState.STOPPED or self.trust_state != NodeTrustState.QUARANTINED:
         if not isinstance(self.resource_ceiling, ResourceBudget):
             raise ValueError("resource_ceiling must be a ResourceBudget")
         if not isinstance(self.operational_state, NodeOperationalState) or not isinstance(self.trust_state, NodeTrustState):
