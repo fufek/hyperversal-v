@@ -13,7 +13,11 @@ from hv5.grimoria_worker_runtime import GrimoriaWorkerRuntime, WorkerError
 class FakeService:
     def __init__(self, task, database=None):
         self.task = task
-        self.economy = SimpleNamespace(_connect=lambda: sqlite3.connect(database))
+        def connect():
+            db = sqlite3.connect(database)
+            db.row_factory = sqlite3.Row
+            return db
+        self.economy = SimpleNamespace(_connect=connect)
         self.submissions = []
 
     def assigned_tasks(self, *, token):
@@ -177,14 +181,14 @@ def test_python_static_review_reports_risky_patterns_without_executing_code(tmp_
     git(path, "config", "user.email", "worker@example.invalid")
     git(path, "config", "user.name", "Grimoria Worker Test")
     source = (
-        "import subprocess\\n"
-        "def inspect(value):\\n"
-        "    try:\\n"
-        "        eval(value)\\n"
-        "    except:\\n"
-        "        pass\\n"
-        "    subprocess.run('echo unsafe', shell=True)\\n"
-        "TOKEN = 'ghp_abcdefghijklmnopqrstuvwxyz1234567890'\\n"
+        "import subprocess\n"
+        "def inspect(value):\n"
+        "    try:\n"
+        "        eval(value)\n"
+        "    except:\n"
+        "        pass\n"
+        "    subprocess.run('echo unsafe', shell=True)\n"
+        "TOKEN = 'ghp_abcdefghijklmnopqrstuvwxyz1234567890'\n"
     )
     (path / "review.py").write_text(source, encoding="utf-8")
     git(path, "add", "review.py")
