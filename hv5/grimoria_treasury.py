@@ -66,6 +66,8 @@ class InternalTreasury:
                 );
                 CREATE INDEX IF NOT EXISTS postings_account_idx
                     ON postings(account_id);
+                CREATE INDEX IF NOT EXISTS transactions_task_reward_idx
+                    ON transactions(task_id, transaction_type);
                 CREATE TRIGGER IF NOT EXISTS transactions_no_update
                 BEFORE UPDATE ON transactions BEGIN
                     SELECT RAISE(ABORT, 'ledger transactions are append-only');
@@ -104,7 +106,7 @@ class InternalTreasury:
         approved_by: str | None = None,
     ) -> str:
         self._validate_amount(amount)
-        if not idempotency_key.strip():
+        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
             raise LedgerError("idempotency_key is required")
         refs = sorted(set(evidence_refs or []))
         payload: dict[str, Any] = {
@@ -126,6 +128,16 @@ class InternalTreasury:
                 if existing["request_hash"] != request_hash:
                     raise IdempotencyConflict("idempotency key already used for different content")
                 return str(existing["transaction_id"])
+            if transaction_type == "reward_issuance":
+                issued = db.execute(
+                    """SELECT COALESCE(SUM(amount), 0) FROM transactions
+                    WHERE task_id = ? AND transaction_type = 'reward_issuance'""",
+                    (task_id,),
+                ).fetchone()[0]
+                if int(issued) + amount > self.max_reward:
+                    raise LedgerError(
+                        f"cumulative reward for task exceeds cap of {self.max_reward} GRT"
+                    )
             if debit != ISSUANCE_ACCOUNT:
                 row = db.execute(
                     "SELECT COALESCE(SUM(delta), 0) AS balance FROM postings WHERE account_id = ?",
@@ -154,9 +166,9 @@ class InternalTreasury:
     ) -> str:
         """Issue capped GRT only after independent, evidence-backed approval."""
         self._validate_account(agent_id)
-        if not task_id.strip() or not evidence_refs:
+        if not isinstance(task_id, str) or not task_id.strip() or not evidence_refs:
             raise LedgerError("reward requires a task_id and evidence references")
-        if not approved_by.strip() or approved_by == agent_id:
+        if not isinstance(approved_by, str) or not approved_by.strip() or approved_by == agent_id:
             raise LedgerError("reward must be approved by an independent reviewer")
         if not quality_gate_passed:
             raise LedgerError("reward blocked: task quality gate has not passed")
