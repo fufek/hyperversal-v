@@ -18,9 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check out the triggering workflow revision
+      - name: Check out the experimental branch
         uses: actions/checkout@v4
         with:
+          ref: experiment/grimoria-self-hosted-runtime
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@v5
