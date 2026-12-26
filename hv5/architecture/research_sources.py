@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
-from .research_intake import IntakePolicy, collect
+from .research_intake import IntakePolicy, validate_url
 
 ARXIV = "export.arxiv.org"
 CROSSREF = "api.crossref.org"
@@ -134,7 +134,8 @@ def search_source(source: str, query: ResearchQuery, fetch, *, max_bytes: int = 
     build, parse, host = urls[source]
     policy = IntakePolicy((host,), max_response_bytes=max_bytes, max_records=query.limit)
     url = build(query)
-    records = collect(url, policy, fetch)
-    # collect validates the transport payload shape for normalized JSON, so
-    # source-specific XML/JSON is fetched directly through the same bounded policy.
-    return parse(fetch(url, max_bytes))
+    validate_url(url, policy)
+    raw = fetch(url, max_bytes)
+    if not isinstance(raw, bytes) or len(raw) > max_bytes:
+        raise ValueError("source response exceeds limit")
+    return parse(raw)
