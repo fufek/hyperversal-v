@@ -284,3 +284,16 @@ Conclusion: the specific legacy MSID=1217 pointer is now a dead end; it no longe
 
 
 A ready-to-review, **unsent** British Library request is stored at `sloane-f120r-image-request.md`. It asks first whether a surrogate already exists, then about ordering colour imaging of f.120r and optional f.120v, with fees and rights. No request or paid order has been submitted.
+
+
+### Further Sloane 1171 image-index leads (recto still missing)
+
+A broader search found a cluster of Picryl/GetArchive derivative records attributed to British Library Sloane MS 1171:
+- f.120v: https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99 (also mirrored at https://jenikirbyhistory.getarchive.net/amp/media/drawing-from-bl-sloane-1171-f-120v-8a9a99).
+- ff.19v–20: https://picryl.com/media/ink-drawing-from-bl-sloane-1171-ff-19v-20-222dea. This page is accessible and its related-items list links Sloane 1171 f.122 and f.120v.
+- ff.100v–101: https://picryl.com/amp/media/sun-and-dragon-from-bl-sloane-1171-ff-100v-101-f55f4d (listed in search index; page could not be opened in this audit).
+- f.122: https://picryl.com/media/drawing-from-bl-sloane-1171-f-122-ffa79c (linked as a related item from the ff.19v–20 page).
+
+This establishes that public derivative records for several Sloane 1171 folios are indexed outside the current BL catalogue interface. It does **not** establish that the exact f.120r recto is available. The f.120v record is explicitly verso and is not substituted. No Sloane 120r image has been downloaded, identified or visually inspected.
+
+Next technical lead: trace the underlying Europeana source record or original BL media identifier behind the Picryl/GetArchive derivative, then enumerate images associated with that same source object to test whether a separate f.120r asset exists. These third-party metadata pages are discovery leads, not primary evidence of manuscript contents.
