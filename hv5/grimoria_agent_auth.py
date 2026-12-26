@@ -276,9 +276,13 @@ class AuthenticatedGrimoriaAgentEconomy:
                     task_id TEXT PRIMARY KEY REFERENCES economy_tasks(task_id),
                     repository TEXT NOT NULL,
                     expected_commit TEXT NOT NULL,
+                    instructions TEXT NOT NULL DEFAULT '',
                     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
                 )"""
             )
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(economy_task_expectations)")}
+            if "instructions" not in columns:
+                db.execute("ALTER TABLE economy_task_expectations ADD COLUMN instructions TEXT NOT NULL DEFAULT ''")
             for operation in ("UPDATE", "DELETE"):
                 db.execute(
                     f"""CREATE TRIGGER IF NOT EXISTS economy_task_expectations_no_{operation.lower()}
