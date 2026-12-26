@@ -16,6 +16,8 @@ def digest(data):
 
 def verify(bundle, expected_repo):
     root = Path(bundle)
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("unsafe bundle")
     manifest_path = root / "manifest.json"
     if manifest_path.is_symlink() or manifest_path.stat().st_size > MAX_MANIFEST:
         raise ValueError("unsafe manifest")
@@ -33,7 +35,7 @@ def verify(bundle, expected_repo):
     if m["conclusion"] != "success":
         raise ValueError("unsuccessful workflow")
     files = m["files"]
-    if not isinstance(files, dict) or not files:
+    if not isinstance(files, dict) or not files or len(files) > 100 or "manifest.json" in files:
         raise ValueError("empty file list")
     if set(p.name for p in root.iterdir()) != {"manifest.json", *files}:
         raise ValueError("unexpected or missing files")
