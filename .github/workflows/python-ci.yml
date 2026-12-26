@@ -111,8 +111,54 @@ jobs:
                   matches.append(candidate)
                   pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
                   pixmap.save(f"artifacts/ashmole-page350/candidate-pdf-page-{index+1:04d}.png")
+          # Retrieve the corresponding primary manuscript image from the verified BL IIIF manifest.
+          manifest_url = "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001"
+          manifest_response = requests.get(manifest_url, timeout=60)
+          manifest_response.raise_for_status()
+          manifest = manifest_response.json()
+          canvases = manifest.get("sequences", [{}])[0].get("canvases", [])
+          target_canvas = None
+          for canvas in canvases:
+              label = canvas.get("label", "")
+              if isinstance(label, dict):
+                  label = " ".join(str(item) for values in label.values()
+                                   for item in (values if isinstance(values, list) else [values]))
+              if str(label).strip().lower() == "f.16v":
+                  target_canvas = canvas
+                  break
+          if target_canvas is None:
+              raise SystemExit("Harley MS 2407 f.16v was not found in the verified IIIF manifest.")
+          image_records = target_canvas.get("images", [])
+          if not image_records:
+              raise SystemExit("Harley f.16v canvas has no image annotation.")
+          resource = image_records[0].get("resource", {})
+          services = resource.get("service", [])
+          if isinstance(services, dict):
+              services = [services]
+          service = next((entry.get("@id") or entry.get("id") for entry in services
+                          if entry.get("@id") or entry.get("id")), None)
+          if not service or not service.startswith("https://"):
+              raise SystemExit("Harley f.16v does not expose a verified HTTPS IIIF image service.")
+          harley_image_url = service.rstrip("/") + "/full/1800,/0/default.jpg"
+          harley_image_path = Path("artifacts/ashmole-page350/harley-ms-2407-f16v.jpg")
+          harley_response = requests.get(harley_image_url, timeout=(30, 120))
+          harley_response.raise_for_status()
+          harley_image_path.write_bytes(harley_response.content)
+          if len(harley_response.content) < 1000 or not harley_response.content.startswith(bytes.fromhex("ffd8ff")):
+              raise SystemExit("Harley f.16v response is not a valid JPEG image.")
+          harley_image_sha256 = hashlib.sha256(harley_response.content).hexdigest()
+
           report = {
               "source": "Elias Ashmole, Theatrum chemicum britannicum (1652)",
+              "harley_f16v": {
+                  "manifest_url": manifest_url,
+                  "canvas_id": target_canvas.get("@id") or target_canvas.get("id"),
+                  "canvas_label": "f.16v",
+                  "image_url": harley_image_url,
+                  "image_sha256": harley_image_sha256,
+                  "image_bytes": len(harley_response.content),
+                  "status": "retrieved_and_jpeg_validated_not_yet_visually_compared"
+              },
               "internet_archive_item": item,
               "metadata_url": meta_url,
               "pdf_filename": pdf_name,
