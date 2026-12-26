@@ -28,8 +28,15 @@ __all__ = [
     "PolicyDecision", "PolicyOutcome", "ResearchArtifact", "ResourceBudget",
     "InheritanceApproval", "InheritanceError", "InheritanceStage",
     "evaluation_report_digest", "stage_inheritance",
+    "DistributedEvaluation", "DistributedEvidenceError", "NodeEvidenceResult",
+    "PeerEvaluationEnvelope", "compare_peer_evaluations", "envelope_signing_bytes",
     "EvaluationCheck", "EvaluationCriterion", "EvaluationError", "EvaluationPolicy",
     "EvaluationReport", "evaluate_candidate",
     "VariationChange", "VariationComparison", "VariationError", "VariationProposal",
     "apply_proposal", "compare_variation", "configuration_digest",
 ]
+
+from .distributed_evidence import (
+    DistributedEvaluation, DistributedEvidenceError, NodeEvidenceResult,
+    PeerEvaluationEnvelope, compare_peer_evaluations, envelope_signing_bytes,
+)
