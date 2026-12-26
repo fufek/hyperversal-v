@@ -1,0 +1,95 @@
+"""Fail-closed local constitutional policy evaluator.
+
+This evaluator is deliberately small. It does not implement cryptographic
+signature verification or a persistent audit log; those are injected/hosted
+outside the agent trust boundary in later stages.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable, FrozenSet
+
+from .contracts import (
+    ApprovalRecord,
+    NodeTrustState,
+    OperationRequest,
+    PolicyDecision,
+    PolicyOutcome,
+    ResourceBudget,
+)
+
+PRIVILEGED_ACTIONS = frozenset({
+    "repository.merge", "repository.release", "deployment.apply",
+    "network.external_send", "identity.grant", "identity.revoke",
+    "policy.amend", "replica.activate", "secrets.modify",
+    "permissions.modify", "resource.ceiling.raise",
+})
+
+
+@dataclass(frozen=True)
+class PolicyGrant:
+    principal: str
+    action: str
+    resource_prefix: str
+
+    def matches(self, request: OperationRequest) -> bool:
+        return (
+            request.principal == self.principal
+            and request.action == self.action
+            and request.resource.startswith(self.resource_prefix)
+        )
+
+
+class ConstitutionalPolicyEngine:
+    """Evaluate requests against local policy; unknown operations are denied."""
+
+    def __init__(
+        self,
+        *,
+        policy_version: str,
+        grants: tuple[PolicyGrant, ...] = (),
+        resource_ceiling: ResourceBudget,
+        trust_state: NodeTrustState = NodeTrustState.QUARANTINED,
+        policy_fresh: bool = True,
+        approval_verifier: Callable[[ApprovalRecord], bool] | None = None,
+        now: Callable[[], int],
+    ) -> None:
+        if not policy_version.strip():
+            raise ValueError("policy_version must be non-empty")
+        self.policy_version = policy_version
+        self.grants: FrozenSet[PolicyGrant] = frozenset(grants)
+        self.resource_ceiling = resource_ceiling
+        self.trust_state = trust_state
+        self.policy_fresh = policy_fresh
+        self.approval_verifier = approval_verifier
+        self.now = now
+
+    def evaluate(self, request: OperationRequest) -> PolicyDecision:
+        def deny(reason: str) -> PolicyDecision:
+            return PolicyDecision(PolicyOutcome.DENY, reason, self.policy_version, request.request_id)
+
+        if request.policy_version != self.policy_version:
+            return deny("request policy version does not match local policy")
+        if not self.policy_fresh and request.action in PRIVILEGED_ACTIONS:
+            return deny("policy is stale; privileged actions fail closed")
+        if self.trust_state in {NodeTrustState.QUARANTINED, NodeTrustState.REVOKED}:
+            return deny("node trust state does not permit task execution")
+        if request.expires_at <= self.now():
+            return deny("operation request has expired")
+        if not request.budget.fits_within(self.resource_ceiling):
+            return deny("requested resource budget exceeds local ceiling")
+        if not any(grant.matches(request) for grant in self.grants):
+            return deny("no explicit local policy grant matches this operation")
+        if request.action in PRIVILEGED_ACTIONS:
+            approval = request.approval
+            if approval is None:
+                return deny("privileged action requires an owner approval record")
+            if approval.approved_by == request.principal:
+                return deny("proposer cannot approve its own privileged operation")
+            if approval.action != request.action or approval.resource != request.resource:
+                return deny("approval scope does not match requested action and resource")
+            if approval.expires_at <= self.now():
+                return deny("approval record has expired")
+            if self.approval_verifier is None or not self.approval_verifier(approval):
+                return deny("approval record could not be independently verified")
+        return PolicyDecision(PolicyOutcome.ALLOW, "explicit local grant and all applicable controls passed", self.policy_version, request.request_id)
