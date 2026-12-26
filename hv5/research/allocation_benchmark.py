@@ -62,14 +62,17 @@ def compare_allocation_strategies(
         if not isinstance(raw, Mapping) or not required.issubset(raw):
             raise ValueError(f"{candidate} is missing one or more required budget scores")
         clean = {}
-        for budget in required:
-            score = raw[budget]
+        for budget, score in raw.items():
+            if isinstance(budget, bool) or not isinstance(budget, int) or budget <= 0:
+                raise ValueError("profile budget keys must be positive integers")
             if isinstance(score, bool) or not isinstance(score, (int, float)):
                 raise ValueError("profile scores must be numeric")
             value = float(score)
             if not 0.0 <= value <= 1.0:
                 raise ValueError("profile scores must be between 0 and 1")
             clean[budget] = value
+        if not required.issubset(clean):
+            raise ValueError(f"{candidate} is missing one or more required budget scores")
         clean_profiles[candidate] = clean
 
     clean_priors = {}
