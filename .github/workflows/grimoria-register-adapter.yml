@@ -41,6 +41,7 @@ jobs:
           tests/test_grimoria_claim_assertion_review.py
           tests/test_grimoria_atomic_observations_and_biology.py
           tests/test_grimoria_bio_comparator.py
+          tests/test_grimoria_problem_generator.py
       - name: Convert the actual register in dry-run mode
         run: python -m hv5.grimoria_register_adapter_cli --input data/grimoria/transmission_register.csv --output /tmp/grimoria-register-adapter-report.json --imported-at "2026-12-26T00:00:00Z"
       - name: Upload dry-run conversion report
