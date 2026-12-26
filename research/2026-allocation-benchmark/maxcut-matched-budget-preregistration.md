@@ -35,9 +35,9 @@ Confirmatory corpus:
 - Barabási–Albert preferential-attachment graphs with m = 2.
 
 Sizes: n in {40, 80, 160}.  
-Graph-generation seeds: 20 fixed seeds per family and size, recorded in the machine-readable run manifest before execution.  
-Calibration corpus: a disjoint set of 10 graph-generation seeds per family and size.  
-Confirmatory corpus: a further disjoint set of 20 seeds per family and size.
+Graph-generation seeds are fixed as follows for every family and size: calibration seeds 1000–1009; confirmatory seeds 2000–2019.  
+Solver seeds: 1101, 1102, 1103 for every graph instance and candidate.  
+Random-selection policy seed: 73001. Paired-bootstrap resampling seed: 73002. Number of resamples: 10,000.
 
 The seed lists must be committed before execution. If graph-generation libraries or versions change, the graph edge lists and their SHA-256 digests become the authoritative immutable inputs. Duplicate graphs across splits must be detected and excluded before outcome inspection.
 
@@ -111,7 +111,7 @@ Also report sensitivity at margins 0.005 and 0.02 as secondary diagnostics. Thes
 
 ## 8. Replication and statistical handling
 
-Use at least three solver seeds per graph instance, with seed derivation fixed in the manifest. The same solver seed schedule is applied to every candidate and policy where applicable.
+Use exactly three solver seeds per graph instance: 1101, 1102, and 1103. Apply the same solver seed schedule to every candidate and policy where applicable.
 
 The graph instance is the pairing unit. Preserve all raw trajectories and failures. Summaries must account for repeated solver seeds within each graph; do not treat correlated runs on the same graph as independent graph samples.
 
