@@ -11,6 +11,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import re
 import sqlite3
 import time
@@ -125,6 +126,28 @@ class ActorAuthenticator:
                     END"""
                 )
 
+    @classmethod
+    def from_environment(
+        cls, database: str | Path, *,
+        agent_env: str = "GRIMORIA_AGENT_SECRETS_JSON",
+        human_env: str = "GRIMORIA_HUMAN_SECRETS_JSON",
+        max_age_seconds: int = 300,
+    ) -> "ActorAuthenticator":
+        """Load base64url-encoded per-actor secrets from deployment env vars."""
+        try:
+            raw_agents = json.loads(os.environ[agent_env])
+            raw_humans = json.loads(os.environ[human_env])
+            if not isinstance(raw_agents, dict) or not isinstance(raw_humans, dict):
+                raise TypeError("secret registries must be JSON objects")
+            agents = {str(actor): _b64decode(secret) for actor, secret in raw_agents.items()}
+            humans = {str(actor): _b64decode(secret) for actor, secret in raw_humans.items()}
+        except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+            raise AuthenticationError("actor secret environment variables are missing or invalid") from exc
+        return cls(
+            database, agent_secrets=agents, human_secrets=humans,
+            max_age_seconds=max_age_seconds,
+        )
+
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.database, timeout=10)
         db.execute("PRAGMA foreign_keys = ON")
@@ -212,6 +235,8 @@ class GitHubActionsEvidenceVerifier:
                 data = json.loads(response.read())
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             raise EvidenceVerificationError(f"could not verify GitHub Actions run: {exc}") from exc
+        if data.get("id") != run_id:
+            raise EvidenceVerificationError("GitHub API response run ID does not match request")
         run_repo = (data.get("repository") or {}).get("full_name")
         workflow_id = data.get("workflow_id")
         if run_repo != repository:
