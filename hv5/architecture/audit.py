@@ -96,7 +96,7 @@ class HashChainAuditLog:
             previous = _GENESIS if count == 0 else self._read_events()[-1]["event_hash"]
             payload = {"sequence": count + 1, "previous_hash": previous, **fields}
             event = {**payload, "event_hash": self._event_hash(payload)}
-            encoded = _canonical(event) + b"\\n"
+            encoded = _canonical(event) + b"\n"
             flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0)
             descriptor = os.open(self.path, flags, 0o600)
             try:
