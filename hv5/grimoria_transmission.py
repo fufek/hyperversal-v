@@ -151,8 +151,18 @@ class TransmissionCorpus:
             raise ValueError("assessment references unknown evidence")
         self._insert(self.assessments, item.assessment_id, item)
     def export(self):
+        def encode(value):
+            if isinstance(value, Enum):
+                return value.value
+            if isinstance(value, tuple):
+                return [encode(item) for item in value]
+            if isinstance(value, list):
+                return [encode(item) for item in value]
+            if isinstance(value, dict):
+                return {key: encode(item) for key, item in value.items()}
+            return value
         def rows(store):
-            return [asdict(store[k]) for k in sorted(store)]
+            return [encode(asdict(store[k])) for k in sorted(store)]
         return {
             "schema": "grimoria.cross_manuscript_transmission.v1",
             "manuscripts": rows(self.manuscripts), "folios": rows(self.folios),
