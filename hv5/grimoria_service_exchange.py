@@ -166,17 +166,26 @@ class GrimoriaServiceExchange:
             db.close()
         return self.get_order(order_id)
 
-    def settle(self, *, order_id: str, approved_by: str) -> dict[str, Any]:
+    def settle(self, *, order_id: str, approved_by: str, approval_id: str) -> dict[str, Any]:
         order_id = self._required(order_id, "order_id")
         approved_by = self._required(approved_by, "approved_by")
-        if not approved_by.startswith("human:"):
-            raise ExchangeError("settlement requires explicit human confirmation")
+        if not approved_by.startswith("human:") or not approval_id:
+            raise ExchangeError("settlement requires an approved independent reward review")
         db = self._connect()
         try:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT * FROM exchange_orders WHERE order_id=?", (order_id,)).fetchone()
             if row is None:
                 raise ExchangeError(f"unknown order: {order_id}")
+            try:
+                approval = db.execute(
+                    "SELECT decision,reviewer_id,order_id FROM reward_approvals WHERE approval_id=?",
+                    (approval_id,),
+                ).fetchone()
+            except sqlite3.OperationalError as exc:
+                raise ExchangeError("reward review gate is not configured") from exc
+            if not approval or approval["decision"] != "approved" or approval["reviewer_id"] != approved_by or approval["order_id"] != order_id:
+                raise ExchangeError("matching independent reward approval not found")
             if row["status"] == "settled":
                 db.commit()
                 return self.get_order(order_id)
