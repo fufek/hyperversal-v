@@ -1,0 +1,225 @@
+{
+  "schema": "grimoria.transmission_seed.v1",
+  "status": "catalogue_attested_not_independently_reinspected",
+  "manuscripts": [
+    {
+      "id": "harley_2407",
+      "shelfmark": "Harley MS 2407",
+      "repository": "British Library",
+      "date_note": "second half of the 15th century",
+      "date_basis": "institutional catalogue"
+    },
+    {
+      "id": "egerton_845",
+      "shelfmark": "Egerton MS 845",
+      "repository": "British Library",
+      "date_note": "composite: alchemical fragments from 15th century and paper material from 16th century",
+      "date_basis": "institutional catalogue"
+    },
+    {
+      "id": "sloane_1171",
+      "shelfmark": "Sloane MS 1171",
+      "repository": "British Library",
+      "date_note": "16th century; 122 folios",
+      "date_basis": "institutional catalogue"
+    }
+  ],
+  "correspondences": [
+    {
+      "id": "h55r-57r_e21r-21v",
+      "left": {
+        "manuscript": "harley_2407",
+        "folio": "55r-57r"
+      },
+      "right": {
+        "manuscript": "egerton_845",
+        "folio": "21r-21v"
+      },
+      "basis": "British Library catalogue",
+      "status": "catalogue_attested"
+    },
+    {
+      "id": "h57v-68r_e15v-16r",
+      "left": {
+        "manuscript": "harley_2407",
+        "folio": "57v; 68r"
+      },
+      "right": {
+        "manuscript": "egerton_845",
+        "folio": "15v-16r"
+      },
+      "basis": "British Library catalogue",
+      "status": "catalogue_attested"
+    },
+    {
+      "id": "h16v_s120r",
+      "left": {
+        "manuscript": "harley_2407",
+        "folio": "16v"
+      },
+      "right": {
+        "manuscript": "sloane_1171",
+        "folio": "120r"
+      },
+      "basis": "British Library catalogue",
+      "status": "catalogue_attested"
+    },
+    {
+      "id": "h57v_s122r",
+      "left": {
+        "manuscript": "harley_2407",
+        "folio": "57v"
+      },
+      "right": {
+        "manuscript": "sloane_1171",
+        "folio": "122r"
+      },
+      "basis": "British Library catalogue",
+      "status": "catalogue_attested"
+    }
+  ],
+  "references": [
+    {
+      "id": "harley_catalogue",
+      "url": "https://searcharchives.bl.uk/catalog/040-002048238"
+    },
+    {
+      "id": "egerton_catalogue",
+      "url": "https://searcharchives.bl.uk/catalog/032-001983909"
+    },
+    {
+      "id": "sloane_catalogue_search",
+      "url": "https://searcharchives.bl.uk/?q=Sloane%20MS%201171"
+    },
+    {
+      "id": "bentick_2022",
+      "url": "https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A"
+    },
+    {
+      "id": "bentick_full_pdf",
+      "url": "https://www.w.rexresearch1.com/AlchemyArchives/BentickLiteraturesAlchemy.pdf"
+    },
+    {
+      "id": "sloane_120v_picryl",
+      "url": "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99"
+    },
+    {
+      "id": "ashmole_loc_scan",
+      "url": "https://www.loc.gov/item/15004720/"
+    },
+    {
+      "id": "ashmole_internet_archive_scan",
+      "url": "https://archive.org/details/theatrumchemicum00ashm"
+    },
+    {
+      "id": "ashmole_science_history_scan",
+      "url": "https://digital.sciencehistory.org/works/hq37vp21f"
+    },
+    {
+      "id": "bentick_full_chapter_pdf",
+      "url": "https://www.w.rexresearch1.com/AlchemyArchives/BentickLiteraturesAlchemy.pdf"
+    },
+    {
+      "id": "bl_digitisation_guidance",
+      "url": "https://www.bl.uk/services/digitisation"
+    },
+    {
+      "id": "bl_imaging_terms",
+      "url": "https://www.bl.uk/terms/imaging-services"
+    }
+  ],
+  "limitations": [
+    "No target image in this seed has been visually re-examined by this experiment.",
+    "Folio correspondences are catalogue attestations, not machine-derived matches.",
+    "The seed does not prove direct copying, a common exemplar, or direction of transmission.",
+    "No verified Sloane MS 1171 f.120r image/IIIF link was located in the catalogue audit dated 2026-12-26.",
+    "Bentick's five-diagram copying claim is recorded as attributed secondary scholarship; the exact five folio pairings are not yet independently collated.",
+    "A public derivative image record for Sloane 1171 f.120v was found; it is not the target f.120r and cannot be substituted.",
+    "Full digitised copies of Ashmole's 1652 Theatrum chemicum britannicum were located, but the exact p.350 scan page has not yet been resolved or visually collated.",
+    "No British Library imaging order has been placed; the project cannot request or pay for the image on the user's behalf."
+  ],
+  "priority_pair": {
+    "correspondence_id": "h16v_s120r",
+    "priority": 1,
+    "harley_catalogue_description": "Full-page alchemical drawing of a spirit, sun, man, woman and toad.",
+    "harley_iiif_manifest": "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001",
+    "sloane_access_audit": "British Library catalogue confirms Sloane 1171 is a sixteenth-century illustrated alchemical collection of 122 folios and explicitly pairs Harley 2407 f.16v with Sloane 1171 f.120r. The catalogue search records located in this audit did not expose a digitised-content/IIIF link.",
+    "sloane_image_status": "f120r_not_located_f120v_public_derivative_found",
+    "comparison_status": "blocked_pending_verified_sloane_image",
+    "auxiliary_control": "British Library catalogue states Elias Ashmole copied Harley 2407 f.16v into Theatrum chemicum britannicum (1652), p.350. Use as a third, later witness, not a substitute for Sloane f.120r.",
+    "sloane_f120v_lead": {
+      "url": "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99",
+      "folio": "120v",
+      "source_attribution": "Picryl record attributes image to British Library and Collectanea de Lapide Philosophiae; Europeana-linked metadata",
+      "status": "discovery_lead_only",
+      "limitation": "This is the verso, not the catalogue-corresponding recto f.120r; do not substitute it."
+    },
+    "other_digitised_image_leads": [
+      "https://picryl.com/media/ink-drawing-from-bl-sloane-1171-ff-19v-20-222dea",
+      "https://picryl.com/media/image-from-bl-sloane-1171-f-101-d3f522",
+      "https://picryl.com/media/sun-and-dragon-from-bl-sloane-1171-ff-100v-101-f55f4d"
+    ],
+    "institutional_request_needed": "If Europeana/BL metadata does not expose f.120r, request the folio image or access instructions from the British Library; manuscript-level catalogue search does not currently expose an IIIF link.",
+    "sloane_imaging_request": {
+      "shelfmark": "Sloane MS 1171",
+      "title": "Collectanea de Lapide Philosophiae",
+      "requested_folio": "120r",
+      "requested_side": "recto/front",
+      "context_folio": "120v optional",
+      "preferred_format": "colour digital image for research/reference",
+      "note": "Ask whether an existing surrogate or image exists first. British Library guidance says scans are supplied from surrogate copies; original manuscripts may require expert photography.",
+      "service_url": "https://www.bl.uk/services/digitisation",
+      "terms_url": "https://www.bl.uk/terms/imaging-services",
+      "status": "not_ordered"
+    }
+  },
+  "bentick_transmission_claim": {
+    "author": "Eoin Bentick",
+    "work": "Literatures of Alchemy in Medieval and Early Modern England",
+    "chapter": "British Library, MS Harley 2407",
+    "claim": "Egerton MS 845 copies five diagrams from Harley MS 2407; Bentick describes these diagrams as unique to the two manuscripts.",
+    "example_pairing": "Harley 2407 f.57r / Egerton 845 f.21v",
+    "notes": "Bentick discusses Robert Freelove's selection and recontextualisation; his published analysis remains attributed secondary scholarship pending independent image and textual collation.",
+    "exact_five_pair_map": "not_enumerated_in_retrieved_chapter_passage; only Harley f.57r -> Egerton f.21v is individually explicit; catalogue gives grouped ranges",
+    "source": "https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A",
+    "exact_pairings": [
+      {
+        "harley": "57r",
+        "egerton": "21v",
+        "status": "explicit_in_bentick_text",
+        "note": "planetary concentric diagram; Freelove name-scroll; pigment/hand discussion"
+      }
+    ],
+    "grouped_catalogue_ranges": [
+      {
+        "harley": "55r-57r",
+        "egerton": "21r-21v",
+        "status": "catalogue_group_not_one_to_one"
+      },
+      {
+        "harley": "57v; 68r",
+        "egerton": "15r-16r",
+        "status": "catalogue_group_not_one_to_one"
+      }
+    ],
+    "other_four_pairings_status": "Do not infer exact pairings from grouped ranges; resolve by image and codicological collation."
+  },
+  "additional_witnesses": [
+    {
+      "id": "ashmole_tcb_1652_p350",
+      "type": "printed_reproduction",
+      "work": "Elias Ashmole, Theatrum Chemicum Britannicum (1652)",
+      "location": "p. 350",
+      "source_manuscript": "Harley MS 2407 f.16v",
+      "basis": "British Library catalogue provenance note states Ashmole copied the illustration from f.16v",
+      "status": "catalogue_attested",
+      "use": "Control witness for tracing the image's later reception; not a substitute for Sloane MS 1171 f.120r.",
+      "digital_full_book_sources": [
+        "https://www.loc.gov/item/15004720/",
+        "https://archive.org/details/theatrumchemicum00ashm",
+        "https://digital.sciencehistory.org/works/hq37vp21f"
+      ],
+      "image_status": "full_book_digitisation_located_exact_p350_scan_page_not_yet_resolved_or_visually_checked"
+    }
+  ]
+}
