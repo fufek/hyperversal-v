@@ -118,6 +118,14 @@
     {
       "id": "bentick_full_chapter_pdf",
       "url": "https://www.w.rexresearch1.com/AlchemyArchives/BentickLiteraturesAlchemy.pdf"
+    },
+    {
+      "id": "bl_digitisation_guidance",
+      "url": "https://www.bl.uk/services/digitisation"
+    },
+    {
+      "id": "bl_imaging_terms",
+      "url": "https://www.bl.uk/terms/imaging-services"
     }
   ],
   "limitations": [
@@ -127,7 +135,8 @@
     "No verified Sloane MS 1171 f.120r image/IIIF link was located in the catalogue audit dated 2026-12-26.",
     "Bentick's five-diagram copying claim is recorded as attributed secondary scholarship; the exact five folio pairings are not yet independently collated.",
     "A public derivative image record for Sloane 1171 f.120v was found; it is not the target f.120r and cannot be substituted.",
-    "Full digitised copies of Ashmole's 1652 Theatrum chemicum britannicum were located, but the exact p.350 scan page has not yet been resolved or visually collated."
+    "Full digitised copies of Ashmole's 1652 Theatrum chemicum britannicum were located, but the exact p.350 scan page has not yet been resolved or visually collated.",
+    "No British Library imaging order has been placed; the project cannot request or pay for the image on the user's behalf."
   ],
   "priority_pair": {
     "correspondence_id": "h16v_s120r",
@@ -150,7 +159,19 @@
       "https://picryl.com/media/image-from-bl-sloane-1171-f-101-d3f522",
       "https://picryl.com/media/sun-and-dragon-from-bl-sloane-1171-ff-100v-101-f55f4d"
     ],
-    "institutional_request_needed": "If Europeana/BL metadata does not expose f.120r, request the folio image or access instructions from the British Library; manuscript-level catalogue search does not currently expose an IIIF link."
+    "institutional_request_needed": "If Europeana/BL metadata does not expose f.120r, request the folio image or access instructions from the British Library; manuscript-level catalogue search does not currently expose an IIIF link.",
+    "sloane_imaging_request": {
+      "shelfmark": "Sloane MS 1171",
+      "title": "Collectanea de Lapide Philosophiae",
+      "requested_folio": "120r",
+      "requested_side": "recto/front",
+      "context_folio": "120v optional",
+      "preferred_format": "colour digital image for research/reference",
+      "note": "Ask whether an existing surrogate or image exists first. British Library guidance says scans are supplied from surrogate copies; original manuscripts may require expert photography.",
+      "service_url": "https://www.bl.uk/services/digitisation",
+      "terms_url": "https://www.bl.uk/terms/imaging-services",
+      "status": "not_ordered"
+    }
   },
   "bentick_transmission_claim": {
     "author": "Eoin Bentick",
