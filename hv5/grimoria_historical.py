@@ -11,7 +11,7 @@ import hashlib
 from dataclasses import dataclass
 from typing import Literal
 
-from hv5.grimoria_knowledge import KnowledgeGraph, SourceRecord
+from hv5.grimoria_knowledge import Claim, KnowledgeGraph, SourceRecord
 
 
 ClaimDomain = Literal[
@@ -125,6 +125,29 @@ def validate_manuscript_claim(
             "supernatural efficacy cannot be marked supported without an explicit "
             "operational definition and independently reproducible evidence"
         )
+
+
+
+def register_manuscript_claim(
+    graph: KnowledgeGraph, record: ManuscriptRecord, claim: ManuscriptClaim
+) -> Claim:
+    """Attach a reviewed manuscript claim to the shared Grimoria knowledge graph."""
+    validate_manuscript_claim(record, claim)
+    source_id = f"manuscript:{record.manuscript_id}"
+    if source_id not in graph.sources:
+        raise ValueError("manuscript must be ingested before registering claims")
+    if claim.assessment_status != "unassessed":
+        raise ValueError(
+            "initial manuscript claims must enter the graph as unassessed; "
+            "assessments require linked evidence records"
+        )
+    graph_claim = Claim(
+        claim_id=claim.claim_id,
+        text=f"[{claim.domain}; {claim.passage_reference}] {claim.claim_text}",
+        source_ids=(source_id,),
+    )
+    graph.add_claim(graph_claim)
+    return graph_claim
 
 
 def research_leads(record: ManuscriptRecord) -> tuple[ResearchLead, ...]:
