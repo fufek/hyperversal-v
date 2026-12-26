@@ -259,3 +259,11 @@ Both original image files were retrieved, opened and compared side by side:
 **Interim assessment:** this is a substantial compositional parallel with transformations, consistent with a derivative/reworked relationship and compatible with the British Library catalogue's copying statement. It does not independently establish direction of copying or rule out an intermediate exemplar. Textual collation remains pending; pigment correspondence cannot be tested directly against the monochrome print. No Sloane image was used.
 
 The structured JSON and CSV ledgers contain the image hashes, artifact references, observations, differences and limitations. The dedicated record is `ashmole-page350.md`.
+
+
+### New Sloane 1171 access lead: legacy illuminated-manuscript record
+
+The Sloane Lab overview says the British Library Catalogue of Illuminated Manuscripts contains images and basic data for most Sloane Renaissance manuscripts and gives this specific legacy pointer for Sloane MS 1171:
+https://www.bl.uk/catalogues/illuminatedmanuscripts/record.asp?MSID=1217
+
+This is a stronger discovery lead than the generic catalogue search, but it does not yet prove that the endpoint resolves today or that f.120r is among the available images. A GitHub Actions probe was added to capture the legacy record HTML, outbound image links and any Wayback CDX snapshots. The first run failed before making the request because the job omitted the `requests` dependency; that workflow defect has been fixed. The corrected probe run is pending. Until the record is inspected, the f.120r status remains `not_located`.
