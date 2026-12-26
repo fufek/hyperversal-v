@@ -260,6 +260,13 @@ class GrimoriaServiceExchange:
                 elif status == "settling":
                     if not provider:
                         raise ExchangeError("settling order has no provider")
+                    with self._connect() as approval_db:
+                        approval = approval_db.execute(
+                            "SELECT decision,reviewer_id FROM reward_approvals WHERE order_id=? AND decision='approved' ORDER BY created_at DESC LIMIT 1",
+                            (oid,),
+                        ).fetchone()
+                    if not approval or not approval["reviewer_id"].startswith("human:"):
+                        raise ExchangeError(f"recovery blocked for {oid}: independent approved review missing")
                     self.ledger.transfer(from_agent=self._escrow(oid), to_agent=provider, amount=amount,
                         idempotency_key=f"exchange:{oid}:settle", task_id=task,
                         memo=f"Approved service bounty for {oid}",
