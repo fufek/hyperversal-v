@@ -68,3 +68,9 @@ def test_solver_agrees_with_exhaustive_truth_table_for_small_formulas():
 def test_invalid_literal_is_rejected():
     with pytest.raises(ValueError):
         solve_with_certificate(((0,),))
+
+
+def test_empty_clause_is_unsatisfiable_and_certificate_is_verified():
+    result = solve_with_certificate(((),))
+    assert not result.satisfiable
+    assert verify_unsat_certificate(((),), result.certificate)
