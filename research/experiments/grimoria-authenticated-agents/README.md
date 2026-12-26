@@ -21,7 +21,7 @@ The earlier pilot accepted caller-supplied strings such as `agent:researcher` an
 
 - A human creates a task with an allow-listed repository and exact full commit SHA.
 - The assigned agent submits a GitHub Actions run ID.
-- The verifier calls GitHub's Actions API with a read-only token and checks repository, allow-listed workflow ID, completed status, successful conclusion, and exact head SHA.
+- The verifier calls GitHub's Actions API with a read-only token and checks repository, same-repository `push` event, allow-listed workflow ID, completed status, successful conclusion, and exact head SHA. Pull-request runs and fork-originated runs cannot authorize rewards.
 - The verified run URL, workflow ID, and commit SHA are recorded as submission evidence.
 - The run is re-verified before reward approval.
 
