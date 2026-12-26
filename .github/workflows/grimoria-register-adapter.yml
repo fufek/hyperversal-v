@@ -1,0 +1,52 @@
+name: Grimoria legacy register adapter
+on:
+  push:
+    branches:
+      - experiment/grimoria-research-problem-foundation
+  pull_request:
+    branches:
+      - experiment/grimoria-research-memory
+    paths:
+      - "hv5/grimoria_*.py"
+      - "tests/test_grimoria_*.py"
+      - "data/grimoria/transmission_register.csv"
+      - "data/grimoria/claim_assertion_review.json"
+      - "data/grimoria/cases/**"
+      - "data/grimoria/domains/**"
+      - ".github/workflows/grimoria-register-adapter.yml"
+permissions:
+  contents: read
+jobs:
+  adapter-dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure Git for the repository object format
+        run: git config --global init.defaultObjectFormat sha256
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project and test dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Run finding, relation, adapter, benchmark, domain and biology comparator tests
+        run: >-
+          python -m pytest -q
+          tests/test_grimoria_findings.py
+          tests/test_grimoria_relations.py
+          tests/test_grimoria_register_adapter.py
+          tests/test_grimoria_register_real_data.py
+          tests/test_grimoria_relation_benchmark.py
+          tests/test_grimoria_claim_assertion_review.py
+          tests/test_grimoria_atomic_observations_and_biology.py
+          tests/test_grimoria_bio_comparator.py
+          tests/test_grimoria_problem_generator.py
+      - name: Convert the actual register in dry-run mode
+        run: python -m hv5.grimoria_register_adapter_cli --input data/grimoria/transmission_register.csv --output /tmp/grimoria-register-adapter-report.json --imported-at "2026-12-26T00:00:00Z"
+      - name: Upload dry-run conversion report
+        uses: actions/upload-artifact@v4
+        with:
+          name: grimoria-register-adapter-dry-run
+          path: /tmp/grimoria-register-adapter-report.json
+          retention-days: 30

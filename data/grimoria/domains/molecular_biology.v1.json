@@ -1,0 +1,287 @@
+{
+  "schema": "grimoria.domain_profile.v1",
+  "domain_id": "molecular_biology",
+  "display_name": "Biologia molekularna",
+  "status": "domain_foundation_only_no_curated_findings",
+  "version": "0.1.0",
+  "purpose": "A domain-specific profile for representing molecular-biology research claims without weakening the shared provenance, uncertainty, and review requirements.",
+  "core_entities": [
+    {
+      "type": "nucleic_acid",
+      "examples": [
+        "DNA",
+        "RNA"
+      ],
+      "identity_fields": [
+        "sequence_or_accession",
+        "molecule_type",
+        "organism_or_sample",
+        "reference_build_or_version"
+      ]
+    },
+    {
+      "type": "gene_or_genomic_region",
+      "identity_fields": [
+        "stable_identifier",
+        "organism_or_taxon",
+        "genome_assembly",
+        "coordinates_or_transcript_accession"
+      ]
+    },
+    {
+      "type": "protein_or_peptide",
+      "identity_fields": [
+        "accession_or_sequence",
+        "organism_or_taxon",
+        "isoform_or_construct"
+      ]
+    },
+    {
+      "type": "molecular_complex",
+      "identity_fields": [
+        "component_identifiers",
+        "stoichiometry_if_known",
+        "experimental_context"
+      ]
+    },
+    {
+      "type": "biological_sample",
+      "identity_fields": [
+        "sample_id",
+        "organism_or_cell_line",
+        "tissue_or_cell_type",
+        "condition",
+        "replicate"
+      ]
+    },
+    {
+      "type": "molecular_phenotype",
+      "identity_fields": [
+        "measured_feature",
+        "unit",
+        "assay",
+        "sample_context"
+      ]
+    },
+    {
+      "type": "pathway_or_process",
+      "identity_fields": [
+        "ontology_or_database_id",
+        "organism",
+        "version"
+      ]
+    }
+  ],
+  "research_methods": [
+    {
+      "id": "sequencing",
+      "examples": [
+        "whole_genome_sequencing",
+        "RNA-seq",
+        "amplicon_sequencing"
+      ],
+      "key_metadata": [
+        "platform",
+        "library_preparation",
+        "reference",
+        "coverage_or_depth",
+        "quality_control"
+      ]
+    },
+    {
+      "id": "PCR",
+      "examples": [
+        "PCR",
+        "qPCR",
+        "RT-qPCR",
+        "digital_PCR"
+      ],
+      "key_metadata": [
+        "primer_or_probe_sequences",
+        "efficiency",
+        "controls",
+        "normalization",
+        "replicates"
+      ]
+    },
+    {
+      "id": "gene_editing",
+      "examples": [
+        "CRISPR-Cas"
+      ],
+      "key_metadata": [
+        "target_sequence",
+        "guide_RNA",
+        "editor_or_nuclease",
+        "controls",
+        "off_target_assessment"
+      ]
+    },
+    {
+      "id": "protein_analysis",
+      "examples": [
+        "Western_blot",
+        "mass_spectrometry",
+        "ELISA"
+      ],
+      "key_metadata": [
+        "antibody_or_reagent",
+        "instrument_or_platform",
+        "normalization",
+        "controls",
+        "replicates"
+      ]
+    },
+    {
+      "id": "interaction_assay",
+      "examples": [
+        "co-immunoprecipitation",
+        "yeast_two_hybrid",
+        "pull_down"
+      ],
+      "key_metadata": [
+        "constructs",
+        "binding_conditions",
+        "controls",
+        "orthogonal_validation"
+      ]
+    },
+    {
+      "id": "structural_methods",
+      "examples": [
+        "X-ray_crystallography",
+        "NMR",
+        "cryo-EM"
+      ],
+      "key_metadata": [
+        "sample_construct",
+        "resolution_or_quality_metrics",
+        "processing_pipeline",
+        "model_validation"
+      ]
+    },
+    {
+      "id": "functional_assay",
+      "examples": [
+        "reporter_assay",
+        "enzyme_activity",
+        "cell_phenotype"
+      ],
+      "key_metadata": [
+        "assay_protocol",
+        "units",
+        "controls",
+        "biological_replicates"
+      ]
+    }
+  ],
+  "claim_types": [
+    "sequence_identity",
+    "variant_association",
+    "gene_expression_change",
+    "transcriptional_regulation",
+    "protein_abundance_change",
+    "protein_interaction",
+    "molecular_localization",
+    "enzyme_activity",
+    "pathway_membership_or_activity",
+    "causal_mechanism",
+    "structural_conformation",
+    "functional_phenotype"
+  ],
+  "evidence_levels": [
+    {
+      "id": "computational_prediction",
+      "description": "In silico prediction; not experimental confirmation."
+    },
+    {
+      "id": "single_assay_observation",
+      "description": "Observation from one assay and its stated controls."
+    },
+    {
+      "id": "orthogonal_validation",
+      "description": "Support from a method with a materially different measurement principle."
+    },
+    {
+      "id": "independent_replication",
+      "description": "Replication in independent biological material or by an independent group, with design recorded."
+    },
+    {
+      "id": "systematic_synthesis",
+      "description": "Evidence synthesis with search strategy, inclusion criteria, and study-level provenance."
+    }
+  ],
+  "required_provenance_fields": [
+    "source_id",
+    "sample_or_dataset_id",
+    "organism_or_taxon",
+    "method_and_protocol_version",
+    "reagent_or_construct_identifiers_when_relevant",
+    "reference_sequence_or_database_version",
+    "controls",
+    "replicate_type_and_count",
+    "effect_size_or_measurement",
+    "uncertainty_or_variability",
+    "limitations",
+    "review_status"
+  ],
+  "relation_rules": [
+    {
+      "id": "same_variant_context",
+      "relation": "same_target_different_context",
+      "requires": [
+        "same_variant_or_target_id",
+        "explicitly_different_tissue_or_condition"
+      ]
+    },
+    {
+      "id": "expression_direction",
+      "relation": "agreement_or_contradiction_candidate",
+      "requires": [
+        "same_gene_transcript_id",
+        "same_organism",
+        "compatible_tissue_and_condition",
+        "comparable_normalization",
+        "explicit_effect_direction"
+      ]
+    },
+    {
+      "id": "method_orthogonality",
+      "relation": "orthogonal_method_support",
+      "requires": [
+        "same_claim_scope",
+        "distinct_measurement_principle",
+        "explicit_method_ids"
+      ]
+    },
+    {
+      "id": "replication",
+      "relation": "replication_candidate",
+      "requires": [
+        "same_claim_scope",
+        "independent_sample_or_study_identity",
+        "replication_design_recorded"
+      ]
+    },
+    {
+      "id": "mechanism_dependency",
+      "relation": "mechanistic_dependency",
+      "requires": [
+        "explicitly_curated_dependency",
+        "causal_evidence_type",
+        "intervention_or_perturbation_details"
+      ]
+    }
+  ],
+  "safeguards": [
+    "Do not equate correlation, differential expression, or co-occurrence with causation.",
+    "Do not treat technical replicates as independent biological replication.",
+    "Do not compare expression values without checking organism, tissue or cell type, condition, assay, normalization, and reference context.",
+    "Do not treat a predicted interaction or structure as experimentally validated.",
+    "Record negative results, failed assays, detection limits, and missing controls.",
+    "Version reference genomes, transcript annotations, protein accessions, ontologies, and analysis pipelines.",
+    "A shared gene symbol alone is insufficient to identify the same molecular target across species, isoforms, or genome builds.",
+    "Keep publication claims, database annotations, computational predictions, and Grimoria's own experimental observations distinct."
+  ],
+  "current_boundary": "This profile defines a data and evaluation contract only. It contains no curated biological findings, no automated PubMed ingestion, and no experimental results."
+}

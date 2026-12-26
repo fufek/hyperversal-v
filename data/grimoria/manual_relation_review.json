@@ -1,0 +1,55 @@
+{
+  "schema": "grimoria.manual_relation_review.v1",
+  "review_status": "provisional_human_curated",
+  "review_scope": "data/grimoria/transmission_register.csv",
+  "principle": "A shared manuscript, folio, topic, or source does not by itself establish that two records assert the same proposition.",
+  "groups": [
+    {
+      "group_id": "MR-HAR-ASH-350",
+      "record_ids": ["EV-HAR-016V", "EV-HAR-016V-IMAGE", "EV-ASH-350", "EV-ASH-350-IMAGE", "EV-HAR-ASH-350-COLLATION", "EV-HAR-ASH-TEXT", "EV-HAR-ASH-PIGMENT"],
+      "shared_research_topic": "Harley MS 2407 f.16v and Ashmole 1652 printed p.350",
+      "decision": "same_topic_multiple_distinct_propositions",
+      "safe_shared_assertion_key": null,
+      "rationale": [
+        "The records distinguish catalogue description, image identity, visual comparison, textual context, and medium/pigment description.",
+        "The visual comparison record is a project observation; catalogue and bibliographic claims retain separate provenance.",
+        "The textual collation and pigment/medium records describe separate aspects and cannot be collapsed into one proposition."
+      ],
+      "allowed_follow_up": "Add explicit proposition identifiers only after claim-level review, for example separate propositions for printed-page identity, shared composition, textual correspondence, and medium difference.",
+      "forbidden_inference": "Do not infer copying direction or a single undifferentiated agreement relation."
+    },
+    {
+      "group_id": "MR-HAR-EGE-57R-21V",
+      "record_ids": ["EV-HAR-EGE-057R", "EV-HAR-EGE-GROUP1", "EV-HAR-EGE-GROUP2"],
+      "shared_research_topic": "Harley MS 2407 and Egerton MS 845 correspondence",
+      "decision": "same_topic_but_pairwise_correspondence_not_established_by_group_record",
+      "safe_shared_assertion_key": null,
+      "rationale": [
+        "EV-HAR-EGE-057R records a secondary-literature claim about the exact pair Harley f.57r and Egerton f.21v, pending independent recheck.",
+        "EV-HAR-EGE-GROUP1 records only a grouped catalogue range ff.55r-57r / ff.21r-21v and explicitly prohibits splitting it into one-to-one pairs without collation.",
+        "EV-HAR-EGE-GROUP2 concerns different folios and must not be joined to the exact pair as evidence for the same proposition."
+      ],
+      "allowed_follow_up": "Retain the exact-pair claim and grouped catalogue correspondence as distinct findings; compare the exact images only after obtaining and verifying both witnesses.",
+      "forbidden_inference": "Do not promote the grouped range into confirmation of the exact 57r/21v pairing."
+    },
+    {
+      "group_id": "MR-SLO-120R",
+      "record_ids": ["EV-SLO-120R", "EV-SLO-120V", "EV-SLO-LEGACY-1217", "EV-SLO-LEGACY-PROBE", "EV-SLO-PICRYL-120V", "EV-SLO-PICRYL-403", "EV-SLO-BL-ENQUIRY-SENT"],
+      "shared_research_topic": "Sloane MS 1171 f.120r image access and catalogue correspondence",
+      "decision": "same_access_research_topic_not_same_assertion",
+      "safe_shared_assertion_key": null,
+      "rationale": [
+        "The f.120r catalogue correspondence claim, f.120v derivative lead, legacy catalogue pointer, access audit, HTTP 403 result, and sent enquiry are different evidence types.",
+        "An access restriction or dead catalogue pointer does not prove that an image does not exist.",
+        "The f.120v image is not a substitute for the f.120r recto."
+      ],
+      "allowed_follow_up": "Keep these as separate provenance-bearing access and catalogue records until the repository replies or a verified f.120r asset is obtained.",
+      "forbidden_inference": "Do not treat f.120v as f.120r or an access failure as proof of absence."
+    }
+  ],
+  "normalization_result": {
+    "records_reviewed": 23,
+    "safe_shared_assertion_keys_assigned": 0,
+    "reason": "The current CSV contains topic and scope descriptions but no claim-level normalized propositions. Assigning shared assertion keys now would risk manufacturing agreement or contradiction."
+  }
+}
