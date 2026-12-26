@@ -37,6 +37,17 @@ def _path_segments(path: str) -> tuple[str, ...]:
     return segments
 
 
+def _contains_protected_keys(value: Any) -> bool:
+    if isinstance(value, dict):
+        return any(
+            key.lower() in _PROTECTED_SEGMENTS or _contains_protected_keys(item)
+            for key, item in value.items()
+        )
+    if isinstance(value, list):
+        return any(_contains_protected_keys(item) for item in value)
+    return False
+
+
 def _reject_protected_keys(value: Any) -> None:
     """Reject authority-bearing keys embedded inside newly supplied values."""
     if isinstance(value, dict):
@@ -198,7 +209,7 @@ def apply_proposal(
     Reserved authority-bearing path segments are always rejected.
     """
     if not isinstance(allowed_paths, tuple) or not allowed_paths:
-        raise VariationError("a non-empty host-supplied allowed_paths tuple is required")
+        raise VariationError("a non-empty host-supplied allowlist (allowed_paths tuple) is required")
     normalized_allowlist = tuple("/" + "/".join(_path_segments(path)) for path in allowed_paths)
     if not isinstance(baseline_version, str) or not baseline_version.strip():
         raise VariationError("baseline_version must be non-empty")
@@ -207,6 +218,13 @@ def apply_proposal(
         raise VariationError("proposal baseline version or digest does not match")
     for change in proposal.changes:
         _path_segments(change.path)
+        if change.operation in {"replace", "remove"}:
+            parent, key = _parent_and_key(json.loads(_canonical(dict(baseline)).decode("utf-8")), change.path)
+            existing = parent.get(key)
+            if key in parent and _contains_protected_keys(existing):
+                raise VariationError(
+                    "change would remove or replace nested protected authority-bearing fields"
+                )
         if not any(
             change.path == allowed or change.path.startswith(allowed + "/")
             for allowed in normalized_allowlist
