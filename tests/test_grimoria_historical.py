@@ -3,7 +3,7 @@ import pytest
 from hv5.grimoria_knowledge import KnowledgeGraph
 from hv5.grimoria_historical import (
     ManuscriptClaim, ManuscriptRecord, add_manuscript,
-    claim_research_guidance, research_leads, validate_manuscript_claim,
+    claim_research_guidance, register_manuscript_claim, research_leads, validate_manuscript_claim,
 )
 
 
@@ -80,3 +80,37 @@ def test_duplicate_manuscript_id_is_rejected():
     add_manuscript(graph, manuscript())
     with pytest.raises(ValueError, match="duplicate source_id"):
         add_manuscript(graph, manuscript())
+
+
+
+def test_reviewed_manuscript_claim_is_registered_in_shared_knowledge_graph():
+    graph = KnowledgeGraph()
+    record = manuscript()
+    add_manuscript(graph, record)
+    claim = ManuscriptClaim(
+        "c-historical", record.manuscript_id, "folio 1r",
+        "The author attributes this practice to an earlier tradition.",
+        "historical", "Requires comparison with dated independent sources.",
+    )
+    registered = register_manuscript_claim(graph, record, claim)
+    assert registered.claim_id in graph.claims
+    assert registered.source_ids == ("manuscript:ms-001",)
+    assert graph.detect_gaps()[0].claim_id == "c-historical"
+
+
+def test_claim_registration_requires_ingested_source_and_unassessed_state():
+    graph = KnowledgeGraph()
+    record = manuscript()
+    claim = ManuscriptClaim(
+        "c-historical", record.manuscript_id, "folio 1r",
+        "A historical attribution.", "historical", "Check external sources.",
+    )
+    with pytest.raises(ValueError, match="must be ingested"):
+        register_manuscript_claim(graph, record, claim)
+    add_manuscript(graph, record)
+    assessed = ManuscriptClaim(
+        "c2", record.manuscript_id, "folio 1r", "A historical attribution.",
+        "historical", "Check external sources.", "supported",
+    )
+    with pytest.raises(ValueError, match="must enter the graph as unassessed"):
+        register_manuscript_claim(graph, record, assessed)
