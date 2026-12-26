@@ -2,13 +2,17 @@
 
 This module deliberately does not infer claims from prose. Extraction from new
 publications is a separate, reviewable step; only structured records enter the
-relation engine.
+relation engine. Domain-specific payloads are validated separately.
 """
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from typing import Any
 import json
+
+from .grimoria_domain_evidence import (
+    DOMAINS, EVIDENCE_KINDS, EVIDENCE_LEVELS, validate_domain_evidence,
+)
 
 SOURCE_CHANNELS = {"internal_memory", "external_discovery"}
 SOURCE_STATUSES = {
@@ -74,6 +78,11 @@ class ResearchFinding:
     limitations: tuple[str, ...] = ()
     confidence_note: str = ""
     metadata: dict[str, Any] = field(default_factory=dict)
+    # Backward-compatible shared model extensions.
+    domain: str = "general"
+    evidence_kind: str = "source_claim"
+    evidence_level: str = "unassessed"
+    domain_evidence: dict[str, Any] = field(default_factory=dict)
 
     def validate(self) -> None:
         for name in ("finding_id", "claim", "method", "scope_key"):
@@ -89,6 +98,9 @@ class ResearchFinding:
             raise ValueError("a finding must cite at least one source")
         if self.assertion_key and self.polarity == "unknown":
             raise ValueError("assertion_key requires an explicit polarity")
+        if self.evidence_level not in EVIDENCE_LEVELS:
+            raise ValueError(f"unknown evidence_level: {self.evidence_level}")
+        validate_domain_evidence(self.domain, self.evidence_kind, self.domain_evidence)
 
 
 def finding_to_json(finding: ResearchFinding) -> str:
