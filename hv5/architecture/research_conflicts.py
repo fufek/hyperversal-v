@@ -25,7 +25,7 @@ _STOP = {"the", "and", "for", "with", "from", "that", "this", "are", "was", "wer
 
 def _tokens(text: str) -> set[str]:
     return {w for w in re.findall(r"[a-z0-9ąćęłńóśźż]+", text.lower())
-            if len(w) > 2 and w not in _STOP}
+            if (len(w) > 2 and w not in _STOP) or w in _NEGATIONS}
 
 
 def _load(records: Iterable[tuple[str, bytes]]):
