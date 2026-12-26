@@ -1,0 +1,125 @@
+{
+  "schema": "grimoria.cross_manuscript_transmission.v1",
+  "manuscripts": [
+    {
+      "manuscript_id": "harley_2407",
+      "shelfmark": "Harley MS 2407",
+      "repository": "British Library",
+      "date_note": "Second half of the 15th century",
+      "date_basis": "Institutional catalogue",
+      "description": "British Library manuscript witness; target folio f.57r."
+    },
+    {
+      "manuscript_id": "egerton_845",
+      "shelfmark": "Egerton MS 845",
+      "repository": "British Library",
+      "date_note": "Composite codex containing material from the 15th and 16th centuries",
+      "date_basis": "Institutional catalogue",
+      "description": "British Library manuscript witness associated with Robert Freelove; target folio f.21v."
+    }
+  ],
+  "folios": [
+    {
+      "folio_id": "harley_2407_f57r",
+      "manuscript_id": "harley_2407",
+      "folio_ref": "57r",
+      "quire_note": "unknown",
+      "layout_note": "Not independently inspected in this experiment."
+    },
+    {
+      "folio_id": "egerton_845_f21v",
+      "manuscript_id": "egerton_845",
+      "folio_ref": "21v",
+      "quire_note": "unknown",
+      "layout_note": "Not independently inspected in this experiment."
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "bl_catalogue_harley_egerton_group",
+      "kind": "catalog_attestation",
+      "source_ref": "https://searcharchives.bl.uk/catalog/040-002048238",
+      "statement": "The British Library catalogue gives a grouped correspondence between Harley MS 2407 ff.55r-57r and Egerton MS 845 ff.21r-21v. This is a range-level catalogue attestation, not by itself a one-to-one mapping for every folio.",
+      "status": "catalogue_attested",
+      "locator": "Harley MS 2407 catalogue; correspondence/provenance information for Egerton MS 845.",
+      "limitations": [
+        "Grouped folio ranges do not independently establish the exact pairing of every individual diagram.",
+        "This project has not independently inspected either target image."
+      ]
+    },
+    {
+      "evidence_id": "bentick_exact_pair_h57r_e21v",
+      "kind": "historical_document",
+      "source_ref": "https://www.cambridge.org/core/books/abs/literatures-of-alchemy-in-medieval-and-early-modern-england/british-library-ms-harley-2407/F3DFA690B60F3D9D8C202CD9D15C3C3A",
+      "statement": "Eoin Bentick explicitly discusses the planetary diagram on Harley MS 2407 f.57r as copied in Egerton MS 845 f.21v, within his broader claim that Egerton 845 reproduces five diagrams from Harley 2407.",
+      "status": "published_secondary_claim",
+      "locator": "Chapter 'British Library, MS Harley 2407', discussion around printed pp.107-110.",
+      "limitations": [
+        "This is Bentick's published interpretation, not an independent finding by Grimoria.",
+        "The exact mapping is recorded for this pair only; the remaining four pairings are not inferred.",
+        "The chapter's interpretation requires independent image, textual and codicological collation."
+      ]
+    }
+  ],
+  "illustration_witnesses": [
+    {
+      "witness_id": "harley_2407_f57r_planetary_diagram",
+      "folio_id": "harley_2407_f57r",
+      "motif_label": "Planetary/concentric diagram (published description)",
+      "description": "Target witness identified in Bentick's discussion. No image-level description is asserted from direct inspection by this project.",
+      "image_uri": "",
+      "annotation_status": "requires_image_inspection"
+    },
+    {
+      "witness_id": "egerton_845_f21v_planetary_diagram",
+      "folio_id": "egerton_845_f21v",
+      "motif_label": "Planetary/concentric diagram (published description)",
+      "description": "Target witness identified in Bentick's discussion, including his discussion of the Robert Freelove name-scroll. No image-level description is asserted from direct inspection by this project.",
+      "image_uri": "",
+      "annotation_status": "requires_image_inspection"
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison_id": "harley_57r__egerton_21v",
+      "left_witness_id": "harley_2407_f57r_planetary_diagram",
+      "right_witness_id": "egerton_845_f21v_planetary_diagram",
+      "visual_observations": [],
+      "textual_observations": [],
+      "layout_observations": [],
+      "evidence_ids": [
+        "bl_catalogue_harley_egerton_group",
+        "bentick_exact_pair_h57r_e21v"
+      ],
+      "status": "requires_image_inspection"
+    }
+  ],
+  "assessments": [
+    {
+      "assessment_id": "assessment_harley_57r__egerton_21v_initial",
+      "comparison_id": "harley_57r__egerton_21v",
+      "hypothesis": "unresolved",
+      "rationale": "The exact folio pairing and copying relationship are reported in published scholarship, and the British Library catalogue supplies a broader grouped correspondence. Grimoria has not yet retrieved and independently inspected both target images or collated their texts and codicological context. The published direct-copy interpretation is retained as an attributed scholarly claim, not adopted as this project's conclusion.",
+      "supporting_evidence_ids": [
+        "bentick_exact_pair_h57r_e21v",
+        "bl_catalogue_harley_egerton_group"
+      ],
+      "counter_evidence_ids": [],
+      "alternatives_considered": [
+        "direct copying",
+        "common ancestor or intermediate exemplar",
+        "recontextualised reuse",
+        "shared visual convention",
+        "unresolved pending inspection"
+      ],
+      "status": "provisional"
+    }
+  ],
+  "epistemic_limits": [
+    "Published/catalogue attestation is not an independent visual inspection.",
+    "No image bytes, image hashes, IIIF canvas identifiers or image dimensions have been recorded for either target folio in this record.",
+    "No visual, textual or page-layout observations have yet been made by this project.",
+    "The remaining four diagrams in Bentick's five-diagram claim are not assigned individual folio pairs here.",
+    "The hypothesis remains unresolved at the project level; no copying direction is asserted as an independent finding."
+  ]
+}
