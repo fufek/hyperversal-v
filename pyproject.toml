@@ -28,7 +28,7 @@ hv5-data = "hv5.data.worldbank:main"
 hv5-dialectic = "hv5.research.dialectic:main"
 hv5-dialectic-experiment = "hv5.research.dialectical_experiments:main"
 hv5-philosophical-critique = "hv5.research.philosophical_critique:main"
-hv5-grimoria = "hv5.grimoria:main"
+hv5-grimoria = "hv5.grimoria:main"\nhv5-grimoria-knowledge = "hv5.grimoria_knowledge:main"
 
 [tool.setuptools.packages.find]
 include = ["hv5*"]
