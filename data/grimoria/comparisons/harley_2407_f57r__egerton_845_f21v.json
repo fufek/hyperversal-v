@@ -59,6 +59,56 @@
         "The exact mapping is recorded for this pair only; the remaining four pairings are not inferred.",
         "The chapter's interpretation requires independent image, textual and codicological collation."
       ]
+    },
+    {
+      "evidence_id": "bl_harley_iiif_full_coverage",
+      "kind": "catalog_attestation",
+      "source_ref": "https://searcharchives.bl.uk/catalog/040-002048238",
+      "statement": "The British Library catalogue provides full digital coverage for Harley MS 2407 and links its IIIF manifest at https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001.",
+      "status": "institutional_iiif_access_available; target_canvas_not_yet_resolved",
+      "locator": "Digitised Content / Information About Copies.",
+      "limitations": [
+        "The canvas corresponding specifically to f.57r has not yet been resolved in this audit.",
+        "No original image bytes or SHA-256 digest for f.57r have yet been recorded."
+      ]
+    },
+    {
+      "evidence_id": "bl_egerton_catalogue_no_digital_content",
+      "kind": "catalog_attestation",
+      "source_ref": "https://searcharchives.bl.uk/catalog/032-001983909",
+      "statement": "The current British Library catalogue record for Egerton MS 845 reports no digitised content.",
+      "status": "catalogue_reports_no_digitised_content",
+      "locator": "Egerton MS 845 record, Digitised Content field.",
+      "limitations": [
+        "This catalogue field does not prove that no surrogate or preservation image exists internally or through another access route.",
+        "A direct institutional enquiry is needed to establish whether a higher-resolution surrogate can be supplied."
+      ]
+    },
+    {
+      "evidence_id": "bl_blog_egerton_f21v_reproduction",
+      "kind": "historical_document",
+      "source_ref": "https://www.bl.uk/stories/blogs/posts/stars-in-their-eyes-art-and-medieval-astronomy",
+      "statement": "The British Library published an image identified as Egerton MS 845 f.21v in its 'Stars in Their Eyes: Art and Medieval Astronomy' blog post (24 January 2017).",
+      "status": "institutional_web_reproduction_found",
+      "locator": "Blog image caption at the section on astrological drawings.",
+      "limitations": [
+        "A web-published reproduction is not established as the original preservation master or full-resolution surrogate.",
+        "The blog caption describes the image as a drawing of the moon and zodiac constellations; Bentick discusses the same folio as an alchemical/astrological diagram. This difference in descriptive framing should be retained, not silently harmonised.",
+        "No bytes, dimensions, rights metadata or SHA-256 digest for the image file have yet been captured."
+      ]
+    },
+    {
+      "evidence_id": "picryl_egerton_f21v_derivative_lead",
+      "kind": "historical_document",
+      "source_ref": "https://picryl.com/media/constellations-from-bl-eg-845-f-21v-ad2446",
+      "statement": "A Picryl derivative record identifies an image as Egerton MS 845 f.21v and attributes its source to the British Library; the record points generically to Europeana.",
+      "status": "derivative_discovery_lead_only",
+      "locator": "Picryl record 'Constellations from BL Eg 845, f. 21v'.",
+      "limitations": [
+        "This is an aggregator derivative, not an authenticated original master file.",
+        "The generic Europeana link does not identify a recoverable Europeana record identifier.",
+        "Do not ingest this derivative as the original witness asset or use it to claim original-image inspection."
+      ]
     }
   ],
   "illustration_witnesses": [
@@ -89,7 +139,11 @@
       "layout_observations": [],
       "evidence_ids": [
         "bl_catalogue_harley_egerton_group",
-        "bentick_exact_pair_h57r_e21v"
+        "bentick_exact_pair_h57r_e21v",
+        "bl_harley_iiif_full_coverage",
+        "bl_egerton_catalogue_no_digital_content",
+        "bl_blog_egerton_f21v_reproduction",
+        "picryl_egerton_f21v_derivative_lead"
       ],
       "status": "requires_image_inspection"
     }
@@ -99,7 +153,7 @@
       "assessment_id": "assessment_harley_57r__egerton_21v_initial",
       "comparison_id": "harley_57r__egerton_21v",
       "hypothesis": "unresolved",
-      "rationale": "The exact folio pairing and copying relationship are reported in published scholarship, and the British Library catalogue supplies a broader grouped correspondence. Grimoria has not yet retrieved and independently inspected both target images or collated their texts and codicological context. The published direct-copy interpretation is retained as an attributed scholarly claim, not adopted as this project's conclusion.",
+      "rationale": "The exact folio pairing and copying relationship are reported in published scholarship, and the British Library catalogue supplies a broader grouped correspondence. An institutional web reproduction of Egerton f.21v has been located, but the original/high-resolution surrogate has not been authenticated or retrieved. Grimoria has not yet retrieved and independently inspected both target images or collated their texts and codicological context. The published direct-copy interpretation is retained as an attributed scholarly claim, not adopted as this project's conclusion.",
       "supporting_evidence_ids": [
         "bentick_exact_pair_h57r_e21v",
         "bl_catalogue_harley_egerton_group"
@@ -117,8 +171,9 @@
   ],
   "epistemic_limits": [
     "Published/catalogue attestation is not an independent visual inspection.",
-    "No image bytes, image hashes, IIIF canvas identifiers or image dimensions have been recorded for either target folio in this record.",
+    "No original image bytes, image hashes, IIIF canvas identifiers or image dimensions have been recorded for either target folio in this record.",
     "No visual, textual or page-layout observations have yet been made by this project.",
+    "The British Library catalogue reports no digitised content for Egerton MS 845; a British Library blog reproduction and a Picryl derivative are discovery leads only, not authenticated original masters.",
     "The remaining four diagrams in Bentick's five-diagram claim are not assigned individual folio pairs here.",
     "The hypothesis remains unresolved at the project level; no copying direction is asserted as an independent finding."
   ]
