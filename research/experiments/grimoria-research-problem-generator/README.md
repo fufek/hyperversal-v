@@ -1,0 +1,83 @@
+# Grimoria Research Problem Generator — foundation experiment
+
+## Scope of this phase
+
+This experiment implements only:
+
+1. a provenance-aware schema for research sources and structured findings;
+2. a deterministic relation detector over explicit, typed fields.
+
+It does **not** generate research questions, infer claims from article prose,
+rank novelty, or make historical conclusions. Those are later phases and must
+not be silently introduced into this foundation.
+
+## Two acquisition channels
+
+- `internal_memory`: findings already recorded in Grimoria's research memory.
+- `external_discovery`: newly discovered publications or institutional sources.
+
+Discovery, retrieval, source verification, extraction, and corroboration are
+separate states. Finding a publication does not verify its contents. Extracted
+claims retain source IDs, method, scope, limitations, and review status.
+
+## Finding model
+
+Each finding has a stable ID, claim text, finding type, epistemic status,
+source IDs, method, scope key, and optional explicit assertion key/polarity.
+The relation engine intentionally does not parse natural language. The
+assertion key is a curator-supplied normalized proposition identifier.
+
+## Deterministic relation rules
+
+| Rule | Relation | Required evidence |
+|---|---|---|
+| R-ASSERTION-POLARITY | agreement | Same assertion key, scope and explicit polarity |
+| R-ASSERTION-POLARITY | contradiction | Same assertion key and scope, opposite explicit polarity |
+| R-SCOPE-DIFF | scope mismatch | Same assertion key, different scope |
+| R-METHOD-DIFF | method difference | Different declared methods |
+| R-EXPLICIT-DEPENDENCY | dependency | Explicit dependency ID |
+| R-MISSING-EVIDENCE | gap | Explicit missing-evidence list |
+
+The rules are conservative. Similar wording alone never creates agreement or
+contradiction. Different methods are not automatically treated as conflicting.
+An explicit dependency is recorded as declared, not independently proven.
+
+## External literature workflow (design contract)
+
+1. Search for candidate publications and preserve the query, provider, date,
+   and result locator.
+2. Register bibliographic metadata as a source with channel
+   `external_discovery` and status `discovered`.
+3. Retrieve accessible metadata/full text and record its URI, access time,
+   rights, and SHA-256 when bytes are retained.
+4. Review source identity and bibliographic metadata.
+5. Extract findings with exact page/section locators and source IDs.
+6. Keep extracted findings in `extracted` status until reviewed.
+7. Only reviewed structured findings are eligible for downstream research
+   synthesis. Access-denied or unavailable material remains an access record,
+   not an absent source.
+
+This phase defines the data contract; it does not yet implement automated
+scholarly search, full-text acquisition, or claim extraction.
+
+## Validation
+
+Run:
+
+```bash
+pytest -q tests/test_grimoria_findings.py tests/test_grimoria_relations.py
+```
+
+The tests cover provenance requirements, invalid hashes, deterministic output,
+explicit agreement/contradiction, scope mismatch, method differences,
+declared dependencies, missing evidence, and duplicate identifiers.
+
+## Limitations
+
+- Relation detection is rule-based and depends on careful human normalization
+  of assertion and scope keys.
+- It does not assess truth, independence of sources, or historical direction
+  of transmission.
+- The same underlying publication repeated through two discovery channels
+  must be deduplicated by source identity in a later ingestion layer.
+- No question generation or novelty claim is implemented in this phase.
