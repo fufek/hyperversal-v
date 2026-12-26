@@ -227,3 +227,19 @@ The printed page number, PDF page index and image sequence positions must be rec
 ### Extraction workflow execution history
 
 The first Ashmole extraction run (`51998700572`) failed during repository checkout, before setup, download or PDF processing. The log shows that checkout attempted to fetch the earlier event commit SHA after the branch had advanced; GitHub returned “couldn't find remote ref”. No source PDF or candidate image was produced. The workflow now checks out the current branch name (`github.ref_name`) to avoid pinning a superseded event SHA. A new run is required; extraction and image identification remain unverified.
+
+
+### Ashmole p.350: retrieval and visual verification
+
+The 1652 volume was successfully downloaded in GitHub Actions and the candidate page was rendered:
+- Run: https://github.com/fufek/hyperversal-v/actions/runs/51999238333
+- Artifact: https://api.github.com/repos/fufek/hyperversal-v/actions/artifacts/17931836286
+- PDF SHA-256: `adb6c34a25a277dc7810724ad6eadc5e6dfd9994bc658528228f7d2233fdb1d6`
+- Printed page 350 is PDF page 374 (zero-based index 373).
+- Rendered image SHA-256: `24dd8b8d1d90acb0125514200914c1f32d87c2eec5d4287330a533e492069d87`.
+
+The page was visually opened. The printed number 350 and plinth inscription “Spiritus, Anima, Corpus” are visible. The drawing is a vertical symmetrical composition with a cloud-borne head, a second radiant face, paired winged creatures, two human figures near the lower centre and the inscribed plinth. The OCR/text layer did not recognize the Latin inscription; it was confirmed visually. Thus the printed witness page is identified, not merely inferred from the contents locator.
+
+This is not yet a direct Harley–Ashmole collation. The catalogue's copying statement is an institutional attestation; a direct comparison requires the Harley f.16v image itself.
+
+A first automated attempt to retrieve Harley f.16v failed because the British Library manifest is IIIF Presentation 3, not Presentation 2. The retrieval script now supports both IIIF structures and the corrected run is pending. Until the Harley image is retrieved and inspected, the cross-witness comparison remains open.
