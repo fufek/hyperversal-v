@@ -1,6 +1,9 @@
 import hashlib
 import json
 
+import hashlib
+import json
+
 import pytest
 
 from hv5.research.decision_engine import plan_next_research
@@ -74,6 +77,19 @@ def test_proposal_cannot_execute_or_promote_itself():
         "may_merge_or_deploy": False,
         "owner_approval_required": True,
     }
+
+
+
+def test_decision_engine_accepts_real_bounded_dialectical_report():
+    from hv5.research.dialectical_experiments import run_dialectical_experiments
+
+    report = run_dialectical_experiments(
+        track="all", seed=9, maxcut_vertices=5, maxcut_instances=1,
+        annealing_iterations=8, tabu_iterations=4, min_pigeons=2, max_pigeons=3,
+    )
+    plan = plan_next_research(report)
+    assert plan["selected_candidate"]["id"] == "pvsnp_independent_solver_and_certificates"
+    assert plan["source_experiment"]["evidence_digest_sha256"] == report["evidence_digest_sha256"]
 
 
 
