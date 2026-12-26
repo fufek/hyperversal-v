@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import hashlib
 import unicodedata
 from dataclasses import asdict, dataclass
 from math import isfinite
@@ -122,6 +123,17 @@ class SymbolFeatureVector:
 
 
 @dataclass(frozen=True)
+class NumericSymbolVector:
+    interpretation_id: str
+    vocabulary_digest: str
+    vocabulary: tuple[str, ...]
+    values: tuple[float, ...]
+    date_start_year: float | None
+    date_end_year: float | None
+    encoding_note: str = "one-hot lexical/context/concept features; dates are separate normalized metadata"
+
+
+@dataclass(frozen=True)
 class SimilarityBreakdown:
     left_id: str
     right_id: str
@@ -192,6 +204,39 @@ class ManuscriptSourceCatalog:
             source.date_end_year,
             item.source_id,
             item.status,
+        )
+
+    def numeric_vocabulary(self) -> tuple[str, ...]:
+        """Build a deterministic, corpus-specific vocabulary for interpretable vectors."""
+        features: set[str] = set()
+        for interpretation_id in sorted(self.interpretations):
+            vector = self.feature_vector(interpretation_id)
+            features.update(f"form:{token}" for token in vector.lexical_tokens)
+            features.update(f"context:{token}" for token in vector.context_tokens)
+            features.update(f"concept:{concept}" for concept in vector.concept_ids)
+        return tuple(sorted(features))
+
+    def numeric_vector(
+        self, interpretation_id: str, *, vocabulary: tuple[str, ...] | None = None
+    ) -> NumericSymbolVector:
+        """Encode a symbol as an auditable one-hot vector; no hidden semantic scalar."""
+        features = self.feature_vector(interpretation_id)
+        vocabulary = self.numeric_vocabulary() if vocabulary is None else vocabulary
+        if not isinstance(vocabulary, tuple) or any(not isinstance(x, str) or not x for x in vocabulary):
+            raise ValueError("vocabulary must be a tuple of non-empty feature names")
+        if len(set(vocabulary)) != len(vocabulary):
+            raise ValueError("vocabulary features must be unique")
+        active = (
+            {f"form:{token}" for token in features.lexical_tokens}
+            | {f"context:{token}" for token in features.context_tokens}
+            | {f"concept:{concept}" for concept in features.concept_ids}
+        )
+        values = tuple(1.0 if feature in active else 0.0 for feature in vocabulary)
+        digest = hashlib.sha256("\\n".join(vocabulary).encode("utf-8")).hexdigest()
+        date_start = features.date_start_year / 3000.0 if features.date_start_year is not None else None
+        date_end = features.date_end_year / 3000.0 if features.date_end_year is not None else None
+        return NumericSymbolVector(
+            interpretation_id, digest, vocabulary, values, date_start, date_end
         )
 
     def compare_interpretations(self, left_id: str, right_id: str) -> SimilarityBreakdown:
