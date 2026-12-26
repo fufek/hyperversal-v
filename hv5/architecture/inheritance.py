@@ -13,6 +13,11 @@ from typing import Any, Callable, Mapping, Protocol
 
 _ACTION = "evolution.inherit.stage"
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
+_PROTECTED = frozenset({
+    "approval", "approvals", "authorization", "budget", "capabilities",
+    "governance", "identity", "owner", "permissions", "policy",
+    "resource-ceiling", "resource_ceiling", "secrets", "security", "trust",
+})
 
 
 class InheritanceError(ValueError):
@@ -101,6 +106,40 @@ def _digest(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 
+def _nested_protected_paths(value: Any, prefix: str) -> list[str]:
+    found: list[str] = []
+    if isinstance(value, dict):
+        for key, item in value.items():
+            child = f"{prefix}/{key}"
+            if key.lower() in _PROTECTED:
+                found.append(child)
+            found.extend(_nested_protected_paths(item, child))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            found.extend(_nested_protected_paths(item, f"{prefix}/{index}"))
+    return found
+
+
+def _collect_differences(before: Any, after: Any, path: str = "") -> list[str]:
+    if before == after:
+        return []
+    if isinstance(before, dict) and isinstance(after, dict):
+        found: list[str] = []
+        for key in sorted(set(before) | set(after)):
+            child = f"{path}/{key}"
+            if key not in before:
+                found.append(child)
+                found.extend(_nested_protected_paths(after[key], child))
+            elif key not in after:
+                found.append(child)
+            else:
+                found.extend(_collect_differences(before[key], after[key], child))
+        return found
+    if not path:
+        raise InheritanceError("root configuration must remain an object")
+    return [path, *_nested_protected_paths(after, path)]
+
+
 def evaluation_report_digest(report: Any) -> str:
     """Canonical digest for the immutable HEE-003 report data."""
     try:
@@ -167,7 +206,6 @@ def stage_inheritance(
             outcome=outcome,
             policy_version="HEE-004",
             request_id=approval.request_id if isinstance(approval, InheritanceApproval) else "invalid-approval",
-            reason=reason,
         )
 
     def deny(reason: str) -> None:
@@ -195,6 +233,12 @@ def stage_inheritance(
         deny("evaluation report baseline digest does not match")
     if getattr(evaluation_report, "candidate_digest", None) != candidate_digest:
         deny("evaluation report candidate digest does not match")
+    actual_paths = tuple(sorted(set(_collect_differences(dict(baseline), dict(candidate)))))
+    if getattr(evaluation_report, "changed_paths", None) != actual_paths:
+        deny("evaluation report change list does not match independently computed candidate diff")
+    if any(any(segment.lower() in _PROTECTED for segment in path.split("/") if segment)
+           for path in actual_paths):
+        deny("candidate changes a protected authority-bearing field")
     try:
         approved = approval_verifier(approval)
     except Exception:
