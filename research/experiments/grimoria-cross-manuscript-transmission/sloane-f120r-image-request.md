@@ -1,0 +1,52 @@
+# British Library image/access request — Sloane MS 1171 f.120r
+
+**Status: draft only — not sent.**
+
+To: British Library Manuscripts / Imaging Services
+
+Subject: Sloane MS 1171, f.120r — existing digital surrogate or image access request
+
+Dear British Library team,
+
+I am conducting a documented research comparison of alchemical manuscript illustrations and their textual and codicological contexts.
+
+The British Library catalogue for Harley MS 2407 records a correspondence between the full-page illustration at Harley MS 2407, f.16v and Sloane MS 1171, f.120r. I have been able to retrieve and inspect the Harley image and the later printed reproduction in Elias Ashmole's *Theatrum chemicum britannicum* (1652), p.350, but I have not located a reliable image of the corresponding Sloane folio.
+
+Could you please advise:
+
+1. Does an existing digital surrogate, photograph, microfilm, IIIF manifest, or other image of **Sloane MS 1171, f.120r (recto)** exist?
+2. If so, is it available online, and could you provide the stable catalogue or image URL?
+3. If not, can a colour digital image of f.120r be ordered for research use?
+4. If feasible, could f.120v also be supplied as adjacent-page context?
+5. Please advise the applicable fees, licensing/re-use conditions, delivery format, and any restrictions.
+
+The manuscript is catalogued as *Collectanea de Lapide Philosophiae*, Sloane MS 1171. The target is specifically **folio 120 recto**, not f.120v. I do not wish to substitute the verso or a similar image from another witness.
+
+Thank you for your assistance.
+
+Kind regards,
+
+[Researcher name]
+
+---
+
+## Internal request metadata
+
+| Field | Value |
+|---|---|
+| Repository | British Library |
+| Shelfmark | Sloane MS 1171 |
+| Manuscript title | *Collectanea de Lapide Philosophiae* |
+| Target | f.120r (recto/front) |
+| Optional context | f.120v |
+| Reason | Catalogue correspondence to Harley MS 2407 f.16v |
+| Existing access audit | Legacy MSID=1217 pointer redirects to generic BL collections page; no Wayback CDX snapshot found |
+| Request state | Not sent |
+| Approval | User action required before any paid order or request submission |
+
+## Research safeguards
+
+- Request only the exact recto and optional adjacent verso.
+- Ask for an existing surrogate before commissioning new imaging.
+- Preserve the original source URL, shelfmark, folio side, rights statement, image dimensions and SHA-256 if an image is supplied.
+- Do not label the image inspected until it is actually received, its folio identity verified and its pixels opened.
