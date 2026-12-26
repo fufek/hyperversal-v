@@ -80,10 +80,14 @@ SOURCE_SPECS = (
     },
 )
 
-MANUSCRIPT_TO_SOURCE = {
-    "Harley MS 2407": "SRC-BL-HARLEY-2407",
-    "Elias Ashmole Theatrum chemicum britannicum": "SRC-ASHMOLE-TCB-1652",
-    "Sloane MS 1171": "SRC-BL-SLOANE-1171",
+MANUSCRIPT_TO_SOURCES = {
+    "Harley MS 2407": ["SRC-BL-HARLEY-2407"],
+    "Elias Ashmole Theatrum chemicum britannicum": ["SRC-ASHMOLE-TCB-1652"],
+    "Sloane MS 1171": ["SRC-BL-SLOANE-1171"],
+    "Harley MS 2407 / Elias Ashmole Theatrum chemicum britannicum": [
+        "SRC-BL-HARLEY-2407", "SRC-ASHMOLE-TCB-1652"
+    ],
+    "Harley MS 2407 / Egerton MS 845": ["SRC-BL-HARLEY-2407"],
 }
 
 
@@ -108,15 +112,13 @@ def build_migration_plan() -> dict[str, Any]:
     seed, rows, seed_sha, csv_sha = _load_inputs()
     events = []
     for row in rows:
-        source_id = MANUSCRIPT_TO_SOURCE.get(row["manuscript"])
-        if source_id is None and "/" in row["manuscript"]:
-            source_id = "SRC-BL-HARLEY-2407"
+        source_ids = MANUSCRIPT_TO_SOURCES.get(row["manuscript"], [])
         events.append({
             "event_id": "legacy-" + row["record_id"].lower().replace("_", "-"),
             "event_type": "legacy_transmission_record",
             "entity_type": "transmission_record",
             "entity_id": row["record_id"],
-            "source_id": source_id,
+            "source_ids": source_ids,
             "payload": {
                 "legacy_record": row,
                 "migration": {
@@ -182,7 +184,7 @@ def apply_migration(memory: ResearchMemory, plan: dict[str, Any]) -> dict[str, i
 
     for event in plan["events"]:
         payload = dict(event["payload"])
-        payload["source_id"] = event["source_id"]
+        payload["source_ids"] = event["source_ids"]
         with memory._connect() as db:
             existing = db.execute(
                 "SELECT event_type, entity_type, entity_id, payload_json "
