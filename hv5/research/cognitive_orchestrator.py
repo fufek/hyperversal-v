@@ -199,11 +199,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             payload = json.load(handle)
         report = run_cognitive_cycle(payload)
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        rendered = json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\\n"
+        rendered = json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
         with args.output.open("x", encoding="utf-8") as handle:
             handle.write(rendered)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
-        parser.exit(2, f"hv5-cognitive-cycle: error: {exc}\\n")
+        parser.exit(2, f"hv5-cognitive-cycle: error: {exc}\n")
     print(json.dumps({
         "cycle_id": report["cycle_id"],
         "cycle_digest_sha256": report["cycle_digest_sha256"],
