@@ -47,8 +47,9 @@ def test_invalid_inputs_are_rejected(scores, budgets, kwargs):
 
 def test_eta_rounding_keeps_at_least_one_candidate():
     result = successive_halving(
-        [{"a": 0.9, "b": 0.8, "c": 0.7}, {"a": 0.5, "b": 0.6}],
+        [{"a": 0.9, "b": 0.8, "c": 0.7}, {"a": 0.5}],
         [5, 20],
         eta=3,
     )
     assert result["rounds"][0]["promoted"] == ["a"]
+    assert result["selected_candidate"] == "a"
