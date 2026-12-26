@@ -130,6 +130,29 @@ def build_migration_plan() -> dict[str, Any]:
                 },
             },
         })
+    events.append({
+        "event_id": "legacy-transmission-seed-v1",
+        "event_type": "legacy_seed_context",
+        "entity_type": "transmission_seed",
+        "entity_id": "transmission_seed_v1",
+        "source_ids": [
+            "SRC-BL-HARLEY-2407", "SRC-ASHMOLE-TCB-1652", "SRC-BL-SLOANE-1171"
+        ],
+        "payload": {
+            "seed_context": {
+                "schema": seed.get("schema"),
+                "status": seed.get("status"),
+                "limitations": seed.get("limitations", []),
+                "priority_pair": seed.get("priority_pair", {}),
+                "additional_witnesses": seed.get("additional_witnesses", []),
+            },
+            "migration": {
+                "source_file": "data/grimoria/transmission_seed.json",
+                "source_file_sha256": seed_sha,
+                "interpretation": "Imported as legacy research context without independently upgrading claims.",
+            },
+        },
+    })
     return {
         "schema": "grimoria.transmission_migration_plan.v1",
         "mode": "dry_run",
