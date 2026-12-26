@@ -106,13 +106,16 @@ class GrimoriaWorkerRuntime:
             raise WorkerError("task instructions must be a JSON worker specification") from exc
         if not isinstance(spec, dict) or set(spec) - {"action", "max_files"}:
             raise WorkerError("worker specification contains unsupported fields")
-        if spec.get("action") != "repository_snapshot":
+        action = spec.get("action")
+        if action not in {"repository_snapshot", "python_static_review"}:
             raise WorkerError("unsupported worker action; arbitrary commands are never executed")
         max_files = spec.get("max_files", MAX_FILES)
         if isinstance(max_files, bool) or not isinstance(max_files, int) or not 1 <= max_files <= MAX_FILES:
             raise WorkerError("max_files must be between 1 and 5000")
 
-        report = self._repository_snapshot(task, max_files=max_files)
+        report = (self._repository_snapshot(task, max_files=max_files)
+                  if action == "repository_snapshot"
+                  else self._python_static_review(task, max_files=max_files))
         payload = json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8")
         if len(payload) > MAX_REPORT_BYTES:
             raise WorkerError("report exceeds maximum permitted size")
@@ -185,6 +188,133 @@ class GrimoriaWorkerRuntime:
         # service intentionally does not expose identity through caller input.
         # Report omits actor identity rather than decoding an untrusted token.
         return "authenticated_agent"
+
+    def _python_static_review(self, task: dict[str, str], *, max_files: int) -> dict[str, Any]:
+        import ast
+
+        commit = task["expected_commit"]
+        raw_tree = _git(self.repository_path, "ls-tree", "-r", "-z", commit,
+                        max_output=2 * 1024 * 1024)
+        entries: list[tuple[str, str]] = []
+        for record in raw_tree.split(b"\0"):
+            if not record:
+                continue
+            try:
+                metadata, raw_path = record.split(b"\t", 1)
+                mode, object_type, object_id = metadata.decode("ascii").split(" ")
+                path = raw_path.decode("utf-8")
+            except (ValueError, UnicodeDecodeError) as exc:
+                raise WorkerError("Git tree contains an unsupported entry") from exc
+            if object_type != "blob":
+                continue
+            if mode not in {"100644", "100755"}:
+                raise WorkerError("symlinks and special Git entries are not inspected")
+            if path.endswith(".py"):
+                entries.append((path, object_id))
+            if len(entries) > max_files:
+                raise WorkerError("Python file count exceeds this task's limit")
+
+        if entries:
+            request = b"".join((oid + "\n").encode("ascii") for _, oid in entries)
+            try:
+                result = subprocess.run(
+                    ["git", "-C", str(self.repository_path), "cat-file", "--batch"],
+                    input=request, check=True, stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE, timeout=60,
+                )
+            except (OSError, subprocess.SubprocessError) as exc:
+                raise WorkerError("could not read pinned Python source blobs") from exc
+            if len(result.stdout) > MAX_TOTAL_BYTES + len(entries) * 128:
+                raise WorkerError("Python source exceeds total byte limit")
+            raw = result.stdout
+        else:
+            raw = b""
+        offset = 0
+        total = 0
+        findings: list[dict[str, Any]] = []
+        file_reports: list[dict[str, Any]] = []
+        secret_patterns = (
+            re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
+            re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
+            re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+            re.compile(r"\bsk-[A-Za-z0-9]{20,}\b"),
+        )
+        for path, oid in entries:
+            newline = raw.find(b"\n", offset)
+            if newline < 0:
+                raise WorkerError("truncated git cat-file response")
+            header = raw[offset:newline].decode("ascii", "replace").split()
+            if len(header) != 3 or header[0] != oid or header[1] != "blob":
+                raise WorkerError("git returned an unexpected Python blob identity")
+            size = int(header[2])
+            begin, end = newline + 1, newline + 1 + size
+            if size > MAX_BLOB_BYTES or total + size > MAX_TOTAL_BYTES or end >= len(raw) or raw[end:end + 1] != b"\n":
+                raise WorkerError("Python source exceeds blob/total limits or is truncated")
+            blob = raw[begin:end]
+            offset = end + 1
+            total += size
+            text = blob.decode("utf-8", "replace")
+            file_findings = []
+            for line_number, line in enumerate(text.splitlines(), 1):
+                if any(pattern.search(line) for pattern in secret_patterns):
+                    item = {"path": path, "line": line_number, "rule": "credential_like_literal",
+                            "severity": "review", "message": "Possible credential-shaped literal; value intentionally omitted."}
+                    findings.append(item)
+                    file_findings.append(item)
+            try:
+                tree = ast.parse(text, filename=path)
+            except SyntaxError as exc:
+                item = {"path": path, "line": int(exc.lineno or 1), "rule": "python_syntax_error",
+                        "severity": "high", "message": "Python source could not be parsed."}
+                findings.append(item)
+                file_findings.append(item)
+                file_reports.append({"path": path, "sha256": hashlib.sha256(blob).hexdigest(),
+                                     "syntax_valid": False, "findings": len(file_findings)})
+                continue
+            for node in ast.walk(tree):
+                rule = None
+                message = None
+                severity = "review"
+                if isinstance(node, ast.Call):
+                    if isinstance(node.func, ast.Name) and node.func.id in {"eval", "exec"}:
+                        rule, message = "dynamic_code_execution", "Dynamic code execution call requires manual review."
+                    elif isinstance(node.func, ast.Attribute) and node.func.attr == "system" and isinstance(node.func.value, ast.Name) and node.func.value.id == "os":
+                        rule, message = "os_system_call", "OS shell invocation requires manual review."
+                    elif isinstance(node.func, ast.Attribute) and node.func.attr in {"run", "call", "Popen"} and isinstance(node.func.value, ast.Name) and node.func.value.id == "subprocess":
+                        if any(keyword.arg == "shell" and isinstance(keyword.value, ast.Constant) and keyword.value.value is True for keyword in node.keywords):
+                            rule, message = "subprocess_shell_true", "Subprocess call enables shell=True."
+                elif isinstance(node, ast.ExceptHandler) and node.type is None:
+                    rule, message = "bare_except", "Bare except handler can conceal unrelated failures."
+                if rule:
+                    item = {"path": path, "line": int(getattr(node, "lineno", 1)),
+                            "rule": rule, "severity": severity, "message": message}
+                    findings.append(item)
+                    file_findings.append(item)
+            file_reports.append({"path": path, "sha256": hashlib.sha256(blob).hexdigest(),
+                                 "syntax_valid": True, "findings": len(file_findings)})
+        if offset != len(raw):
+            raise WorkerError("unexpected trailing data from git cat-file")
+        return {
+            "schema": "grimoria.worker_report.v1",
+            "task": {"task_id": task["task_id"], "title": task["title"]},
+            "source": {"repository": task["repository"], "commit": commit},
+            "method": "python_ast_static_review_no_code_execution",
+            "summary": {
+                "files_analyzed": len(file_reports), "python_bytes": total,
+                "syntax_errors": sum(not item["syntax_valid"] for item in file_reports),
+                "findings_by_rule": dict(sorted(Counter(item["rule"] for item in findings).items())),
+                "finding_count": len(findings),
+            },
+            "files": file_reports,
+            "findings": findings,
+            "limitations": [
+                "Static heuristics only; no code was executed.",
+                "A finding is a review lead, not proof of exploitability or a vulnerability.",
+                "Absence of findings does not establish security or correctness.",
+                "Credential-shaped literals are flagged without reproducing their values.",
+                "Only tracked Python files in the exact pinned commit were inspected.",
+            ],
+        }
 
     def _repository_snapshot(self, task: dict[str, str], *, max_files: int) -> dict[str, Any]:
         commit = task["expected_commit"]
