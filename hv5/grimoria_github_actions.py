@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from typing import Any
@@ -61,8 +62,10 @@ class GitHubActionsClient:
         return result
 
     def run_metadata(self, repository: str, run_id: int) -> dict[str, Any]:
-        if not repository or "/" not in repository or isinstance(run_id, bool) or not isinstance(run_id, int) or run_id < 1:
-            raise GitHubActionsError("repository and positive run ID are required")
+        if not isinstance(repository, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository) or ".." in repository:
+            raise GitHubActionsError("repository must be an owner/name slug")
+        if isinstance(run_id, bool) or not isinstance(run_id, int) or run_id < 1:
+            raise GitHubActionsError("positive run ID is required")
         data = self._get(f"/repos/{repository}/actions/runs/{run_id}")
         return {
             "repository": data.get("repository", {}).get("full_name"),
@@ -80,8 +83,10 @@ class GitHubActionsClient:
         }
 
     def run_artifacts(self, repository: str, run_id: int) -> list[dict[str, Any]]:
-        if not repository or "/" not in repository or isinstance(run_id, bool) or not isinstance(run_id, int) or run_id < 1:
-            raise GitHubActionsError("repository and positive run ID are required")
+        if not isinstance(repository, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository) or ".." in repository:
+            raise GitHubActionsError("repository must be an owner/name slug")
+        if isinstance(run_id, bool) or not isinstance(run_id, int) or run_id < 1:
+            raise GitHubActionsError("positive run ID is required")
         data = self._get(f"/repos/{repository}/actions/runs/{run_id}/artifacts")
         artifacts = data.get("artifacts")
         if not isinstance(artifacts, list):
