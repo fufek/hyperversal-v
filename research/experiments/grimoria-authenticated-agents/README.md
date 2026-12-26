@@ -3,52 +3,59 @@
 **Status:** authenticated service-boundary experiment; no live agents or balances activated.  
 **Currency:** internal GRT only; no external monetary value, blockchain, wallet, or cash-out.
 
-## Why this layer exists
+## What is implemented
 
-The earlier pilot accepted caller-supplied strings such as `agent:researcher` and `human:owner`. Those labels are not authentication. This layer introduces per-actor credentials, replay protection, immutable task expectations, and verification of actual GitHub Actions runs.
+- Per-agent and per-human HMAC-SHA256 credentials (minimum 32 bytes), loaded from deployment environment.
+- Short-lived one-use actor tokens, role separation, and persistent replay protection.
+- Immutable task expectation: allow-listed repository + exact full commit SHA.
+- GitHub Actions verification: same-repository `push`, approved workflow ID, completed successful conclusion, exact head SHA.
+- HTTP/WSGI adapter for task creation, assignment, agent submission, independent review, human reward approval, and balance reads.
+- Request size limits, bearer-token authentication, no-store responses, no credential logging, and generic internal-error responses.
+- Built-in development server binds to loopback only.
 
-## Identity protocol
+## HTTP endpoints
 
-- Each agent and human approver has a distinct random secret of at least 32 bytes.
-- Secrets are supplied out-of-band as base64url values in `GRIMORIA_AGENT_SECRETS_JSON` and `GRIMORIA_HUMAN_SECRETS_JSON`; load them with `ActorAuthenticator.from_environment(...)`.
-- Each JSON value maps a stable actor ID to a distinct random secret of at least 32 bytes. Never commit these values or store them in SQLite.
-- Each action carries a short-lived HMAC-SHA256 token with actor ID, role, issue time, and unique nonce.
-- Tokens are one-use; consumed nonces are stored append-only to prevent replay.
-- Agent and human roles are separate. A caller cannot choose an arbitrary actor ID.
-- This is service-level authentication, not an operating-system sandbox. Do not give the verifier's complete secret registry to any agent process.
+| Method | Path | Role |
+|---|---|---|
+| GET | `/health` | public liveness only |
+| POST | `/v1/tasks` | human approver |
+| POST | `/v1/tasks/{task_id}/assign` | human approver |
+| POST | `/v1/tasks/{task_id}/submissions` | assigned agent |
+| POST | `/v1/submissions/{submission_id}/review` | independent agent |
+| POST | `/v1/submissions/{submission_id}/approve` | human approver |
+| GET | `/v1/balances` | human approver |
 
-## CI evidence protocol
+All protected routes require `Authorization: Bearer <one-use-actor-token>`. Request bodies are JSON. Tokens are signed client-side with each actor's own secret; the service verifies them against its private registry. There is deliberately no token-minting endpoint.
 
-- A human creates a task with an allow-listed repository and exact full commit SHA.
-- The assigned agent submits a GitHub Actions run ID.
-- The verifier calls GitHub's Actions API with a read-only token and checks repository, same-repository `push` event, allow-listed workflow ID, completed status, successful conclusion, and exact head SHA. Pull-request runs and fork-originated runs cannot authorize rewards.
-- The verified run URL, workflow ID, and commit SHA are recorded as submission evidence.
-- The run is re-verified before reward approval.
+## Runtime configuration
 
-## Reward protocol
+Required environment variables:
 
-1. Human-authenticated task creation and assignment.
-2. Agent-authenticated submission with verified CI evidence.
-3. Independent agent review; self-review is rejected.
-4. Human-authenticated reward approval.
-5. Existing double-entry GRT ledger enforces idempotency and cumulative per-task cap.
+- `GRIMORIA_AGENT_SECRETS_JSON`: JSON map actor ID → base64url secret (32+ random bytes).
+- `GRIMORIA_HUMAN_SECRETS_JSON`: JSON map human ID → base64url secret (32+ random bytes).
+- `GRIMORIA_GITHUB_READ_TOKEN`: read-only token for Actions metadata.
+- `GRIMORIA_ALLOWED_WORKFLOWS_JSON`: JSON map full repository name → list of approved workflow IDs.
+- `GRIMORIA_DATABASE_PATH`: persistent SQLite path.
+- Optional `GRIMORIA_BIND_HOST` (default `127.0.0.1`) and `GRIMORIA_PORT` (default `8765`).
 
-No background agents, scheduler, automatic task market, or automatic issuance are enabled. The service facade is not deployed by this PR; secrets, a read-only GitHub token, and a trusted runtime still need to be provisioned.
+Run with `python -m hv5.grimoria_agent_http`. The built-in server refuses non-loopback binds. Remote agents require a separately configured TLS reverse proxy, network policy, request authentication, rate limiting, and protected secret provisioning. Do not expose the WSGI development server directly to the internet.
 
-## Required deployment configuration
+## Security and operational boundaries
 
-- Per-agent secrets and per-human-approver secrets (minimum 32 random bytes each).
-- Read-only GitHub token limited to Actions metadata for the selected repository, supplied to `GitHubActionsEvidenceVerifier` at runtime.
-- An explicit `allowed_workflows` mapping from full repository name to approved numeric GitHub Actions workflow IDs.
-- Explicit allow-list mapping repository → approved workflow IDs.
-- Persistent, backed-up SQLite database with filesystem access restricted to the service.
-- A trusted host that authenticates requests and does not expose all secrets to agent workers.
+- The HTTP service is a trusted boundary. Never mount the full credential registry into an agent worker.
+- Agent workers receive only their own secret; human approver secret remains with the operator.
+- The server's GitHub token is read-only and never sent to workers.
+- Use durable backed-up storage and restrict database permissions to the service.
+- No live agents, credentials, initial balances, or issuance are provisioned by this change.
+- No scheduler, background workers, autonomous task market, or automatic reward approval.
+- The existing Python library remains callable by trusted in-process code; production must isolate it behind this service.
+- GRT remains internal-only and non-monetary.
 
 ## Acceptance criteria
 
 - Invalid signatures, wrong roles, expired tokens, unknown actors, and replayed nonces are rejected.
 - Task repository and commit expectation are immutable.
-- Non-success, wrong-repository, unapproved-workflow, or wrong-commit CI runs cannot be submitted or rewarded.
+- Non-success, wrong-repository, unapproved-workflow, PR-event, or wrong-commit CI runs cannot be submitted or rewarded.
 - Only the assigned authenticated agent can submit.
 - Independent review and separate human approval are mandatory.
-- No live token issuance occurs in tests or CI.
+- No secrets or live token issuance in tests/CI.
