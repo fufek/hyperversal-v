@@ -141,3 +141,25 @@ def test_export_documents_rights_and_epistemic_limitations():
         for source in exported["sources"]
         for resource in source["resources"]
     )
+
+
+def test_numeric_vector_is_deterministic_one_hot_and_keeps_dates_separate():
+    catalog = load_catalog_json(DATA)
+    vocabulary = catalog.numeric_vocabulary()
+    vector = catalog.numeric_vector("harley2407-f32r-mercuri", vocabulary=vocabulary)
+    assert len(vector.values) == len(vector.vocabulary)
+    assert set(vector.values).issubset({0.0, 1.0})
+    assert vector.vocabulary_digest == catalog.numeric_vector(
+        "harley2407-f32r-mercuri", vocabulary=vocabulary
+    ).vocabulary_digest
+    assert vector.date_start_year == pytest.approx(1450 / 3000)
+    assert vector.date_end_year == pytest.approx(1499 / 3000)
+    assert any(value == 1.0 for value in vector.values)
+
+
+def test_numeric_vector_rejects_duplicate_or_malformed_vocabulary():
+    catalog = load_catalog_json(DATA)
+    with pytest.raises(ValueError, match="unique"):
+        catalog.numeric_vector("harley2407-f32r-mercuri", vocabulary=("form:mercuri", "form:mercuri"))
+    with pytest.raises(ValueError, match="tuple"):
+        catalog.numeric_vector("harley2407-f32r-mercuri", vocabulary=["form:mercuri"])
