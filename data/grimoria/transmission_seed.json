@@ -146,6 +146,10 @@
     {
       "id": "sloane_1171_legacy_illuminated_record",
       "url": "https://www.bl.uk/catalogues/illuminatedmanuscripts/record.asp?MSID=1217"
+    },
+    {
+      "id": "bl_enquiry_sent_record",
+      "url": "https://mail.google.com/mail/?authuser=fufek1989@gmail.com#all/thread-f:1885669963580408172|msg-f:1885670148954742670"
     }
   ],
   "limitations": [
@@ -154,8 +158,7 @@
     "No verified Sloane MS 1171 f.120r image/IIIF link was located in the catalogue audit dated 2026-12-26.",
     "Bentick's five-diagram copying claim is recorded as attributed secondary scholarship; the exact five folio pairings are not yet independently collated.",
     "A public derivative image record for Sloane 1171 f.120v was found; it is not the target f.120r and cannot be substituted.",
-    "No British Library imaging order has been placed; the project cannot request or pay for the image on the user's behalf.",
-    "Ashmole p.350 has been retrieved and visually identified in the Internet Archive PDF as PDF page 374 (zero-based index 373); the printed page number 350 and inscription 'Spiritus, Anima, Corpus' are visible. This verifies the printed witness page identity, but not yet a visual match against Harley f.16v.",
+    "A repository enquiry has been sent to the British Library; no paid imaging order has been placed and no chargeable work is authorised.",
     "Harley f.16v and Ashmole 1652 p.350 have now both been retrieved and visually inspected. Their compositional relationship is recorded as a human visual comparison; this does not independently establish direction of copying.",
     "No direct comparison with Sloane MS 1171 f.120r is possible until that exact recto image is obtained.",
     "The legacy BL Illuminated Manuscripts pointer MSID=1217 redirects to a generic collection page and has no Wayback CDX snapshots in the probe; it does not provide the Sloane 1171 f.120r image.",
@@ -195,7 +198,14 @@
       "note": "Ask whether an existing surrogate or image exists first. British Library guidance says scans are supplied from surrogate copies; original manuscripts may require expert photography.",
       "service_url": "https://www.bl.uk/services/digitisation",
       "terms_url": "https://www.bl.uk/terms/imaging-services",
-      "status": "not_ordered"
+      "status": "enquiry_sent_awaiting_reply",
+      "sent_message": {
+        "date": "2026-12-26T19:59:50Z",
+        "recipient": "customer@bl.uk",
+        "subject": "Sloane MS 1171, f.120r — image availability and imaging enquiry",
+        "gmail_message_id": "1a2b3f0280015f8e",
+        "paid_order_authorized": false
+      }
     },
     "sloane_legacy_catalogue_lead": {
       "source": "Sloane Lab: Sloane Manuscripts",
@@ -342,14 +352,14 @@
       "pdf_sha256": "adb6c34a25a277dc7810724ad6eadc5e6dfd9994bc658528228f7d2233fdb1d6",
       "candidate_png_sha256": "24dd8b8d1d90acb0125514200914c1f32d87c2eec5d4287330a533e492069d87",
       "visual_inspection": {
-        "status": "inspected",
+        "status": "inspected_and_compared_with_harley",
         "observed": "Printed page number 350 is visible at upper left; illustration is a vertical, symmetrical composition with a cloud-borne upper head, a second solar/radiant face, paired winged creatures, two human figures facing/embracing near the lower centre, and a plinth inscribed 'Spiritus, Anima, Corpus'.",
         "catalogue_relation": "Consistent with the British Library catalogue description of the Harley f.16v drawing and its note that Ashmole copied it at p.350.",
-        "not_yet_established": "No direct visual collation with the Harley f.16v image has yet been completed; similarity details and copying direction are not independently assessed."
+        "not_yet_established": "Direct visual comparison with Harley f.16v is documented in this research record. The comparison does not establish copying direction or exclude an intermediate model; line-by-line textual collation remains pending."
       },
       "retrieval": {
-        "workflow_run_id": 51999238333,
-        "workflow_url": "https://github.com/fufek/hyperversal-v/actions/runs/51999238333",
+        "workflow_run_id": 52001075885,
+        "workflow_url": "https://github.com/fufek/hyperversal-v/actions/runs/52001075885",
         "artifact_id": 17931836286,
         "artifact_name": "grimoria-ashmole-page350",
         "artifact_url": "https://api.github.com/repos/fufek/hyperversal-v/actions/artifacts/17931836286",
