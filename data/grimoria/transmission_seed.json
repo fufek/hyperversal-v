@@ -138,6 +138,14 @@
     {
       "id": "ashmole_contents_page350",
       "url": "https://theemeraldtablet.com/books/ashmole-theatrum-chemicum-1652/"
+    },
+    {
+      "id": "sloane_lab_catalogue_overview",
+      "url": "https://sloanelab.org/sloane-manuscripts/"
+    },
+    {
+      "id": "sloane_1171_legacy_illuminated_record",
+      "url": "https://www.bl.uk/catalogues/illuminatedmanuscripts/record.asp?MSID=1217"
     }
   ],
   "limitations": [
@@ -156,7 +164,7 @@
     "priority": 1,
     "harley_catalogue_description": "Full-page alchemical drawing of a spirit, sun, man, woman and toad.",
     "harley_iiif_manifest": "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001",
-    "sloane_access_audit": "British Library catalogue confirms Sloane 1171 is a sixteenth-century illustrated alchemical collection of 122 folios and explicitly pairs Harley 2407 f.16v with Sloane 1171 f.120r. The catalogue search records located in this audit did not expose a digitised-content/IIIF link.",
+    "sloane_access_audit": "British Library catalogue confirms Sloane 1171 is a sixteenth-century illustrated alchemical collection of 122 folios and explicitly pairs Harley 2407 f.16v with Sloane 1171 f.120r. The catalogue search records located in this audit did not expose a digitised-content/IIIF link. A further lead was found in the Sloane Lab overview: it points to the legacy BL Catalogue of Illuminated Manuscripts record MSID=1217 for Sloane 1171. Whether that legacy record still resolves and whether it includes f.120r remains to be tested.",
     "sloane_image_status": "f120r_not_located_f120v_public_derivative_found",
     "comparison_status": "blocked_pending_verified_sloane_image",
     "auxiliary_control": "British Library catalogue states Elias Ashmole copied Harley 2407 f.16v into Theatrum chemicum britannicum (1652), p.350. Use as a third, later witness, not a substitute for Sloane f.120r.",
@@ -184,6 +192,14 @@
       "service_url": "https://www.bl.uk/services/digitisation",
       "terms_url": "https://www.bl.uk/terms/imaging-services",
       "status": "not_ordered"
+    },
+    "sloane_legacy_catalogue_lead": {
+      "source": "Sloane Lab: Sloane Manuscripts",
+      "source_url": "https://sloanelab.org/sloane-manuscripts/",
+      "statement": "The Sloane Lab overview states that the British Library Catalogue of Illuminated Manuscripts contains images and basic data for most Sloane Renaissance manuscripts, and cites the legacy record URL record.asp?MSID=1217 for Sloane MS 1171.",
+      "legacy_record_url": "https://www.bl.uk/catalogues/illuminatedmanuscripts/record.asp?MSID=1217",
+      "status": "catalogue_pointer_found; endpoint_and_folio_coverage_unverified",
+      "limitation": "The pointer does not itself establish that f.120r is digitised or exposed as a downloadable image. A runner probe is being added to inspect the legacy record and any archived version."
     }
   },
   "bentick_transmission_claim": {
