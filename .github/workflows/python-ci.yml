@@ -2,9 +2,16 @@ name: Python CI
 
 on:
   push:
-    branches: [main, develop]
+    branches:
+      - main
+      - develop
+      - "experiment/**"
   pull_request:
-    branches: [main, develop, feature/reproducible-research-core]
+    branches:
+      - main
+      - develop
+      - feature/reproducible-research-core
+      - "experiment/**"
 
 permissions:
   contents: read
