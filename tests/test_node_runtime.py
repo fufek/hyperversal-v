@@ -110,7 +110,7 @@ def test_start_admit_drain_and_stop_lifecycle():
     assert runtime.admit(request(ceiling)).outcome is PolicyOutcome.DENY
     assert runtime.stop().state is NodeOperationalState.STOPPED
     assert [event["action"] for event in sink.events if event["actor"] == "host.lifecycle-controller"] == [
-        "node.start", "node.drain", "node.stop"
+        "node.start", "node.drain", "node.operation.reject", "node.stop"
     ]
 
 
