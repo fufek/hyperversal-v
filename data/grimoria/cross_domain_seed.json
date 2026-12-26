@@ -1,0 +1,15 @@
+{
+  "schema": "grimoria.cross-domain-seed.v1",
+  "note": "Starter research plan only; catalog-reported descriptions, not direct visual annotations or independently verified interpretations.",
+  "source": {"source_id":"bl-harley-2407-catalog","title":"British Library catalogue: Harley MS 2407","url":"https://searcharchives.bl.uk/catalog/040-002048238","evidence_status":"catalog_report"},
+  "artifacts": [
+    {"artifact_id":"harley2407-f2v-mercury-poem","manuscript_id":"harley-ms-2407","folio":"2v","domain":"text","label":"Mercury poem","description":"Middle English poem on Mercury","source_id":"bl-harley-2407-catalog","evidence_status":"catalog_report"},
+    {"artifact_id":"harley2407-f2v-macrocosm","manuscript_id":"harley-ms-2407","folio":"2v","domain":"text","label":"Macrocosm and microcosm","description":"Textual discussion of macrocosm and microcosm","source_id":"bl-harley-2407-catalog","evidence_status":"catalog_report"},
+    {"artifact_id":"harley2407-f1v-herbs-planets","manuscript_id":"harley-ms-2407","folio":"1v","domain":"botany","label":"Planetary herbs","description":"Herbs associated with planets","source_id":"bl-harley-2407-catalog","evidence_status":"catalog_report"},
+    {"artifact_id":"harley2407-f2r-moon-cycles","manuscript_id":"harley-ms-2407","folio":"2r","domain":"astrology","label":"Lunar cycles","description":"Verses concerning cycles of the Moon","source_id":"bl-harley-2407-catalog","evidence_status":"catalog_report"},
+    {"artifact_id":"harley2407-f32r-mercury","manuscript_id":"harley-ms-2407","folio":"32r","domain":"alchemy","label":"Mercury notes","description":"Alchemical material concerning Mercury","source_id":"bl-harley-2407-catalog","evidence_status":"catalog_report"},
+    {"artifact_id":"harley2407-f51r-planets","manuscript_id":"harley-ms-2407","folio":"51r","domain":"astrology","label":"Planets Sun Moon","description":"Notes concerning planets, Sun and Moon","source_id":"bl-harley-2407-catalog","evidence_status":"catalog_report"},
+    {"artifact_id":"harley2407-f16v-alchemical-image","manuscript_id":"harley-ms-2407","folio":"16v","domain":"image","label":"Alchemical illustration","description":"Image described with spirit Sun man woman and toad","source_id":"bl-harley-2407-catalog","evidence_status":"catalog_report"},
+    {"artifact_id":"harley2407-f67r-toads","manuscript_id":"harley-ms-2407","folio":"67r","domain":"image","label":"Toad diagram","description":"Diagram described with two toads","source_id":"bl-harley-2407-catalog","evidence_status":"catalog_report"}
+  ]
+}
