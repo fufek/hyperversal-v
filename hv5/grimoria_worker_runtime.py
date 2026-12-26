@@ -63,7 +63,10 @@ class GrimoriaWorkerRuntime:
         self.agent_service = agent_service
         self.agent_token = agent_token
         self.repository_path = Path(repository_path).resolve()
-        self.report_directory = Path(report_directory).resolve()
+        raw_report_directory = Path(report_directory).expanduser().absolute()
+        if raw_report_directory.is_symlink():
+            raise WorkerError("report directory cannot be a symlink")
+        self.report_directory = raw_report_directory.resolve()
         self.allowed_repositories = {r.lower() for r in allowed_repositories}
         if not self.repository_path.is_dir():
             raise WorkerError("repository_path must be an existing directory")
@@ -137,6 +140,44 @@ class GrimoriaWorkerRuntime:
             "report_sha256": digest, "files_analyzed": report["summary"]["files_analyzed"],
             "status": "report_created_pending_ci_and_review",
             "next_step": "run the approved CI workflow on the pinned commit, then submit report digest for review",
+        }
+
+    def submit_report(self, *, task_id: str, submission_id: str,
+                      ci_run_id: int, report_path: str | Path,
+                      submission_token: str) -> dict[str, Any]:
+        path = Path(report_path).expanduser()
+        if path.is_symlink() or not path.is_file():
+            raise WorkerError("report must be a regular, non-symlink file")
+        raw = path.read_bytes()
+        if len(raw) > MAX_REPORT_BYTES:
+            raise WorkerError("report exceeds maximum permitted size")
+        digest = hashlib.sha256(raw).hexdigest()
+        try:
+            report = json.loads(raw)
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise WorkerError("report is not valid UTF-8 JSON") from exc
+        if not isinstance(report, dict) or report.get("schema") != "grimoria.worker_report.v1":
+            raise WorkerError("report schema is not recognized")
+        if (report.get("task") or {}).get("task_id") != task_id:
+            raise WorkerError("report belongs to a different task")
+        with self.agent_service.economy._connect() as db:
+            expected = db.execute(
+                "SELECT repository,expected_commit FROM economy_task_expectations WHERE task_id=?",
+                (task_id,),
+            ).fetchone()
+        if expected is None:
+            raise WorkerError("task has no immutable repository/commit expectation")
+        source = report.get("source") or {}
+        if source.get("repository") != expected["repository"] or source.get("commit") != expected["expected_commit"]:
+            raise WorkerError("report source does not match the immutable task expectation")
+        ci = self.agent_service.submit_for_review(
+            token=submission_token, submission_id=submission_id,
+            task_id=task_id, ci_run_id=ci_run_id, report_sha256=digest,
+        )
+        return {
+            "task_id": task_id, "submission_id": submission_id,
+            "report_sha256": digest, "ci_run_id": ci.run_id,
+            "ci_url": ci.html_url, "status": "submitted_for_independent_review",
         }
 
     def _agent_id_from_token_context(self) -> str:
