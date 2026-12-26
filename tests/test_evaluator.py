@@ -93,7 +93,7 @@ def test_rejects_removing_ancestor_that_contains_protected_fields():
     candidate = {}
     report = evaluate(
         baseline, candidate, paths=("/strategy",),
-        policy=make_policy(allowed_paths=("/strategy",)),
+        rules=policy(allowed_paths=("/strategy",)),
     )
     assert report.outcome == "REJECT"
     assert any("policy" in path for path in report.changed_paths)
