@@ -70,3 +70,50 @@ def test_genome_rejects_duplicate_genes_and_bad_parent_ids():
         Genome("A", (Gene("x", "1"), Gene("x", "2")))
     with pytest.raises(ValueError, match="parent_ids"):
         Genome("B", (), parent_ids=["A"])
+
+
+def test_generation_allows_each_parent_to_create_multiple_descendants():
+    from hv5.evolution.genetics import reproduce_generation
+
+    a, b = parents()
+    ledger = LineageLedger()
+    ledger.register(a)
+    ledger.register(b)
+    first = reproduce_generation(
+        ledger, (("A", "B", "C"), ("A", "B", "D"))
+    )
+    assert [child.project_id for child in first] == ["C", "D"]
+    assert len(ledger) == 4
+
+    second = reproduce_generation(ledger, (("C", "D", "E"),))
+    assert second[0].parent_ids == ("C", "D")
+    assert len(ledger) == 5
+
+
+def test_generation_validation_is_atomic_on_invalid_later_pairing():
+    from hv5.evolution.genetics import reproduce_generation
+
+    a, b = parents()
+    ledger = LineageLedger()
+    ledger.register(a)
+    ledger.register(b)
+    with pytest.raises(ValueError, match="registered"):
+        reproduce_generation(
+            ledger, (("A", "B", "C"), ("A", "missing", "D"))
+        )
+    assert not ledger.contains("C")
+    assert len(ledger) == 2
+
+
+def test_generation_rejects_duplicate_child_ids_before_registration():
+    from hv5.evolution.genetics import reproduce_generation
+
+    a, b = parents()
+    ledger = LineageLedger()
+    ledger.register(a)
+    ledger.register(b)
+    with pytest.raises(ValueError, match="duplicate"):
+        reproduce_generation(
+            ledger, (("A", "B", "C"), ("B", "A", "C"))
+        )
+    assert len(ledger) == 2
