@@ -1,13 +1,13 @@
 # Grimoria research record: Harley MS 2407 f.57r → Egerton MS 845 f.21v
 
 **Record ID:** `harley_57r__egerton_21v`  
-**Research status:** literature/catalogue attested; original-image retrieval pending  
+**Research status:** Harley f.57r acquired and preliminarily inspected; expanded Egerton image acquisition pending  
 **Project assessment:** unresolved  
 **Relationship to other work:** independent comparison record; not part of the Harley f.16v–Ashmole p.350 migration or its asset-ingestion workflow.
 
 ## What is established by sources
 
-1. The British Library catalogue groups Harley MS 2407 ff.55r–57r with Egerton MS 845 ff.21r–21v. This is a range-level catalogue correspondence; it must not be expanded into individual one-to-one folio pairs without further evidence.
+1. The British Library catalogue groups Harley MS 2407 ff.55r–57r with Egerton MS 845 ff.21r–21v. This is a range-level catalogue correspondence; it must not be expanded into individual one-to-one folio pairs without further evidence. A broader acquisition request now covers Egerton ff.15v–16r and ff.21r–21v.
 2. Eoin Bentick explicitly discusses the planetary diagram on Harley f.57r as copied in Egerton f.21v. His broader published claim is that Egerton 845 reproduces five diagrams from Harley 2407.
 3. Bentick discusses the Robert Freelove name-scroll and pigment/hand context in relation to the Egerton diagram. These remain attributed observations from the publication, not observations made by Grimoria.
 
@@ -23,9 +23,9 @@ The exact canvas `c/121` is labelled `f.57r`. Its canvas metadata advertises 478
 
 The JPEG has been visually inspected at full-page scale and enlarged regions. Preliminary report `VIS-HARLEY-2407-F57R-001` is stored at `data/grimoria/visual_inspections/harley-ms-2407-f57r.preliminary.json`. The diagram geometry and visible labels are recorded as preliminary visual observations. The proposed readings `Aer/Aër`, `Ignis`, `Terra`, and `Aqua` remain tentative and require independent palaeographical confirmation. No diplomatic transcription exists.
 
-### Egerton MS 845 f.21v
+### Egerton MS 845 — expanded target group: ff.15v–16r and ff.21r–21v
 
-The current British Library catalogue record reports **Digitised Content: No**. This does not prove that no internal surrogate exists, but it means the catalogue does not currently expose an online IIIF route for the manuscript.
+The current British Library catalogue record reports **Digitised Content: No**. This does not prove that no internal surrogate exists, but it means the catalogue does not currently expose an online IIIF route for the manuscript. No authenticated Egerton image for any of the four target folios (ff.15v, 16r, 21r, 21v) has been received or inspected.
 
 Two image leads were found:
 
@@ -36,11 +36,11 @@ The British Library blog caption describes the image as a drawing of the moon an
 
 ### Institutional enquiry
 
-A Gmail draft has been prepared to ask the British Library whether a higher-resolution surrogate/preservation image for Egerton MS 845 f.21v exists, whether it can be supplied through IIIF or as a research image, and what rights/fees apply. The draft explicitly states that no chargeable imaging, order or paid service may be initiated without prior explicit approval. **The message has not been sent.**
+An enquiry was sent to the British Library and then expanded in the same email thread on 2026-12-26 to request existing institutional surrogates, preservation images, or IIIF resources for Egerton ff.15v–16r and ff.21r–21v. It requests stable identifiers, dimensions, formats, provenance, access/rights terms and any applicable quotation process. The latest scope-expansion message ID is `1a2b4628addf96d9`. The request explicitly states that no paid imaging, reproduction, order or other chargeable work may be initiated without prior explicit approval. No response had been received at the latest check. See `egerton-image-acquisition-scope.md` for the complete acquisition plan.
 
 ## What Grimoria has not done
 
-- Retrieved and verified an institutional image for Egerton f.21v.
+- Retrieved and verified institutional images for Egerton ff.15v–16r or ff.21r–21v.
 - Authenticated the British Library blog reproduction as an original or full-resolution surrogate.
 - Retrieved Egerton f.21v from an institutional original/master endpoint.
 - Obtained independent palaeographical confirmation of the tentative Harley label readings.
@@ -52,14 +52,14 @@ Accordingly, the machine-readable comparison has empty observation arrays and st
 
 ## Next research steps
 
-1. Resolve the Harley f.57r IIIF canvas and retrieve the exact institutional image bytes.
-2. Obtain confirmation from the British Library about the Egerton f.21v surrogate and its provenance; do not approve fees without explicit authorisation.
-3. Preserve original bytes, source URLs, rights metadata and newly computed SHA-256 digests.
+1. Obtain institutional surrogates or preservation images for Egerton ff.15v–16r and ff.21r–21v, as requested in the existing British Library email thread.
+2. Do not approve fees or initiate paid imaging without explicit authorisation.
+3. Preserve original bytes, source URLs, rights metadata and newly computed SHA-256 digests for each received folio independently.
 4. Inspect and annotate each verified image independently before side-by-side comparison.
-5. Compare distinctive details, diagram geometry, labels, errors/omissions, pigments and line work.
+5. Compare the full documented group, including distinctive details, diagram geometry, labels, errors/omissions, pigments and line work.
 6. Collate adjacent text and page layout; record counter-evidence and alternative transmission hypotheses.
-7. Only after this work, revise the comparison status and assessment with explicit evidence links.
+7. Only after this work, revise comparison statuses and assessments with explicit evidence links.
 
-An institutional enquiry about an Egerton f.21v surrogate was sent to the British Library on 2026-12-26; no reply had been received at the latest inbox check. A follow-up also asks whether a manuscript specialist can independently assess the tentative Harley f.57r readings. No paid imaging or other chargeable work was authorised.
+An institutional enquiry about Egerton f.21v was sent to the British Library on 2026-12-26 and expanded in the same thread to cover ff.15v–16r and ff.21r–21v. No reply had been received at the latest inbox check. The thread also asks whether a manuscript specialist can independently assess the tentative Harley f.57r readings. No paid imaging or other chargeable work was authorised.
 
 The structured record is stored separately at `data/grimoria/comparisons/harley_2407_f57r__egerton_845_f21v.json`.
