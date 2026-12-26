@@ -1,0 +1,43 @@
+{
+  "schema": "grimoria.source_acquisition_report.v1",
+  "source_id": "SRC-HARLEY-2407-F57R-IIIF",
+  "witness_id": "British Library Harley MS 2407",
+  "locator": "f.57r",
+  "acquisition_status": "downloaded_and_decode_verified",
+  "visual_inspection": "not_performed",
+  "manifest_url": "https://bl.digirati.io/iiif/ark:/81055/vdc_100057740056.0x000001",
+  "canvas_id": "https://bl.digirati.io/images/ark:/81055/vdc_100057740058.0x000079/canvas/c/121",
+  "canvas_label": "f.57r",
+  "canvas_dimensions_px": [
+    4787,
+    6363
+  ],
+  "image_service": "https://dlcs.bl.digirati.io/iiif-img/v3/2/3/81055___vdc_100057740058.0x000079",
+  "requested_image_url": "https://dlcs.bl.digirati.io/iiif-img/v3/2/3/81055___vdc_100057740058.0x000079/full/max/0/default.jpg",
+  "downloaded_image": {
+    "filename": "harley-ms-2407-f57r-full.jpg",
+    "mime_type": "image/jpeg",
+    "bytes": 3280267,
+    "dimensions_px": [
+      3762,
+      5000
+    ],
+    "sha256": "024636ac34ea3e1612c2c55c43b5ba8c68f8c11bdcea331bf731bc84a44cb754",
+    "jpeg_signature_valid": true,
+    "pillow_decode_verify": "passed"
+  },
+  "acquisition": {
+    "retrieved_at": "2026-12-26T20:56:24Z",
+    "workflow_run_id": 52007475629,
+    "workflow_job_id": 160801721179,
+    "artifact_id": 17935730019,
+    "artifact_name": "grimoria-harley-ms-2407-f57r-source",
+    "artifact_sha256": "1b62f8a8120d516bcaaa8a36e04d8f180f60eb68679a78a64fd6ce20bf118cbc",
+    "artifact_expires_at": "2027-01-25T20:56:24Z"
+  },
+  "limitations": [
+    "Canvas advertises 4787x6363 px, while the delivered full/max JPEG decodes to 3762x5000 px; this discrepancy is preserved and not interpreted as a full-resolution master.",
+    "Successful HTTP retrieval, JPEG signature validation and Pillow decoding do not constitute visual inspection.",
+    "No iconographic, palaeographic or comparative observation is made in this report."
+  ]
+}
