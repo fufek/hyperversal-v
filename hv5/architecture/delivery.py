@@ -81,7 +81,7 @@ class DurableMessageReceiver:
         try:
             with closing(self._connect()) as connection:
                 connection.execute("BEGIN IMMEDIATE")
-                row = connection.execute("SELECT sender, recipient, payload_sha256 FROM inbox WHERE message_id=?",
+                row = connection.execute("SELECT sender, recipient, payload_sha256, payload FROM inbox WHERE message_id=?",
                                          (envelope.message_id,)).fetchone()
                 if row is None:
                     connection.execute("""INSERT INTO inbox VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
@@ -89,7 +89,7 @@ class DurableMessageReceiver:
                          envelope.expires_at, envelope.payload, envelope.payload_sha256, now))
                     status = "accepted"
                 else:
-                    if row != (envelope.sender, envelope.recipient, envelope.payload_sha256):
+                    if row != (envelope.sender, envelope.recipient, envelope.payload_sha256, envelope.payload):
                         raise DeliveryProtocolError("message ID collision with different sender, recipient, or payload")
                     status = "duplicate"
                 connection.execute("COMMIT")
