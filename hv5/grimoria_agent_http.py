@@ -15,6 +15,7 @@ from wsgiref.simple_server import make_server
 from hv5.grimoria_agent_economy import GrimoriaAgentEconomy
 from hv5.grimoria_agent_auth import (
     ActorAuthenticator,
+    AuthenticationError,
     AuthenticatedGrimoriaAgentEconomy,
     EvidenceVerificationError,
     GitHubActionsEvidenceVerifier,
@@ -155,6 +156,8 @@ def create_app(service: AuthenticatedGrimoriaAgentEconomy) -> Callable:
                 })
 
             return respond(start_response, "404 Not Found", {"error": "route not found"})
+        except AuthenticationError:
+            return respond(start_response, "401 Unauthorized", {"error": "actor authentication failed"})
         except KeyError as exc:
             return respond(start_response, "400 Bad Request", {"error": f"missing field: {exc.args[0]}"})
         except (ValueError, TypeError, EvidenceVerificationError) as exc:
