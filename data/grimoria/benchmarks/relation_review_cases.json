@@ -1,0 +1,68 @@
+{
+  "schema": "grimoria.relation_benchmark.v1",
+  "purpose": "Small manually authored, controlled benchmark for relation detection; not a new historical finding set.",
+  "approval_status": "human_reviewed_test_fixture",
+  "provenance_policy": "Every case cites explicit fixture source IDs. Fixture sources are synthetic and must never be imported into the research register or treated as historical evidence.",
+  "real_record_anchors": [
+    "EV-HAR-016V",
+    "EV-HAR-016V-IMAGE",
+    "EV-ASH-350-IMAGE",
+    "EV-HAR-ASH-350-COLLATION",
+    "EV-HAR-EGE-057R",
+    "EV-HAR-EGE-GROUP1",
+    "EV-SLO-120R",
+    "EV-SLO-PICRYL-120V"
+  ],
+  "cases": [
+    {
+      "case_id": "BENCH-AGREEMENT-001",
+      "expected_relation": "agreement",
+      "scope_key": "fixture:manuscript-pair-A",
+      "assertion_key": "fixture:contains-motif-X",
+      "findings": [
+        {"finding_id":"AGR-A","claim":"Fixture source A explicitly reports motif X in the defined scope.","source_ids":["FIXTURE-SOURCE-A"],"polarity":"positive","method":"catalogue_transcription"},
+        {"finding_id":"AGR-B","claim":"Fixture source B explicitly reports motif X in the same defined scope.","source_ids":["FIXTURE-SOURCE-B"],"polarity":"positive","method":"independent_image_review"}
+      ],
+      "rationale": "Controlled agreement case only; not a claim about a real manuscript."
+    },
+    {
+      "case_id": "BENCH-CONTRADICTION-001",
+      "expected_relation": "contradiction",
+      "scope_key": "fixture:manuscript-pair-B",
+      "assertion_key": "fixture:contains-motif-Y",
+      "findings": [
+        {"finding_id":"CON-A","claim":"Fixture source A explicitly reports motif Y in the defined scope.","source_ids":["FIXTURE-SOURCE-C"],"polarity":"positive","method":"catalogue_transcription"},
+        {"finding_id":"CON-B","claim":"Fixture source B explicitly reports that motif Y is absent in the same defined scope.","source_ids":["FIXTURE-SOURCE-D"],"polarity":"negative","method":"independent_image_review"}
+      ],
+      "rationale": "Opposite polarities are deliberately stipulated for the same proposition and scope; neither source is thereby adjudicated correct."
+    },
+    {
+      "case_id": "BENCH-SCOPE-001",
+      "expected_relation": "scope_mismatch",
+      "scope_key": "fixture:scope-A",
+      "assertion_key": "fixture:contains-motif-Z",
+      "findings": [
+        {"finding_id":"SCP-A","claim":"Fixture source A reports motif Z in scope A.","source_ids":["FIXTURE-SOURCE-E"],"polarity":"positive","method":"catalogue_transcription"},
+        {"finding_id":"SCP-B","claim":"Fixture source B reports motif Z in scope B.","source_ids":["FIXTURE-SOURCE-F"],"polarity":"negative","method":"independent_image_review","scope_key":"fixture:scope-B"}
+      ],
+      "rationale": "Different scopes must not be interpreted as contradiction, even with opposite polarity."
+    },
+    {
+      "case_id": "BENCH-ABSTAIN-001",
+      "expected_relation": null,
+      "scope_key": "fixture:shared-topic-only",
+      "assertion_key": null,
+      "findings": [
+        {"finding_id":"ABS-A","claim":"A record mentions Harley MS 2407 f.16v and a solar figure.","source_ids":["FIXTURE-SOURCE-G"],"polarity":"positive","method":"catalogue_review"},
+        {"finding_id":"ABS-B","claim":"Another record mentions Harley MS 2407 f.16v and a solar figure.","source_ids":["FIXTURE-SOURCE-H"],"polarity":"positive","method":"visual_note"}
+      ],
+      "rationale": "Shared vocabulary, manuscript and topic without an explicit shared assertion key must produce no semantic relation."
+    }
+  ],
+  "non_goals": [
+    "No natural-language semantic matching.",
+    "No claim that synthetic fixtures are historically true.",
+    "No research-question generation.",
+    "No source-independence or truth adjudication."
+  ]
+}

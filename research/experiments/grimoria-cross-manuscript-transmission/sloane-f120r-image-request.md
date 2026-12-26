@@ -43,8 +43,8 @@ Kind regards,
 | Optional context | f.120v |
 | Reason | Catalogue correspondence to Harley MS 2407 f.16v |
 | Existing access audit | Legacy MSID=1217 pointer redirects to generic BL collections page; no Wayback CDX snapshot found |
-| Request state | Not sent |
-| Approval | User action required before any paid order or request submission |
+| Request state | Sent 2026-12-26 19:59:50 UTC; awaiting reply |
+| Approval | Enquiry sent; no paid order or chargeable work authorised without explicit approval |
 
 ## Research safeguards
 
@@ -60,3 +60,25 @@ Kind regards,
 - The Imaging Services page says scans of original manuscripts are not supplied as ordinary scans; scans are made from surrogate copies. If colour is needed, it must be requested explicitly. For precious/rare originals, expert photography may be required.
 - Therefore the enquiry asks BL to identify whether a surrogate exists and, if not, advise whether specialist photography can be quoted. No assumption is made that an ordinary scan of the original will be available.
 - Official information: https://www.bl.uk/about/contact and https://www.bl.uk/services/digitisation.
+
+
+## Verified sent-message record
+
+- Gmail message ID: `1a2b3f0280015f8e`
+- Sent: 2026-12-26 19:59:50 UTC
+- Recipient: `customer@bl.uk`
+- Subject: `Sloane MS 1171, f.120r — image availability and imaging enquiry`
+- The message asks for an existing surrogate/stable URL or imaging instructions and quotation. It explicitly prohibits chargeable work without prior approval.
+- Current state: awaiting British Library reply. The f.120r image has not been received or inspected.
+
+
+## Automated source-trace result (2026-12-26)
+
+A GitHub Actions source-trace job ran against the exact f.120r target and preserved an artifact (grimoria-sloane-source-trace, artifact ID 17937748897; run 52014708721). The report tested three guessed derivative-page URL patterns for f.120r and checked the known f.120v derivative leads.
+
+- All tested Picryl/GetArchive requests returned HTTP 403 or an access-challenge page.
+- No page metadata, image URL, Europeana identifier or usable image bytes were recovered.
+- The f.120v leads are not substitutes for f.120r.
+- Because the pages were access-restricted, this is not evidence that no f.120r derivative exists; it is an unsuccessful retrieval attempt with a documented access limitation.
+
+The artifact and report are retained as a negative retrieval result, not as evidence about the manuscript's contents. The British Library enquiry remains the primary path to an authenticated image. No f.120r image has been received, authenticated or inspected.
