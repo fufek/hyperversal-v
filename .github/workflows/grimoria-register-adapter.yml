@@ -10,6 +10,7 @@ on:
       - "hv5/grimoria_*.py"
       - "tests/test_grimoria_*.py"
       - "data/grimoria/transmission_register.csv"
+      - "data/grimoria/claim_assertion_review.json"
       - ".github/workflows/grimoria-register-adapter.yml"
 permissions:
   contents: read
