@@ -18,11 +18,8 @@ def test_detects_agreement_from_explicit_keys_only():
 
 
 def test_detects_contradiction_only_for_same_assertion_and_scope():
-    relations = detect_relations([
-        finding("F1"), finding("F2", polarity="negative")
-    ])
-    assert len(relations) == 1
-    assert relations[0].relation_type == "contradiction"
+    relations = detect_relations([finding("F1"), finding("F2", polarity="negative")])
+    assert [r.relation_type for r in relations] == ["contradiction"]
 
 
 def test_different_scope_is_not_called_contradiction():
@@ -33,12 +30,14 @@ def test_different_scope_is_not_called_contradiction():
     assert "scope_mismatch" in {r.relation_type for r in relations}
 
 
-def test_method_difference_is_reported_without_claiming_conflict():
-    relations = detect_relations([
-        finding("F1"), finding("F2", method="visual_inspection")
+def test_method_difference_requires_same_assertion_and_scope():
+    relations = detect_relations([finding("F1"), finding("F2", method="visual_inspection")])
+    assert {r.relation_type for r in relations} == {"method_difference", "agreement"}
+    unrelated = detect_relations([
+        finding("F1"),
+        finding("F2", method="visual_inspection", assertion_key=None, scope_key="different"),
     ])
-    assert "method_difference" in {r.relation_type for r in relations}
-    assert "contradiction" not in {r.relation_type for r in relations}
+    assert unrelated == []
 
 
 def test_explicit_dependency_and_gap_are_preserved():
@@ -48,6 +47,12 @@ def test_explicit_dependency_and_gap_are_preserved():
     ])
     types = {r.relation_type for r in relations}
     assert {"dependency", "gap"} <= types
+
+
+def test_gap_is_detected_for_single_record():
+    relations = detect_relations([finding("F1", missing_evidence=("folio image",))])
+    assert len(relations) == 1
+    assert relations[0].relation_type == "gap"
 
 
 def test_output_is_deterministic_and_rejects_duplicate_ids():
