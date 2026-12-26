@@ -10,7 +10,8 @@ The earlier pilot accepted caller-supplied strings such as `agent:researcher` an
 ## Identity protocol
 
 - Each agent and human approver has a distinct random secret of at least 32 bytes.
-- Secrets are supplied out-of-band by the deployment environment; never commit them or store them in SQLite.
+- Secrets are supplied out-of-band as base64url values in `GRIMORIA_AGENT_SECRETS_JSON` and `GRIMORIA_HUMAN_SECRETS_JSON`; load them with `ActorAuthenticator.from_environment(...)`.
+- Each JSON value maps a stable actor ID to a distinct random secret of at least 32 bytes. Never commit these values or store them in SQLite.
 - Each action carries a short-lived HMAC-SHA256 token with actor ID, role, issue time, and unique nonce.
 - Tokens are one-use; consumed nonces are stored append-only to prevent replay.
 - Agent and human roles are separate. A caller cannot choose an arbitrary actor ID.
@@ -37,7 +38,8 @@ No background agents, scheduler, automatic task market, or automatic issuance ar
 ## Required deployment configuration
 
 - Per-agent secrets and per-human-approver secrets (minimum 32 random bytes each).
-- Read-only GitHub token limited to Actions metadata for the selected repository.
+- Read-only GitHub token limited to Actions metadata for the selected repository, supplied to `GitHubActionsEvidenceVerifier` at runtime.
+- An explicit `allowed_workflows` mapping from full repository name to approved numeric GitHub Actions workflow IDs.
 - Explicit allow-list mapping repository → approved workflow IDs.
 - Persistent, backed-up SQLite database with filesystem access restricted to the service.
 - A trusted host that authenticates requests and does not expose all secrets to agent workers.
