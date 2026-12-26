@@ -254,6 +254,16 @@ class FolioAnnotationStore:
             observed_form_digest=observed_digest,
         )
 
+    def crop_url(self, annotation_id: str) -> str:
+        """Return the IIIF Image API URL for the annotated crop; does not fetch it."""
+        annotation = self.annotations[annotation_id]
+        image = self.images[annotation.image_record_id]
+        service = image.canvas.image_service_id
+        if service is None:
+            raise ValueError("this canvas has no IIIF Image API service")
+        x, y, width, height = annotation.xywh
+        return f"{service.rstrip('/')}/{x},{y},{width},{height}/full/0/default.jpg"
+
     def iiif_web_annotation(self, annotation_id: str) -> dict[str, Any]:
         annotation = self.annotations[annotation_id]
         image = self.images[annotation.image_record_id]
