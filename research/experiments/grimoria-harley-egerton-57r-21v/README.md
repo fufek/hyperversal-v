@@ -25,7 +25,7 @@ The JPEG has been visually inspected at full-page scale and enlarged regions. Pr
 
 ### Egerton MS 845 — expanded target group: ff.15v–16r and ff.21r–21v
 
-The current British Library catalogue record reports **Digitised Content: No**. This does not prove that no internal surrogate exists, but it means the catalogue does not currently expose an online IIIF route for the manuscript. No authenticated Egerton image for any of the four target folios (ff.15v, 16r, 21r, 21v) has been received or inspected.
+The current British Library catalogue record reports **Digitised Content: No**. This does not prove that no internal surrogate exists, but it means the catalogue does not currently expose an online IIIF route for the manuscript. No authenticated Egerton image for any of the four target folios (ff.15v, 16r, 21r, 21v) has been received or inspected. This is a separate acquisition state from Harley f.57r, whose IIIF JPEG has been retrieved and preliminarily inspected.
 
 Two image leads were found:
 
@@ -48,7 +48,7 @@ An enquiry was sent to the British Library and then expanded in the same email t
 - Collated inscriptions, adjacent text, page layout, hands, pigments or codicological structure.
 - Enumerated the other four individual diagram pairings in Bentick's five-diagram claim.
 
-Accordingly, the machine-readable comparison has empty observation arrays and status `requires_image_inspection`. Both illustration witnesses also carry that status. The assessment is `unresolved`; Bentick's direct-copy interpretation is retained as a cited secondary claim, not promoted to a Grimoria finding.
+Accordingly, the machine-readable cross-manuscript comparison has empty comparison-observation arrays and status `requires_image_inspection`: this means the paired comparison has not been performed, not that Harley f.57r remains uninspected. The Harley witness is marked `preliminary_visual_inspection_complete` and points to report `VIS-HARLEY-2407-F57R-001`; the Egerton witness remains `requires_image_inspection`. The assessment is `unresolved`; Bentick's direct-copy interpretation is retained as a cited secondary claim, not promoted to a Grimoria finding.
 
 ## Next research steps
 
