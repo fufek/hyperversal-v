@@ -80,3 +80,32 @@ def test_retry_schedule_and_dead_letter_parameters_are_validated(tmp_path):
     queue = DurableMessageQueue(tmp_path / "queue.sqlite3", signature_verifier=message_verifier)
     with pytest.raises(DurableQueueError, match="max_delay"):
         queue.claim_due(now=10, base_delay=10, max_delay=2)
+
+def test_v1_queue_database_migrates_to_retry_schema(tmp_path):
+    import sqlite3
+    path = tmp_path / "legacy.sqlite3"
+    with sqlite3.connect(path) as connection:
+        connection.execute("""CREATE TABLE messages (
+            message_id TEXT PRIMARY KEY, sender TEXT NOT NULL, recipient TEXT NOT NULL,
+            created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, payload BLOB NOT NULL,
+            payload_sha256 TEXT NOT NULL, signature BLOB NOT NULL,
+            state TEXT NOT NULL CHECK(state IN ('pending','delivered','expired','quarantined'))
+        )""")
+        connection.execute("PRAGMA user_version=1")
+    queue = DurableMessageQueue(path, signature_verifier=message_verifier)
+    assert queue.pending_count == 0
+    assert queue.claim_due(now=100) == ()
+
+def test_acknowledgement_verifier_exception_fails_closed(tmp_path):
+    def broken(*_args):
+        raise RuntimeError("verifier offline")
+    queue = DurableMessageQueue(
+        tmp_path / "queue.sqlite3", signature_verifier=message_verifier,
+        acknowledgement_verifier=broken,
+    )
+    message = make_message()
+    queue.enqueue(message, now=20)
+    receipt = make_receiver(tmp_path / "inbox.sqlite3").accept(message, now=21).acknowledgement
+    with pytest.raises(DurableQueueError, match="signature"):
+        queue.acknowledge_receipt(receipt, now=21)
+    assert queue.state("m1") == "pending"
