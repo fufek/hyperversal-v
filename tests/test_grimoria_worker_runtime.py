@@ -108,7 +108,12 @@ def test_worker_never_executes_arbitrary_task_instructions(tmp_path):
     repo, commit = repository(tmp_path)
     marker = tmp_path / "should-not-exist"
     spec = json.dumps({"action": "shell", "command": f"touch {marker}"})
-    worker, _, _ = runtime(tmp_path, task(commit, spec))
+    task_data = task(commit, spec)
+    worker = GrimoriaWorkerRuntime(
+        agent_service=FakeService(task_data), agent_token="one-use-agent-token",
+        repository_path=repo, report_directory=tmp_path / "reports",
+        allowed_repositories={"fufek/hyperversal-v"},
+    )
     with pytest.raises(WorkerError, match="unsupported fields|unsupported worker action"):
         worker.run_one()
     assert not marker.exists()
