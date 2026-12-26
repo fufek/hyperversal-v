@@ -7,7 +7,7 @@ outside the agent trust boundary in later stages.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, FrozenSet
+from typing import Any, Callable, FrozenSet, Protocol
 
 from .contracts import (
     ApprovalRecord,
@@ -17,6 +17,11 @@ from .contracts import (
     PolicyOutcome,
     ResourceBudget,
 )
+
+class AuditSink(Protocol):
+    def append(self, **event: Any) -> Any:
+        """Durably append one policy decision event."""
+
 
 PRIVILEGED_ACTIONS = frozenset({
     "repository.merge", "repository.release", "deployment.apply",
@@ -58,6 +63,7 @@ class ConstitutionalPolicyEngine:
         trust_state: NodeTrustState = NodeTrustState.QUARANTINED,
         policy_fresh: bool = True,
         approval_verifier: Callable[[ApprovalRecord], bool] | None = None,
+        audit_sink: AuditSink | None = None,
         now: Callable[[], int],
     ) -> None:
         if not policy_version.strip():
@@ -68,9 +74,10 @@ class ConstitutionalPolicyEngine:
         self.trust_state = trust_state
         self.policy_fresh = policy_fresh
         self.approval_verifier = approval_verifier
+        self.audit_sink = audit_sink
         self.now = now
 
-    def evaluate(self, request: OperationRequest) -> PolicyDecision:
+    def _evaluate_unlogged(self, request: OperationRequest) -> PolicyDecision:
         def deny(reason: str) -> PolicyDecision:
             return PolicyDecision(PolicyOutcome.DENY, reason, self.policy_version, request.request_id)
 
@@ -103,3 +110,33 @@ class ConstitutionalPolicyEngine:
             if not verified:
                 return deny("approval record could not be independently verified")
         return PolicyDecision(PolicyOutcome.ALLOW, "explicit local grant and all applicable controls passed", self.policy_version, request.request_id)
+
+
+    def evaluate(self, request: OperationRequest) -> PolicyDecision:
+        """Evaluate and durably audit; fail closed if the audit sink is absent or fails."""
+        decision = self._evaluate_unlogged(request)
+        if self.audit_sink is None:
+            return PolicyDecision(
+                PolicyOutcome.DENY,
+                "audit sink unavailable; no operation may be authorized",
+                self.policy_version,
+                request.request_id,
+            )
+        try:
+            self.audit_sink.append(
+                timestamp=self.now(),
+                actor=request.principal,
+                action=request.action,
+                resource=request.resource,
+                outcome=decision.outcome.value,
+                policy_version=self.policy_version,
+                request_id=request.request_id,
+            )
+        except Exception:
+            return PolicyDecision(
+                PolicyOutcome.DENY,
+                "durable audit append failed; operation denied",
+                self.policy_version,
+                request.request_id,
+            )
+        return decision
