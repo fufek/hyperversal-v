@@ -96,9 +96,7 @@ def adapt_register_csv(
             method=row["record_type"] or "unspecified_legacy_method",
             scope_key=_scope(row),
             polarity="unknown",
-            limitations=tuple(
-                part.strip() for part in row["limitations"].split(";") if part.strip()
-            ),
+            limitations=((row["limitations"],) if row["limitations"].strip() else ()),
             confidence_note=row["confidence_note"],
             metadata={
                 "legacy_row": row,
