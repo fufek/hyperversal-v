@@ -181,3 +181,18 @@ converted into directional comparisons without a dedicated detection-limit
 interpretation. The synthetic examples live only in
 `tests/test_grimoria_bio_comparator.py`; they are not added to the research
 register or treated as scientific evidence.
+
+
+## Deterministic research-problem candidates
+
+`hv5/grimoria_problem_generator.py` now creates reviewable candidate
+questions only from explicit relations emitted by the structured relation
+engine (or supplied as validated relation records). Each candidate retains the
+trigger relation, rule ID, finding IDs, source IDs, rationale, testability,
+falsification criteria, alternative explanations and limitations. Novelty is
+always marked `unassessed`; epistemic status is `candidate_not_discovery`.
+The generator does not read claim prose to invent facts, does not search the
+literature, and does not promote candidates to findings. With no explicit
+relation or declared evidence gap, it emits no candidate. Synthetic tests are
+isolated in `tests/test_grimoria_problem_generator.py` and are not research
+evidence.
