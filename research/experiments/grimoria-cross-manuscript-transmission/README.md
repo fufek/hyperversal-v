@@ -267,3 +267,17 @@ The Sloane Lab overview says the British Library Catalogue of Illuminated Manusc
 https://www.bl.uk/catalogues/illuminatedmanuscripts/record.asp?MSID=1217
 
 This is a stronger discovery lead than the generic catalogue search, but it does not yet prove that the endpoint resolves today or that f.120r is among the available images. A GitHub Actions probe was added to capture the legacy record HTML, outbound image links and any Wayback CDX snapshots. The first run failed before making the request because the job omitted the `requests` dependency; that workflow defect has been fixed. The corrected probe run is pending. Until the record is inspected, the f.120r status remains `not_located`.
+
+
+### Sloane legacy record probe result
+
+The legacy British Library URL cited by Sloane Lab was tested from GitHub Actions:
+- Requested: `https://www.bl.uk/catalogues/illuminatedmanuscripts/record.asp?MSID=1217`
+- HTTP response: 200, but redirected to `https://www.bl.uk/collection?MSID=1217`.
+- Final page title: “British Library collections - The British Library”.
+- The page contains no Sloane 1171 identifier and no f.120r/f.120v reference.
+- Internet Archive CDX query returned an empty result (`[]`) for the exact legacy URL.
+- Probe run: https://github.com/fufek/hyperversal-v/actions/runs/51999799544
+- Audit artifact: https://api.github.com/repos/fufek/hyperversal-v/actions/artifacts/17931687322
+
+Conclusion: the specific legacy MSID=1217 pointer is now a dead end; it no longer resolves to the old manuscript record, and no archived capture was found by this CDX query. This does **not** prove that no surrogate or other digitised copy exists elsewhere. The next practical route is a direct British Library query for an existing surrogate, image access, or digitisation of Sloane MS 1171 f.120r (recto), with f.120v requested as context only.
