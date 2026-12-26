@@ -104,17 +104,25 @@ class NodeLifecycleController:
             if self._state is not NodeOperationalState.STOPPED:
                 raise NodeActivationError("node must be STOPPED before start")
             if self.manifest.trust_state not in self._STARTABLE_TRUST:
+                self._audit("node.start", "DENY", "quarantined or unverified node cannot start")
                 raise NodeActivationError("quarantined or unverified node cannot start")
             if self.policy.trust_state is not self.manifest.trust_state:
+                self._audit("node.start", "DENY", "policy trust state does not match node manifest")
                 raise NodeActivationError("policy trust state does not match node manifest")
             try:
                 if not self.attestation_verifier(self.manifest):
+                    self._audit("node.start", "DENY", "host attestation verification failed")
                     raise NodeActivationError("host attestation verification failed")
                 if not self.activation_authorizer(self.manifest):
+                    self._audit("node.start", "DENY", "explicit host activation authorization missing")
                     raise NodeActivationError("explicit host activation authorization missing")
             except NodeActivationError:
                 raise
             except Exception as exc:
+                try:
+                    self._audit("node.start", "DENY", "host verification service failed")
+                except Exception as audit_exc:
+                    raise NodeAuditError("host verification and denial audit both failed") from audit_exc
                 raise NodeActivationError("host verification service failed") from exc
             try:
                 self._audit("node.start", "ALLOW", "host checks passed; activation recorded")
@@ -128,6 +136,10 @@ class NodeLifecycleController:
         with self._lock:
             if self._state is not NodeOperationalState.READY:
                 self._rejected += 1
+                try:
+                    self._audit("node.operation.reject", "DENY", "node is not READY; task execution is not admitted")
+                except Exception as exc:
+                    raise NodeAuditError("rejected operation could not be durably audited") from exc
                 return PolicyDecision(
                     PolicyOutcome.DENY,
                     "node is not READY; task execution is not admitted",
