@@ -22,15 +22,21 @@ jobs:
         run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
-          # Checkout the branch name; checkout@v4 treats a bare commit SHA as a ref name here.
           ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install project and test dependencies
         run: python -m pip install -e ".[dev]"
-      - name: Run finding, relation and adapter tests
-        run: python -m pytest -q tests/test_grimoria_findings.py tests/test_grimoria_relations.py tests/test_grimoria_register_adapter.py tests/test_grimoria_register_real_data.py tests/test_grimoria_relation_benchmark.py
+      - name: Run finding, relation, adapter, benchmark and claim-review tests
+        run: >-
+          python -m pytest -q
+          tests/test_grimoria_findings.py
+          tests/test_grimoria_relations.py
+          tests/test_grimoria_register_adapter.py
+          tests/test_grimoria_register_real_data.py
+          tests/test_grimoria_relation_benchmark.py
+          tests/test_grimoria_claim_assertion_review.py
       - name: Convert the actual register in dry-run mode
         run: python -m hv5.grimoria_register_adapter_cli --input data/grimoria/transmission_register.csv --output /tmp/grimoria-register-adapter-report.json --imported-at "2026-12-26T00:00:00Z"
       - name: Upload dry-run conversion report
