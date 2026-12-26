@@ -256,7 +256,8 @@ class ResearchMemory:
             result: dict[str, Any] = {"schema": "grimoria.research_memory.v1"}
             for table in ("sources", "assets", "transformations", "research_events"):
                 result[table] = []
-                for row in db.execute(f"SELECT * FROM {table} ORDER BY 1").fetchall():
+                ordering = "created_at, event_id" if table == "research_events" else "1"
+                for row in db.execute(f"SELECT * FROM {table} ORDER BY {ordering}").fetchall():
                     item = dict(row)
                     for key in tuple(item):
                         if key.endswith("_json"):
