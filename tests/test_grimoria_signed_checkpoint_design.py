@@ -318,6 +318,8 @@ def recover_witness_after_uncertain_write(path, previous_active, candidate,
     compare_active_and_offline_witness(active, offline)
     verified_head = verify_history(remote_records, trusted_keys, offline)
     candidate_sequence = candidate["sequence"]
+    if candidate_sequence != previous_active["sequence"] + 1:
+        raise ValueError("candidate must extend the previous active witness by one sequence")
     if candidate["session_id"] != offline["session_id"] or candidate["key_id"] != offline["key_id"]:
         raise ValueError("candidate witness identity differs from trusted epoch")
     if candidate_sequence > len(remote_records):
@@ -701,6 +703,17 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
                 path, old, self.witness, old, [self.first, self.second], self.trusted
             )
             self.assertEqual(result, "reconciled_old_state_retry_candidate")
+
+    def test_restart_recovery_rejects_candidate_that_skips_active_sequence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "witness.json"
+            old = dict(self.witness, sequence=1, record_hash=self.first_hash)
+            write_witness_atomic(path, old, allow_initial=True)
+            skipped = dict(self.witness, sequence=3, record_hash="c" * 64)
+            with self.assertRaisesRegex(ValueError, "extend the previous active witness"):
+                recover_witness_after_uncertain_write(
+                    path, old, skipped, old, [self.first, self.second], self.trusted
+                )
 
     def test_restart_recovery_rejects_remote_chain_not_matching_candidate(self):
         with tempfile.TemporaryDirectory() as directory:
