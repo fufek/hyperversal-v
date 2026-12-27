@@ -69,14 +69,38 @@ No research-problem candidates are to be generated before explicit relations hav
 5. A secondary illustration list in Bentick's *Literatures of Alchemy in Medieval and Early Modern England* identifies a Trinity image in Sloane MS 1171 f.4r. This is a discovery lead; the image and folio attribution must be checked against an institutional image before visual description is entered as an observation.
 6. Third-party aggregator leads for f.120v, f.122 (side unspecified) and f.122v remain unauthenticated and must not be conflated with the catalogue's f.120r and f.122r pairings.
 
+## New research leads: the wider Sloane notebook network
+
+These are contextual relationships, not yet independently verified palaeographical observations by Grimoria.
+
+- The BL catalogue's wording says Sloane 1171 is in the same hand as the preceding Sloane 1170.
+- The BL catalogue entry for Sloane 1170 says it is in the same hand as Sloane 1098 and was bound together with Sloane 1180 and 1182.
+- The BL catalogue entry for Sloane 1181 says it is in the same hand as Sloane 1098 and 1170; it contains *Collectanea de argento vivo* (ff. 2–5) and memoranda for alchemical preparations/processes in English and Latin (ff. 6–38).
+- Timmermann's corpus-level discussion lists Sloane 1171 among the manuscript witnesses for the alchemical verse corpus around the “Verses upon the Elixir”. Her wider list also includes Sloane 1170, 1181 and 1186, among other Sloane manuscripts.
+- Timmermann identifies recurring verse/text groups across a set of these witnesses, including items known by editorial labels such as “Alumen”, “Exposition”, “On the ground”, “Richard Carpenter’s Work”, “Short Work”, “Verses upon the Elixir” and “Wind and Water”, with Latin annotations and English explanatory material in the corpus. This is a lead to test against Sloane 1171 folio by folio; it does not establish that every listed item occurs in Sloane 1171.
+- Timmermann's stemmatic diagram includes Sloane 1171 as one witness in the broader transmission network. The diagram synthesises relationships for individual texts in the corpus; it is not a single stemma for the entire codex.
+
+### Implications for the inventory
+
+The manuscript should not be segmented only into self-contained treatises. We must also allow for:
+- excerpts embedded in miscellanies;
+- verse fragments and variant readings;
+- Latin annotations attached to English texts;
+- explanatory glosses and cross-references;
+- text clusters distributed across more than one notebook;
+- the possibility that different texts in the same codex have different transmission histories.
+
+Do not assign any of these features to a specific folio until directly located in Sloane 1171.
+
 ## Source register — initial
 
 | Source ID | Source | Type | Use | Status |
 |---|---|---|---|---|
 | SRC-BL-SLOANE-HIER | https://searcharchives.bl.uk/catalog/032-002112337 | Institutional catalogue hierarchy | Codex extent, date, format, languages, hand statement | Catalogue attestation |
 | SRC-BL-HARLEY-2407 | https://searcharchives.bl.uk/catalog/040-002048238 | Institutional catalogue | Two Harley–Sloane diagram correspondences | Catalogue attestation |
-| SRC-TIMMERMANN-2013 | https://brill.com/display/book/9789004254831/9789004254831_webready_content_text.pdf | Scholarly monograph | Context of Sloane notebook series and compiler | Secondary interpretation |
+| SRC-TIMMERMANN-2013 | https://brill.com/display/book/9789004254831/9789004254831_webready_content_text.pdf | Scholarly monograph | Context of Sloane notebook series, compiler, verse corpus and textual transmission | Secondary interpretation |
 | SRC-BENTICK-2017 | *Literatures of Alchemy in Medieval and Early Modern England* | Scholarly monograph | Illustration lead for Sloane f.4r | Secondary image caption; verify |
+| SRC-BL-SLOANE-1170-1181 | https://searcharchives.bl.uk/?page=10&per_page=100&q=032-002112337&sort=date | Institutional catalogue search record | Hand statements and related codex metadata | Catalogue attestation |
 
 ## Initial folio targets
 
