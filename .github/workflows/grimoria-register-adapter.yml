@@ -19,13 +19,23 @@ permissions:
 jobs:
   adapter-dry-run:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Configure Git for the repository object format
-        run: git config --global init.defaultObjectFormat sha256
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-      - uses: actions/setup-python@v5
+      - name: Fetch exact PR source snapshot through GitHub archive API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/grimoria-register-source.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --connect-timeout 15 --max-time 300 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$SOURCE_REPOSITORY/tarball/$SOURCE_SHA" \
+            --output "$archive"
+          tar -xzf "$archive" -C "$GITHUB_WORKSPACE" --strip-components=1
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: "3.12"
       - name: Install project and test dependencies
@@ -45,7 +55,7 @@ jobs:
       - name: Convert the actual register in dry-run mode
         run: python -m hv5.grimoria_register_adapter_cli --input data/grimoria/transmission_register.csv --output /tmp/grimoria-register-adapter-report.json --imported-at "2026-12-26T00:00:00Z"
       - name: Upload dry-run conversion report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: grimoria-register-adapter-dry-run
           path: /tmp/grimoria-register-adapter-report.json
