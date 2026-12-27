@@ -65,3 +65,15 @@ def test_folio_record_template_is_explicitly_empty_and_not_an_observation():
     assert template["contents"]["text_units"] == []
     assert template["contents"]["image_units"] == []
     assert any("not evidence of absence" in item for item in template["limitations"])
+
+
+def test_image_access_enquiries_are_recorded_without_authorizing_paid_work():
+    data = _load()
+    enquiries = data["access_investigation"]["enquiries"]
+    assert {item["institution"] for item in enquiries} == {
+        "British Library", "Trinity College Dublin"
+    }
+    assert all(item["status"] == "sent_awaiting_response" for item in enquiries)
+    assert all(item["paid_order_placed"] is False for item in enquiries)
+    assert all(item["paid_work_authorized"] is False for item in enquiries)
+    assert all(item["fees_incurred"] is False for item in enquiries)
