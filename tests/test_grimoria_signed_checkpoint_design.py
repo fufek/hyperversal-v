@@ -306,7 +306,8 @@ def compare_active_and_offline_witness(active, offline):
     return True
 
 
-def verify_key_transition(transition, old_key_id, old_verifier,
+def verify_key_transition(transition, expected_previous_witness,
+                          old_key_id, old_verifier, expected_next_key_id,
                           approval_key_id, approval_verifier):
     fields = {"payload", "old_key_signature", "approval_key_id",
               "independent_approval_signature"}
@@ -329,20 +330,28 @@ def verify_key_transition(transition, old_key_id, old_verifier,
         "session_id", "key_id", "activation_sequence"
     }:
         raise ValueError("invalid next epoch")
-    validate_witness({"session_id": previous["session_id"],
-                      "sequence": previous["final_sequence"],
-                      "record_hash": previous["final_record_hash"],
-                      "key_id": previous["key_id"]})
+    validate_witness(expected_previous_witness)
+    declared_previous = {
+        "session_id": previous["session_id"], "sequence": previous["final_sequence"],
+        "record_hash": previous["final_record_hash"], "key_id": previous["key_id"],
+    }
+    validate_witness(declared_previous)
+    if declared_previous != expected_previous_witness:
+        raise ValueError("previous epoch does not match independently trusted final witness")
     if not _is_lower_hex(following["session_id"], 32) or not _is_lower_hex(following["key_id"], 64):
         raise ValueError("invalid next epoch identity")
     if following["session_id"] == previous["session_id"]:
         raise ValueError("new epoch requires a new session id")
-    if following["activation_sequence"] != 1 or isinstance(following["activation_sequence"], bool):
+    if not isinstance(following["activation_sequence"], int) or isinstance(following["activation_sequence"], bool) or following["activation_sequence"] != 1:
         raise ValueError("invalid activation sequence")
     if previous["key_id"] != old_key_id or previous["key_id"] == following["key_id"]:
         raise ValueError("transition key linkage mismatch")
-    if transition["approval_key_id"] != approval_key_id:
+    if not _is_lower_hex(expected_next_key_id, 64) or following["key_id"] != expected_next_key_id:
+        raise ValueError("new key fingerprint does not match independently pinned key")
+    if not _is_lower_hex(approval_key_id, 64) or transition["approval_key_id"] != approval_key_id:
         raise ValueError("independent approval key mismatch")
+    if approval_key_id in {old_key_id, following["key_id"]}:
+        raise ValueError("approval authority must be distinct from both epoch keys")
     message = TRANSITION_DOMAIN + canonical(payload)
     try:
         old_sig = base64.b64decode(transition["old_key_signature"], validate=True)
