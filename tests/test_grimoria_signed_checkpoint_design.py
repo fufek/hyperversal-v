@@ -17,6 +17,7 @@ from pathlib import Path
 
 
 DOMAIN = b"GRIMORIA-SIGNED-CHECKPOINT-V1\0"
+TRANSITION_DOMAIN = b"GRIMORIA-KEY-EPOCH-TRANSITION-V1\0"
 KEY_A = hashlib.sha256(b"synthetic public key A").hexdigest()
 KEY_B = hashlib.sha256(b"synthetic public key B").hexdigest()
 
