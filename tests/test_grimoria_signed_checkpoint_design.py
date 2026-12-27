@@ -241,10 +241,27 @@ def authorize_candidate(previous_head, recomputed_prefix, candidate_head,
     return True
 
 
-def write_witness_atomic(path, witness, fail_at=None):
-    """Testable model of write/fsync/replace/fsync-dir/read-back ordering."""
+def write_witness_atomic(path, witness, current_witness=None, allow_initial=False, fail_at=None):
+    """Testable model; candidate must extend the currently trusted witness."""
     validate_witness(witness)
     path = Path(path)
+    if current_witness is None:
+        if not allow_initial:
+            raise ValueError("initial witness requires explicit trust ceremony")
+        if path.exists():
+            raise ValueError("existing witness requires an expected current witness")
+    else:
+        validate_witness(current_witness)
+        if not path.exists():
+            raise ValueError("active witness missing")
+        active = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=strict_json_loads_pairs)
+        validate_witness(active)
+        if active != current_witness:
+            raise ValueError("active witness differs from trusted current witness")
+        if witness["session_id"] != current_witness["session_id"] or witness["key_id"] != current_witness["key_id"]:
+            raise ValueError("witness identity cannot change within an epoch")
+        if witness["sequence"] != current_witness["sequence"] + 1:
+            raise ValueError("candidate witness must advance exactly one sequence")
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
     try:
@@ -539,9 +556,9 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
             path = Path(directory) / "witness.json"
             old = dict(self.witness, sequence=1, record_hash="1" * 64)
             new = dict(self.witness)
-            write_witness_atomic(path, old)
+            write_witness_atomic(path, old, allow_initial=True)
             with self.assertRaisesRegex(OSError, "before replace"):
-                write_witness_atomic(path, new, fail_at="before_replace")
+                write_witness_atomic(path, new, current_witness=old, fail_at="before_replace")
             self.assertEqual(json.loads(path.read_text()), old)
 
     def test_failure_after_replace_requires_recovery_and_new_file_is_visible(self):
