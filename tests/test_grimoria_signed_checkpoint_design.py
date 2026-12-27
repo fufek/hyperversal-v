@@ -29,15 +29,17 @@ def canonical(value):
     ).encode("utf-8")
 
 
+def strict_json_loads_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
 def strict_json_loads(raw):
-    def no_duplicates(pairs):
-        result = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError("duplicate JSON key")
-            result[key] = value
-        return result
-    return json.loads(raw, object_pairs_hook=no_duplicates)
+    return json.loads(raw, object_pairs_hook=strict_json_loads_pairs)
 
 
 class SyntheticSigner:
@@ -235,6 +237,7 @@ def authorize_candidate(previous_head, recomputed_prefix, candidate_head,
 
 def write_witness_atomic(path, witness, fail_at=None):
     """Testable model of write/fsync/replace/fsync-dir/read-back ordering."""
+    validate_witness(witness)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=str(path.parent))
@@ -255,7 +258,8 @@ def write_witness_atomic(path, witness, fail_at=None):
             os.close(directory_fd)
         if fail_at == "after_directory_fsync":
             raise OSError("injected after directory fsync")
-        stored = json.loads(path.read_text(encoding="utf-8"))
+        stored = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=strict_json_loads_pairs)
+        validate_witness(stored)
         if stored != witness:
             raise ValueError("witness read-back mismatch")
     finally:
@@ -267,6 +271,8 @@ def compare_active_and_offline_witness(active, offline):
     # Offline copy is a periodic lower-bound checkpoint, not a mirror.
     # Active may legitimately be newer; it may never be older or forked at
     # the same sequence. Both must identify the same session and key epoch.
+    validate_witness(active)
+    validate_witness(offline)
     for field in ("session_id", "key_id"):
         if active[field] != offline[field]:
             raise ValueError(f"witness {field} mismatch")
@@ -494,6 +500,14 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
             with self.subTest(error=error):
                 with self.assertRaisesRegex(ValueError, error):
                     verify_history([self.first, self.second], self.trusted, malformed)
+
+    def test_witness_write_rejects_malformed_candidate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "witness.json"
+            malformed = dict(self.witness, sequence=True)
+            with self.assertRaisesRegex(ValueError, "invalid witness sequence"):
+                write_witness_atomic(path, malformed)
+            self.assertFalse(path.exists())
 
     def test_atomic_witness_write_failure_before_replace_preserves_old_witness(self):
         with tempfile.TemporaryDirectory() as directory:
