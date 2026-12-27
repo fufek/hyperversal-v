@@ -111,8 +111,7 @@ class TextImageRelation:
             raise ValueError("refers_to requires explicit_textual_reference evidence")
         if self.relation_type == "illustrates":
             if self.evidence_basis not in {
-                "explicit_caption", "explicit_textual_reference",
-                "independent_content_correspondence",
+                "explicit_caption", "independent_content_correspondence",
             }:
                 raise ValueError("illustrates requires direct textual or reviewed content evidence")
             if (
@@ -152,8 +151,8 @@ class TextImageRelationRegistry:
         target = self.nodes.get(relation.target_node_id)
         if source is None or target is None:
             raise ValueError("both relation endpoints must exist")
-        if source.manuscript_id != target.manuscript_id:
-            raise ValueError("text-image relation endpoints must belong to the same manuscript")
+        if source.manuscript_id != target.manuscript_id and relation.relation_type != "shared_motif":
+            raise ValueError("only shared_motif may compare nodes across manuscripts")
         if relation.relation_type == "adjacent_to":
             if source.folio_locator != target.folio_locator:
                 raise ValueError("adjacent_to endpoints must be on the same folio")
