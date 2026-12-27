@@ -1,0 +1,53 @@
+import pathlib
+import tempfile
+import unittest
+from durable_witness import read, write
+from witness_recovery import advance, locked, recover
+
+class RecoveryTests(unittest.TestCase):
+    def fixtures(self):
+        old = dict(session_id="a"*32, sequence=1, record_hash="b"*64, key_id="c"*64)
+        new = dict(old, sequence=2, record_hash="d"*64)
+        return old, new, {1: old["record_hash"], 2: new["record_hash"]}
+
+    def test_lock_excludes_second_writer(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "w"
+            with locked(p):
+                with self.assertRaises(RuntimeError):
+                    with locked(p):
+                        pass
+
+    def test_restart_recovery_from_old_and_new(self):
+        for already_replaced in (False, True):
+            with self.subTest(already_replaced=already_replaced), tempfile.TemporaryDirectory() as d:
+                p = pathlib.Path(d) / "w"
+                old, new, remote = self.fixtures()
+                write(p, old, expected=None)
+                if already_replaced:
+                    advance(p, new, old)
+                self.assertEqual(recover(p, old, new, old, remote), new)
+                self.assertEqual(read(p), new)
+
+    def test_remote_mismatch_does_not_change_disk(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "w"
+            old, new, remote = self.fixtures()
+            write(p, old, expected=None)
+            remote[2] = "e"*64
+            with self.assertRaises(ValueError):
+                recover(p, old, new, old, remote)
+            self.assertEqual(read(p), old)
+
+    def test_unknown_active_state_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "w"
+            old, new, remote = self.fixtures()
+            other = dict(old, sequence=3, record_hash="e"*64)
+            write(p, other, expected=None)
+            with self.assertRaises(ValueError):
+                recover(p, old, new, old, remote)
+            self.assertEqual(read(p), other)
+
+if __name__ == "__main__":
+    unittest.main()
