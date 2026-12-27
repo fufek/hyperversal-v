@@ -21,6 +21,7 @@ EVIDENCE_BASES = {
     "insufficient_evidence",
     "ambiguous_layout",
     "ambiguous_reference",
+    "ambiguous_caption",
     "competing_interpretations",
 }
 
@@ -62,6 +63,7 @@ class TextImageRelation:
     motif_key: str | None = None
     uncertainty_note: str | None = None
     proposed_relation_type: str | None = None
+    unresolved_questions: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for field in (
@@ -87,6 +89,10 @@ class TextImageRelation:
             raise ValueError("limitations must be a tuple of non-empty strings")
         if self.motif_key is not None:
             _required(self.motif_key, "motif_key")
+        if not isinstance(self.unresolved_questions, tuple) or any(
+            not isinstance(item, str) or not item.strip() for item in self.unresolved_questions
+        ):
+            raise ValueError("unresolved_questions must be a tuple of non-empty strings")
         if self.uncertainty_note is not None:
             _required(self.uncertainty_note, "uncertainty_note")
         if self.proposed_relation_type is not None:
@@ -98,7 +104,7 @@ class TextImageRelation:
                 raise ValueError("uncertain relations require uncertainty_note")
             if self.evidence_basis not in {
                 "insufficient_evidence", "ambiguous_layout",
-                "ambiguous_reference", "competing_interpretations",
+                "ambiguous_reference", "ambiguous_caption", "competing_interpretations",
             }:
                 raise ValueError("uncertain relation requires an uncertainty evidence basis")
         else:
@@ -181,8 +187,9 @@ class TextImageRelationRegistry:
             "limitations": [
                 "Relations are curator-proposed records, not automatically detected facts.",
                 "adjacent_to records layout only and does not imply illustration or reference.",
-                "shared_motif records a human-coded motif comparison, not direct textual-image dependence.",
-                "illustrates requires explicit caption/reference evidence or human-reviewed content correspondence.",
+                "shared_motif records a human-coded motif comparison, not direct textual-image dependence or common-source proof.",
+                "unresolved_questions can preserve open provenance questions without discarding an observed relation.",
+                "illustrates requires explicit caption evidence or human-reviewed content correspondence.",
                 "uncertain preserves unresolved relations without forcing a classification.",
                 "No OCR, computer vision, semantic similarity, or historical transmission inference is performed.",
             ],
