@@ -1,0 +1,75 @@
+{
+  "schema": "grimoria.manuscript_folio_record.v1",
+  "record_id": "SLOANE-1171-FOLIO-RECORD-TEMPLATE",
+  "record_status": "template_not_observation",
+  "manuscript": {
+    "institution": "British Library",
+    "shelfmark": "Sloane MS 1171"
+  },
+  "folio": {
+    "number": null,
+    "side": null,
+    "display_label": "",
+    "identity_status": "not_verified"
+  },
+  "access": {
+    "image_status": "not_acquired",
+    "image_record_id": null,
+    "institution_source_url": null,
+    "manifest_url": null,
+    "canvas_id": null,
+    "image_file_sha256": null,
+    "image_dimensions_px": null,
+    "image_type": "unknown",
+    "colour_status": "unknown",
+    "rights_status": "unknown",
+    "acquired_at": null
+  },
+  "physical_observations": {
+    "support": "not_assessed",
+    "condition": "not_assessed",
+    "layout": "not_assessed",
+    "hands": [],
+    "inks": [],
+    "pigments": [],
+    "ruling_and_pricking": "not_assessed",
+    "quire_or_section_context": "not_assessed",
+    "notes": []
+  },
+  "contents": {
+    "status": "not_assessed",
+    "text_units": [],
+    "image_units": [],
+    "tables_or_diagrams": [],
+    "marginalia": [],
+    "blank_or_unwritten_areas": []
+  },
+  "transcription": {
+    "status": "not_started",
+    "protocol": "research/experiments/grimoria-sloane-1171-case-study/TRANSCRIPTION_PROTOCOL.md",
+    "pass_a_id": null,
+    "pass_b_id": null,
+    "diplomatic_text": null,
+    "normalized_text": null,
+    "editorial_comparison_id": null,
+    "adjudication_id": null
+  },
+  "observations": [],
+  "relations": [],
+  "uncertainty_register": [],
+  "review": {
+    "status": "not_reviewed",
+    "reviewer": null,
+    "reviewed_at": null
+  },
+  "provenance": {
+    "created_at": null,
+    "created_by": null,
+    "derived_from": [],
+    "correction_events": []
+  },
+  "limitations": [
+    "Template only. Empty arrays and not_assessed values are not evidence of absence.",
+    "Do not infer folio content from catalogue-level or secondary descriptions."
+  ]
+}
