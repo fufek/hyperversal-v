@@ -120,8 +120,9 @@ class AnnotationHistory:
         events = self._events()
         if not events or events[0]["event_type"] != SESSION_EVENT:
             raise ValueError("first-pass annotation session must be persisted first")
-        state = self.replay()
-        session = state["session"]
+        # Read the immutable root snapshot directly; replay intentionally exposes
+        # the reconstructed public view rather than its internal root envelope.
+        session = events[0]["payload"]["record"]["session"]
         annotations = session["annotations"]
         annotation_by_id = {item["annotation_id"]: item for item in annotations}
         considered_ids = data["considered_annotation_ids"]
