@@ -141,6 +141,93 @@ class AnnotationHistoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "independent"):
             self.history.append_adjudication(invalid)
 
+    def test_hash_chain_detects_deletion_from_middle_of_history(self):
+        self.history.append_session(self.session)
+        self.history.append_adjudication(event())
+        self.history.append_adjudication(event(
+            "ADJ-2", outcome="supports_one_or_more_original_readings",
+            selected=("ANN-A",), supersedes="ADJ-1",
+        ))
+        self.history.append_adjudication(event(
+            "ADJ-3", outcome="disagreement_remains_unresolved",
+            supersedes="ADJ-2", rationale="A subsequent review reopens the question.",
+        ))
+        with self.memory._connect() as db:
+            db.execute("DROP TRIGGER events_no_delete")
+            db.execute("DELETE FROM research_events WHERE event_id='ADJ-2'")
+        integrity = self.history.verify_integrity()
+        self.assertFalse(integrity["valid"])
+        problems = {item["problem"] for item in integrity["failures"]}
+        self.assertTrue(
+            {"previous_hash_mismatch", "supersession_link_mismatch"} & problems
+        )
+        with self.assertRaisesRegex(ValueError, "integrity"):
+            self.history.replay()
+
+    def test_hash_chain_detects_reordered_events(self):
+        self.history.append_session(self.session)
+        self.history.append_adjudication(event())
+        self.history.append_adjudication(event(
+            "ADJ-2", outcome="supports_one_or_more_original_readings",
+            selected=("ANN-A",), supersedes="ADJ-1",
+        ))
+        with self.memory._connect() as db:
+            db.execute("DROP TRIGGER events_no_update")
+            # Move ADJ-2 ahead of ADJ-1 in the ordering used by _events().
+            db.execute(
+                "UPDATE research_events SET created_at=? WHERE event_id='ADJ-2'",
+                ("0001-01-01T00:00:00+00:00",),
+            )
+        integrity = self.history.verify_integrity()
+        self.assertFalse(integrity["valid"])
+        problems = {item["problem"] for item in integrity["failures"]}
+        self.assertTrue(
+            {"unexpected_event_type", "previous_hash_mismatch",
+             "supersession_link_mismatch", "event_hash_mismatch"} & problems
+        )
+        with self.assertRaisesRegex(ValueError, "integrity"):
+            self.history.replay()
+
+    def test_replay_at_each_event_preserves_the_historical_decision(self):
+        self.history.append_session(self.session)
+        self.history.append_adjudication(event())
+        self.history.append_adjudication(event(
+            "ADJ-2", outcome="supports_one_or_more_original_readings",
+            selected=("ANN-A",), supersedes="ADJ-1",
+        ))
+        self.history.append_adjudication(event(
+            "ADJ-3", outcome="disagreement_remains_unresolved",
+            supersedes="ADJ-2", rationale="A later review restores uncertainty.",
+        ))
+        root = self.history.replay(
+            as_of_event_id="ANNOTATION-SESSION:SESSION-DURABLE-01"
+        )
+        first = self.history.replay(as_of_event_id="ADJ-1")
+        second = self.history.replay(as_of_event_id="ADJ-2")
+        third = self.history.replay(as_of_event_id="ADJ-3")
+        self.assertIsNone(root["current_adjudication"])
+        self.assertEqual(first["current_adjudication"]["event_id"], "ADJ-1")
+        self.assertEqual(
+            first["current_adjudication"]["outcome"],
+            "disagreement_remains_unresolved",
+        )
+        self.assertEqual(second["current_adjudication"]["event_id"], "ADJ-2")
+        self.assertEqual(
+            second["current_adjudication"]["outcome"],
+            "supports_one_or_more_original_readings",
+        )
+        self.assertEqual(third["current_adjudication"]["event_id"], "ADJ-3")
+        self.assertEqual(
+            third["current_adjudication"]["outcome"],
+            "disagreement_remains_unresolved",
+        )
+        self.assertEqual(
+            [item["event_id"] for item in third["adjudication_events"]],
+            ["ADJ-1", "ADJ-2", "ADJ-3"],
+        )
+        self.assertEqual(len(third["original_annotations"]), 2)
+        self.assertFalse(third["original_annotations_mutated"])
+
     def test_hash_chain_detects_payload_tampering(self):
         self.history.append_session(self.session)
         self.history.append_adjudication(event())
