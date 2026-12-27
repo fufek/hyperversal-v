@@ -3,6 +3,9 @@ import pytest
 from hv5.grimoria_annotation_sessions import (
     IndependentAnnotation,
     IndependentAnnotationSession,
+    AdjudicationEvent,
+    AdjudicationLedger,
+    FieldAdjudication,
 )
 
 
@@ -189,3 +192,162 @@ def test_fixture_file_declares_two_conflicting_synthetic_first_pass_readings():
     assert first["reference_target_node_id"] != second["reference_target_node_id"]
     assert fixture["expected_outcome"]["consensus"] is None
     assert fixture["expected_outcome"]["resolution_status"] == "unresolved"
+
+
+def disputed_session():
+    session = IndependentAnnotationSession(
+        "SESSION-SYNTHETIC-01",
+        "FIXTURE-PAGE-01",
+        "synthetic_test_material_not_manuscript_evidence",
+    )
+    session.add_annotation(annotation("RESEARCHER-A"))
+    session.add_annotation(annotation(
+        "RESEARCHER-B",
+        caption_interpretation="Caption scope remains unclear.",
+        caption_target_node_id=None,
+        reference_interpretation="The phrase may point to either diagram.",
+        reference_target_node_id=None,
+        proposed_relation_type="uncertain",
+        evidence_basis="ambiguous_reference",
+        uncertainty_note="Two possible image referents remain.",
+        evidence_ids=("FIXTURE-CAPTION-01", "FIXTURE-TEXT-01", "FIXTURE-LAYOUT-01"),
+    ))
+    return session
+
+
+def adjudication_event(**overrides):
+    values = dict(
+        event_id="ADJ-001",
+        session_id="SESSION-SYNTHETIC-01",
+        material_id="FIXTURE-PAGE-01",
+        adjudicator_id="REVIEWER-C",
+        considered_annotation_ids=("ANN-RESEARCHER-A", "ANN-RESEARCHER-B"),
+        evidence_ids=("FIXTURE-CAPTION-01", "FIXTURE-TEXT-01", "FIXTURE-LAYOUT-01"),
+        outcome="disagreement_remains_unresolved",
+        selected_annotation_ids=(),
+        field_decisions=(),
+        rationale="The supplied synthetic evidence does not establish caption scope or a unique referent.",
+        limitations=("Synthetic fixture only.",),
+    )
+    values.update(overrides)
+    return AdjudicationEvent(**values)
+
+
+def test_adjudication_appends_reasoned_unresolved_decision_without_mutating_annotations():
+    session = disputed_session()
+    before = session.export()["annotations"]
+    ledger = AdjudicationLedger(session)
+    ledger.append(adjudication_event())
+
+    exported = ledger.export()
+    assert exported["original_annotations"] == before
+    assert exported["original_annotations_mutated"] is False
+    assert exported["append_only"] is True
+    assert exported["latest_adjudication_event_id"] == "ADJ-001"
+    assert exported["adjudication_events"][0]["outcome"] == "disagreement_remains_unresolved"
+    assert exported["adjudication_events"][0]["rationale"].startswith("The supplied")
+    assert len(session.export()["annotations"]) == 2
+
+
+def test_adjudication_can_support_one_original_reading_but_keeps_both():
+    session = disputed_session()
+    ledger = AdjudicationLedger(session)
+    ledger.append(adjudication_event(
+        outcome="supports_one_or_more_original_readings",
+        selected_annotation_ids=("ANN-RESEARCHER-A",),
+        rationale="The explicit caption anchor is judged to identify IMG-01 in this synthetic exercise.",
+    ))
+    exported = ledger.export()
+    assert len(exported["original_annotations"]) == 2
+    assert exported["adjudication_events"][0]["selected_annotation_ids"] == [
+        "ANN-RESEARCHER-A"
+    ]
+
+
+def test_partial_adjudication_resolves_only_named_fields():
+    session = disputed_session()
+    ledger = AdjudicationLedger(session)
+    decision = FieldAdjudication(
+        field="caption_target_node_id",
+        outcome="remains_unresolved",
+        selected_value=None,
+        rationale="Caption placement does not determine its scope.",
+        evidence_ids=("FIXTURE-CAPTION-01", "FIXTURE-LAYOUT-01"),
+    )
+    ledger.append(adjudication_event(
+        outcome="partial_field_resolution",
+        field_decisions=(decision,),
+        rationale="Only the caption target remains open; other disputed fields require separate review.",
+    ))
+    result = ledger.export()["adjudication_events"][0]
+    assert result["field_decisions"][0]["field"] == "caption_target_node_id"
+    assert result["field_decisions"][0]["outcome"] == "remains_unresolved"
+
+
+def test_adjudication_rejects_unknown_annotations_and_unregistered_evidence():
+    session = disputed_session()
+    ledger = AdjudicationLedger(session)
+    with pytest.raises(ValueError, match="unknown annotation"):
+        ledger.append(adjudication_event(
+            considered_annotation_ids=("ANN-RESEARCHER-A", "ANN-MISSING")
+        ))
+    with pytest.raises(ValueError, match="evidence not present"):
+        ledger.append(adjudication_event(evidence_ids=("UNSEEN-EVIDENCE",)))
+
+
+def test_adjudication_requires_two_annotations_and_selected_ids_must_be_considered():
+    session = disputed_session()
+    ledger = AdjudicationLedger(session)
+    with pytest.raises(ValueError, match="at least two"):
+        ledger.append(adjudication_event(
+            considered_annotation_ids=("ANN-RESEARCHER-A",)
+        ))
+    with pytest.raises(ValueError, match="among those considered"):
+        ledger.append(adjudication_event(
+            outcome="supports_one_or_more_original_readings",
+            selected_annotation_ids=("ANN-OTHER",),
+        ))
+
+
+def test_adjudication_events_are_append_only_and_corrections_supersede_latest():
+    session = disputed_session()
+    ledger = AdjudicationLedger(session)
+    ledger.append(adjudication_event())
+    corrected = adjudication_event(
+        event_id="ADJ-002",
+        outcome="supports_one_or_more_original_readings",
+        selected_annotation_ids=("ANN-RESEARCHER-A",),
+        rationale="A later review considered an additional close inspection of the synthetic caption.",
+        supersedes_event_id="ADJ-001",
+    )
+    ledger.append(corrected)
+    exported = ledger.export()
+    assert [item["event_id"] for item in exported["adjudication_events"]] == [
+        "ADJ-001", "ADJ-002"
+    ]
+    assert exported["latest_adjudication_event_id"] == "ADJ-002"
+    assert exported["adjudication_events"][0]["outcome"] == "disagreement_remains_unresolved"
+
+
+def test_adjudication_cannot_supersede_non_latest_or_duplicate_event():
+    session = disputed_session()
+    ledger = AdjudicationLedger(session)
+    ledger.append(adjudication_event())
+    ledger.append(adjudication_event(
+        event_id="ADJ-002", supersedes_event_id="ADJ-001"
+    ))
+    with pytest.raises(ValueError, match="latest event"):
+        ledger.append(adjudication_event(
+            event_id="ADJ-003", supersedes_event_id="ADJ-001"
+        ))
+    with pytest.raises(ValueError, match="duplicate adjudication"):
+        ledger.append(adjudication_event(
+            event_id="ADJ-002", supersedes_event_id="ADJ-002"
+        ))
+
+
+def test_adjudicator_must_be_distinct_from_first_pass_annotators():
+    session = disputed_session()
+    ledger = AdjudicationLedger(session)
+    with pytest.raises(ValueError, match="independent reviewer"):
+        ledger.append(adjudication_event(adjudicator_id="RESEARCHER-A"))
