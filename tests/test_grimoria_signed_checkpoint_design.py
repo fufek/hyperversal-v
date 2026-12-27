@@ -609,7 +609,7 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fork"):
             compare_active_and_offline_witness(active, offline)
 
-    def test_key_epoch_transition_requires_two_distinct_authorizations(self):
+    def _make_transition_fixture(self):
         payload = {
             "protocol": "grimoria.key-epoch-transition.v1",
             "previous_epoch": {"session_id": self.witness["session_id"], "key_id": KEY_A,
@@ -627,12 +627,49 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
             "approval_key_id": approval_id,
             "independent_approval_signature": base64.b64encode(approval.sign(message)).decode("ascii"),
         }
+        return payload, transition, approval, approval_id
+
+    def test_key_epoch_transition_requires_two_distinct_authorizations(self):
+        _, transition, approval, approval_id = self._make_transition_fixture()
         self.assertEqual(verify_key_transition(
-            transition, KEY_A, self.signer, approval_id, approval
+            transition, self.witness, KEY_A, self.signer, KEY_B,
+            approval_id, approval
         )["key_id"], KEY_B)
         transition["independent_approval_signature"] = base64.b64encode(b"wrong").decode("ascii")
         with self.assertRaisesRegex(ValueError, "independent approval"):
-            verify_key_transition(transition, KEY_A, self.signer, approval_id, approval)
+            verify_key_transition(transition, self.witness, KEY_A, self.signer,
+                                  KEY_B, approval_id, approval)
+
+    def test_transition_rejects_untrusted_previous_head(self):
+        _, transition, approval, approval_id = self._make_transition_fixture()
+        wrong_previous = dict(self.witness, record_hash="e" * 64)
+        with self.assertRaisesRegex(ValueError, "independently trusted final witness"):
+            verify_key_transition(transition, wrong_previous, KEY_A, self.signer,
+                                  KEY_B, approval_id, approval)
+
+    def test_transition_rejects_same_approval_and_old_key(self):
+        _, transition, approval, _ = self._make_transition_fixture()
+        transition["approval_key_id"] = KEY_A
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            verify_key_transition(transition, self.witness, KEY_A, self.signer,
+                                  KEY_B, KEY_A, self.signer)
+
+    def test_transition_rejects_wrong_new_key_fingerprint(self):
+        _, transition, approval, approval_id = self._make_transition_fixture()
+        with self.assertRaisesRegex(ValueError, "new key fingerprint"):
+            verify_key_transition(transition, self.witness, KEY_A, self.signer,
+                                  KEY_A, approval_id, approval)
+
+    def test_transition_rejects_boolean_activation_sequence(self):
+        payload, transition, approval, approval_id = self._make_transition_fixture()
+        transition["payload"]["next_epoch"]["activation_sequence"] = True
+        message = TRANSITION_DOMAIN + canonical(payload)
+        transition["old_key_signature"] = base64.b64encode(self.signer.sign(message)).decode("ascii")
+        transition["independent_approval_signature"] = base64.b64encode(approval.sign(message)).decode("ascii")
+        with self.assertRaisesRegex(ValueError, "activation sequence"):
+            verify_key_transition(transition, self.witness, KEY_A, self.signer,
+                                  KEY_B, approval_id, approval)
+
 
 
 if __name__ == "__main__":
