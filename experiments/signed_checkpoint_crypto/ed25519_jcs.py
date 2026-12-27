@@ -1,6 +1,7 @@
 """Isolated Ed25519/JCS primitives. Requires cryptography and rfc8785."""
 import base64
 import hashlib
+import json
 import re
 from datetime import datetime
 
@@ -76,3 +77,23 @@ def verify(envelope, trusted_public_bytes):
         raise ValueError("invalid signature encoding")
     Ed25519PublicKey.from_public_bytes(raw).verify(sig, signing_bytes(payload))
     return hashlib.sha256(rfc8785.dumps(envelope)).hexdigest()
+
+def parse_envelope(raw):
+    """Strictly decode untrusted UTF-8 JSON before verification."""
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError("duplicate JSON member")
+            result[key] = value
+        return result
+    def reject_constant(value):
+        raise ValueError("invalid JSON constant")
+    if not isinstance(raw, bytes):
+        raise TypeError("expected UTF-8 bytes")
+    envelope = json.loads(raw.decode("utf-8"), object_pairs_hook=pairs,
+                          parse_constant=reject_constant)
+    if not isinstance(envelope, dict) or set(envelope) != {"payload", "signature"}:
+        raise ValueError("invalid envelope fields")
+    validate_payload(envelope["payload"])
+    return envelope
