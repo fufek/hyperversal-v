@@ -305,3 +305,13 @@ A separate working protocol now defines how future folio images will be authenti
 - Regression checks: [test_grimoria_sloane_case_seed.py](../../../tests/test_grimoria_sloane_case_seed.py)
 
 The template is explicitly marked as a template, not an observation. Unknown fields remain unknown; empty arrays do not mean that a folio is blank or lacks content. The transcription protocol requires separate diplomatic transcription, independent second pass, editorial comparison and append-only adjudication. It also prohibits assigning a B1/B2 subtype to the Sloane folios without evidence from the apparatus and manuscript readings.
+
+
+### Enquiries sent — 2026-12-27
+
+Two no-cost institutional enquiries have now been sent:
+
+- **British Library**, to customer@bl.uk, for Sloane MS 1171 f. 6r and f. 14v. The message asks whether existing photographs/surrogates are held and requests access conditions; an indicative quotation is requested only if no suitable existing surrogate is available.
+- **Trinity College Dublin**, to rescoll@tcd.ie with Digital.Collections@tcd.ie copied, for MS 389 ff. 101r–103v. The message asks about digitisation/surrogates, non-commercial access and the catalogue/finding aid.
+
+Both enquiries are awaiting institutional replies. Neither is an image order; no paid work was authorised and no fees were incurred. The structured case seed records the enquiry status without storing private mailbox identifiers.
