@@ -39,7 +39,12 @@ def strict_json_loads_pairs(pairs):
 
 
 def strict_json_loads(raw):
-    return json.loads(raw, object_pairs_hook=strict_json_loads_pairs)
+    def reject_constant(value):
+        raise ValueError(f"invalid JSON numeric constant: {value}")
+    return json.loads(
+        raw, object_pairs_hook=strict_json_loads_pairs,
+        parse_constant=reject_constant,
+    )
 
 
 class SyntheticSigner:
@@ -492,6 +497,19 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
     def test_duplicate_json_members_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
             strict_json_loads('{"payload": {}, "payload": {}, "signature": "x"}')
+
+    def test_non_json_numeric_constants_are_rejected(self):
+        for raw in ('{"n": NaN}', '{"n": Infinity}', '{"n": -Infinity}'):
+            with self.subTest(raw=raw):
+                with self.assertRaisesRegex(ValueError, "invalid JSON numeric constant"):
+                    strict_json_loads(raw)
+
+    def test_non_ascii_timestamp_digits_are_rejected(self):
+        changed = deepcopy(self.first["payload"])
+        changed["created_at_claim"] = "２０２６-12-27T00:00:00Z"
+        record = seal(changed, KEY_A, self.signer)
+        with self.assertRaisesRegex(ValueError, "RFC3339 UTC"):
+            verify_history([record], self.trusted)
 
     def test_witness_schema_and_types_are_strict(self):
         cases = [
