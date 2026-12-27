@@ -1,0 +1,98 @@
+{
+  "schema": "grimoria.catalogue_cross_reference.v1",
+  "record_id": "harley_2407__sloane_1171_catalogue_lead",
+  "status": "institutional_catalogue_lead_image_verification_pending",
+  "assessment": "promising_unverified",
+  "sources": [
+    {
+      "source_id": "bl_catalogue_harley_2407",
+      "source_type": "institutional_catalogue",
+      "uri": "https://searcharchives.bl.uk/catalog/040-002048238",
+      "record_id": "040-002048238",
+      "consulted_on": "2026-12-27",
+      "locator": "Scope & Content, catalogue lines 129-130",
+      "claims": [
+        "Many alchemical diagrams in Harley MS 2407 are copied in Sloane MS 1171.",
+        "Harley MS 2407 f.16v corresponds to Sloane MS 1171 f.120r.",
+        "Harley MS 2407 f.57v corresponds to Sloane MS 1171 f.122r."
+      ],
+      "status": "catalogue_attestation_not_independently_verified"
+    },
+    {
+      "source_id": "bl_catalogue_sloane_hierarchy",
+      "source_type": "institutional_catalogue_hierarchy",
+      "uri": "https://searcharchives.bl.uk/catalog/032-002112337",
+      "record_id": "032-002112337",
+      "child_record_id": "040-002113521",
+      "consulted_on": "2026-12-27",
+      "locator": "Hierarchy entry for Sloane MS 1171",
+      "claims": [
+        "Sloane MS 1171 is described as a 16th-century paper codex of 122 folios.",
+        "The catalogue describes it as an illustrated collection on the Philosopher's Stone in Latin and English.",
+        "The catalogue says its hand is the same as the preceding Sloane MS 1170."
+      ],
+      "status": "catalogue_attestation_not_independently_verified"
+    }
+  ],
+  "witnesses": [
+    {
+      "witness_id": "harley_2407_f16v",
+      "shelfmark": "Harley MS 2407",
+      "folio": "16v",
+      "image_status": "existing_project_image_recorded_elsewhere",
+      "direct_comparison_in_this_record": false
+    },
+    {
+      "witness_id": "harley_2407_f57v",
+      "shelfmark": "Harley MS 2407",
+      "folio": "57v",
+      "image_status": "not_retrieved_for_this_record",
+      "direct_comparison_in_this_record": false
+    },
+    {
+      "witness_id": "sloane_1171_f120r",
+      "shelfmark": "Sloane MS 1171",
+      "folio": "120r",
+      "image_status": "not_retrieved_or_authenticated",
+      "direct_comparison_in_this_record": false
+    },
+    {
+      "witness_id": "sloane_1171_f122r",
+      "shelfmark": "Sloane MS 1171",
+      "folio": "122r",
+      "image_status": "not_retrieved_or_authenticated",
+      "direct_comparison_in_this_record": false
+    }
+  ],
+  "catalogue_relations": [
+    {
+      "relation_id": "CAT-HAR-SLO-001",
+      "from": "harley_2407_f16v",
+      "to": "sloane_1171_f120r",
+      "relation": "copied_in_as_stated_by_catalogue",
+      "evidence_source_id": "bl_catalogue_harley_2407",
+      "status": "catalogue_claim_pending_image_verification"
+    },
+    {
+      "relation_id": "CAT-HAR-SLO-002",
+      "from": "harley_2407_f57v",
+      "to": "sloane_1171_f122r",
+      "relation": "copied_in_as_stated_by_catalogue",
+      "evidence_source_id": "bl_catalogue_harley_2407",
+      "status": "catalogue_claim_pending_image_verification"
+    }
+  ],
+  "limitations": [
+    "Catalogue wording is not an independent Grimoria observation.",
+    "No Sloane MS 1171 target image has been retrieved or inspected.",
+    "No one-to-one mappings beyond the two explicit catalogue pairs are inferred.",
+    "Copying direction and dependence on an intermediary remain untested.",
+    "No research-problem candidate is generated from this record."
+  ],
+  "next_steps": [
+    "Locate institutional images or IIIF resources for Sloane MS 1171 ff.120r and 122r.",
+    "Authenticate each image and preserve its provenance and SHA-256 digest.",
+    "Inspect each Sloane folio independently before comparative analysis.",
+    "Review the catalogue relation and alternative transmission hypotheses before generating any problem candidate."
+  ]
+}
