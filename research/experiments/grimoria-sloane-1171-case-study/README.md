@@ -165,3 +165,18 @@ This creates a concrete source-tracing task:
 
 The source lead is recorded as `SCH-TIM-1171-TCD389-SOURCE-LEAD` in the structured case seed. The indexed mirror is only a discovery aid; the official Brill edition remains the preferred scholarly source.
 
+
+
+### Exact folio locators from the critical edition
+
+A further search of the official Brill open-access critical edition has now yielded a concrete, folio-level result:
+
+- Timmermann's witness list for **“Verses upon the Elixir”, Version B** lists **BL Sloane MS 1171 f. 6r** and **f. 14v** as witnesses.
+- The same Version B list identifies **TCD MS 389, ff. 101r–103v**, as a Version B1 witness.
+- These are scholarly witness identifications, not direct observations of the manuscript images. The two Sloane folios may preserve separate excerpts, variants or sections; we must not assume they form one continuous copy.
+- A parallel-witness listing does not by itself prove that TCD MS 389 was the direct exemplar for either Sloane folio. Timmermann's wider discussion of source use makes that a worthwhile question, but the exact relationship must be tested through the stemma, apparatus and direct collation.
+
+This is the first concrete internal map for Sloane 1171: **f. 6r and f. 14v are now priority textual targets**, alongside the previously identified image leads at f. 4r, f. 120r and f. 122r.
+
+Source: Anke Timmermann, *Verse and Transmutation*, “Verses upon the Elixir”, Version B witness list, pp. 217–218, official Brill open-access chapter: https://brill.com/display/book/9789004254831/B9789004254831_011.pdf#page=3.
+
