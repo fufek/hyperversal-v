@@ -158,13 +158,12 @@ class TextImageRelationRegistry:
                 raise ValueError("adjacent_to endpoints must be on the same folio")
             if {source.node_type, target.node_type} != {"text_unit", "image_region"}:
                 raise ValueError("adjacent_to requires one text_unit and one image_region")
-        elif relation.relation_type in {"illustrates", "refers_to", "shared_motif"}:
+        elif relation.relation_type == "refers_to":
+            if source.node_type != "text_unit" or target.node_type != "image_region":
+                raise ValueError("refers_to direction must be text_unit -> image_region")
+        elif relation.relation_type in {"illustrates", "shared_motif"}:
             if source.node_type != "image_region" or target.node_type != "text_unit":
-                if relation.relation_type == "refers_to":
-                    if source.node_type != "text_unit" or target.node_type != "image_region":
-                        raise ValueError("refers_to direction must be text_unit -> image_region")
-                else:
-                    raise ValueError(f"{relation.relation_type} direction must be image_region -> text_unit")
+                raise ValueError(f"{relation.relation_type} direction must be image_region -> text_unit")
         elif relation.relation_type == "uncertain":
             if source.node_type == target.node_type:
                 raise ValueError("uncertain text-image relation requires one node of each type")
