@@ -153,7 +153,14 @@ class AnnotationHistoryTests(unittest.TestCase):
             supersedes="ADJ-2", rationale="A subsequent review reopens the question.",
         ))
         with self.memory._connect() as db:
+            # Simulate a privileged file-level edit: bypass both the
+            # append-only trigger and SQLite's foreign-key enforcement.
+            # The latter is normally ON for every ResearchMemory connection.
             db.execute("DROP TRIGGER events_no_delete")
+            db.execute("PRAGMA foreign_keys = OFF")
+            self.assertEqual(
+                db.execute("PRAGMA foreign_keys").fetchone()[0], 0
+            )
             db.execute("DELETE FROM research_events WHERE event_id='ADJ-2'")
         integrity = self.history.verify_integrity()
         self.assertFalse(integrity["valid"])
