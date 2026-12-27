@@ -167,3 +167,25 @@ def test_session_does_not_mutate_or_replace_an_existing_annotation():
     stored = {item["annotator_id"]: item for item in exported["annotations"]}
     assert stored["A"]["proposed_relation_type"] == "illustrates"
     assert stored["B"]["proposed_relation_type"] == "uncertain"
+
+
+def test_fixture_file_declares_two_conflicting_synthetic_first_pass_readings():
+    import json
+    from pathlib import Path
+
+    fixture_path = (
+        Path(__file__).parents[1]
+        / "data"
+        / "grimoria"
+        / "benchmarks"
+        / "independent_annotation_disagreement_fixture.json"
+    )
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["fixture_status"] == "synthetic_test_material_not_manuscript_evidence"
+    assert len(fixture["independent_annotations"]) == 2
+    first, second = fixture["independent_annotations"]
+    assert first["annotator_id"] != second["annotator_id"]
+    assert first["caption_target_node_id"] != second["caption_target_node_id"]
+    assert first["reference_target_node_id"] != second["reference_target_node_id"]
+    assert fixture["expected_outcome"]["consensus"] is None
+    assert fixture["expected_outcome"]["resolution_status"] == "unresolved"
