@@ -150,6 +150,15 @@ class AnnotationHistoryTests(unittest.TestCase):
             ).fetchone()
             payload = json.loads(row["payload_json"])
             payload["record"]["event"]["rationale"] = "Tampered."
+            # Ordinary writes are blocked by the append-only trigger.
+            with self.assertRaisesRegex(Exception, "append-only"):
+                db.execute(
+                    "UPDATE research_events SET payload_json=? WHERE event_id='ADJ-1'",
+                    (json.dumps(payload),),
+                )
+            # Simulate privileged database-level tampering to exercise the
+            # independent hash-chain detection layer.
+            db.execute("DROP TRIGGER events_no_update")
             db.execute(
                 "UPDATE research_events SET payload_json=? WHERE event_id='ADJ-1'",
                 (json.dumps(payload),),
