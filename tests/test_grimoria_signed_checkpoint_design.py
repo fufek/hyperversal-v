@@ -312,16 +312,22 @@ def verify_key_transition(transition, old_key_id, old_verifier,
                       "key_id": previous["key_id"]})
     if not _is_lower_hex(following["session_id"], 32) or not _is_lower_hex(following["key_id"], 64):
         raise ValueError("invalid next epoch identity")
+    if following["session_id"] == previous["session_id"]:
+        raise ValueError("new epoch requires a new session id")
     if following["activation_sequence"] != 1 or isinstance(following["activation_sequence"], bool):
         raise ValueError("invalid activation sequence")
     if previous["key_id"] != old_key_id or previous["key_id"] == following["key_id"]:
         raise ValueError("transition key linkage mismatch")
     if transition["approval_key_id"] != approval_key_id:
         raise ValueError("independent approval key mismatch")
-    message = DOMAIN + canonical(payload)
+    message = TRANSITION_DOMAIN + canonical(payload)
     try:
         old_sig = base64.b64decode(transition["old_key_signature"], validate=True)
         approval_sig = base64.b64decode(transition["independent_approval_signature"], validate=True)
+        if base64.b64encode(old_sig).decode("ascii") != transition["old_key_signature"]:
+            raise ValueError("non-canonical old signature")
+        if base64.b64encode(approval_sig).decode("ascii") != transition["independent_approval_signature"]:
+            raise ValueError("non-canonical approval signature")
     except Exception as exc:
         raise ValueError("invalid transition signature encoding") from exc
     if not old_verifier.verify(message, old_sig):
@@ -567,7 +573,7 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
                            "key_id": KEY_B, "activation_sequence": 1},
             "created_at_claim": "2026-12-27T00:00:00Z",
         }
-        message = DOMAIN + canonical(payload)
+        message = TRANSITION_DOMAIN + canonical(payload)
         approval = SyntheticSigner(b"independent approval authority")
         approval_id = hashlib.sha256(b"approval public key").hexdigest()
         transition = {
