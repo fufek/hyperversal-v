@@ -1,0 +1,174 @@
+{
+  "schema": "grimoria.manuscript_case_seed.v1",
+  "record_id": "SLOANE-1171-CASE-SEED",
+  "case_id": "sloane_ms_1171",
+  "title": "Sloane MS 1171 — workshop of knowledge on the Philosopher's Stone",
+  "status": "research_scaffold_not_contents_inventory",
+  "created": "2026-12-27",
+  "scope": {
+    "shelfmark": "British Library, Sloane MS 1171",
+    "folio_count_catalogued": 122,
+    "date_range_catalogued": "16th century",
+    "support_catalogued": "paper",
+    "format_catalogued": "12mo",
+    "catalogue_description": "Collectanea de lapide philosophorum, Latine et Anglice, figuris illustrata",
+    "languages_catalogued": ["Latin", "English"],
+    "contents_inventory_status": "not_reconstructed"
+  },
+  "evidence_policy": {
+    "catalogue_attestations_are_not_direct_observations": true,
+    "secondary_scholarship_is_not_folio_level_observation": true,
+    "third_party_image_metadata_is_unverified": true,
+    "unknown_folio_content_must_not_be_inferred": true,
+    "no_research_problem_generation_before_inventory_and_relation_review": true
+  },
+  "catalogue_attestations": [
+    {
+      "id": "CAT-SLO-1171-001",
+      "source_id": "SRC-BL-SLOANE-HIER",
+      "claim": "Sloane MS 1171 is a sixteenth-century paper codex in 12mo format with 122 folios and illustrated collections on the Philosopher's Stone in Latin and English.",
+      "status": "catalogue_attestation",
+      "directly_verified_by_grimoria": false
+    },
+    {
+      "id": "CAT-SLO-1171-002",
+      "source_id": "SRC-BL-SLOANE-HIER",
+      "claim": "The catalogue describes Sloane MS 1171 as written in the same hand as the preceding Sloane MS 1170.",
+      "status": "catalogue_attestation",
+      "directly_verified_by_grimoria": false
+    },
+    {
+      "id": "CAT-SLO-1170-001",
+      "source_id": "SRC-BL-SLOANE-1170-1181",
+      "claim": "The catalogue describes Sloane MS 1170 as written in the same hand as Sloane MS 1098 and says it was bound with Sloane MSS 1180 and 1182.",
+      "status": "catalogue_attestation",
+      "directly_verified_by_grimoria": false
+    },
+    {
+      "id": "CAT-SLO-1181-001",
+      "source_id": "SRC-BL-SLOANE-1170-1181",
+      "claim": "The catalogue describes Sloane MS 1181 as written in the same hand as Sloane MSS 1098 and 1170; it lists Collectanea de argento vivo on ff. 2–5 and memoranda for alchemical preparations and processes in English and Latin on ff. 6–38.",
+      "status": "catalogue_attestation",
+      "directly_verified_by_grimoria": false
+    }
+  ],
+  "scholarly_leads": [
+    {
+      "id": "SCH-TIM-1171-VERSE-WITNESS",
+      "source_id": "SRC-TIMMERMANN-2013",
+      "claim": "Timmermann includes Sloane MS 1171 among witnesses to the alchemical verse corpus around the Verses upon the Elixir.",
+      "status": "scholarly_secondary_interpretation",
+      "scope": "corpus-level; not a complete contents list for Sloane MS 1171",
+      "folio_locators": [],
+      "direct_collation_by_grimoria": false
+    },
+    {
+      "id": "SCH-TIM-SLOANE-CORPUS-TEXTS",
+      "source_id": "SRC-TIMMERMANN-2013",
+      "claim": "Timmermann discusses recurring corpus texts and editorial labels including Alumen, Exposition, On the ground, Richard Carpenter's Work, Short Work, Verses upon the Elixir, and Wind and Water, with Latin annotations and English explanatory material across a group of Sloane witnesses.",
+      "status": "scholarly_secondary_interpretation",
+      "scope": "multi-manuscript corpus; not established that every item occurs in Sloane MS 1171",
+      "folio_locators": [],
+      "direct_collation_by_grimoria": false
+    },
+    {
+      "id": "SCH-BEN-1171-F4R-TRINITY",
+      "source_id": "SRC-BENTICK-2017",
+      "claim": "A secondary illustration caption identifies a Trinity representation on Sloane MS 1171 f. 4r.",
+      "status": "secondary_image_caption",
+      "folio_locator": "f. 4r",
+      "institutional_image_verified": false,
+      "direct_visual_observation": false
+    }
+  ],
+  "external_catalogue_relations": [
+    {
+      "id": "CAT-HAR-SLO-120R",
+      "source_id": "SRC-BL-HARLEY-2407",
+      "claim": "British Library catalogue states Harley MS 2407 f. 16v corresponds to Sloane MS 1171 f. 120r.",
+      "status": "catalogue_attestation",
+      "independent_image_comparison": false
+    },
+    {
+      "id": "CAT-HAR-SLO-122R",
+      "source_id": "SRC-BL-HARLEY-2407",
+      "claim": "British Library catalogue states Harley MS 2407 f. 57v corresponds to Sloane MS 1171 f. 122r.",
+      "status": "catalogue_attestation",
+      "independent_image_comparison": false
+    }
+  ],
+  "folio_leads": [
+    {
+      "folio": "f. 4r",
+      "lead_id": "SCH-BEN-1171-F4R-TRINITY",
+      "status": "secondary_caption_unverified"
+    },
+    {
+      "folio": "f. 120r",
+      "lead_id": "CAT-HAR-SLO-120R",
+      "status": "catalogue_correspondence_image_unverified"
+    },
+    {
+      "folio": "f. 120v",
+      "lead_id": "IMG-LEAD-SLO-1171-120V",
+      "status": "third_party_metadata_unverified"
+    },
+    {
+      "folio": "f. 122r",
+      "lead_id": "CAT-HAR-SLO-122R",
+      "status": "catalogue_correspondence_image_unverified"
+    },
+    {
+      "folio": "f. 122 (side unspecified)",
+      "lead_id": "IMG-LEAD-SLO-1171-122",
+      "status": "third_party_metadata_unverified"
+    },
+    {
+      "folio": "f. 122v",
+      "lead_id": "IMG-LEAD-SLO-1171-122V",
+      "status": "third_party_metadata_unverified"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "SRC-BL-SLOANE-HIER",
+      "url": "https://searcharchives.bl.uk/catalog/032-002112337",
+      "type": "institutional_catalogue_hierarchy"
+    },
+    {
+      "source_id": "SRC-BL-HARLEY-2407",
+      "url": "https://searcharchives.bl.uk/catalog/040-002048238",
+      "type": "institutional_catalogue"
+    },
+    {
+      "source_id": "SRC-BL-SLOANE-1170-1181",
+      "url": "https://searcharchives.bl.uk/?page=10&per_page=100&q=032-002112337&sort=date",
+      "type": "institutional_catalogue_search_record"
+    },
+    {
+      "source_id": "SRC-TIMMERMANN-2013",
+      "url": "https://brill.com/display/book/9789004254831/9789004254831_webready_content_text.pdf",
+      "type": "scholarly_monograph"
+    },
+    {
+      "source_id": "SRC-BENTICK-2017",
+      "url": "https://www.w.rexresearch1.com/AlchemyArchives/BentickLiteraturesAlchemy.pdf#page=137",
+      "type": "scholarly_monograph_secondary_image_caption"
+    }
+  ],
+  "open_questions": [
+    "Does an institutional digitisation or IIIF manifest exist for Sloane MS 1171?",
+    "What is the complete folio-level Scope & Content description in the child catalogue record?",
+    "Which specific corpus texts and variants occur in Sloane MS 1171, and on which folios?",
+    "Can the reported f. 4r Trinity image be authenticated against an institutional image?",
+    "Can the catalogue's f. 120r and f. 122r diagram correspondences be independently verified?",
+    "What is the relation, if any, between Sloane 1171 and other notebooks attributed to the same compiler?"
+  ],
+  "non_claims": [
+    "This file is not a contents inventory.",
+    "No Sloane MS 1171 folio has been directly inspected by Grimoria in this case study.",
+    "No text has been identified by direct collation.",
+    "No new manuscript relationship has been established.",
+    "No research problem has been generated."
+  ]
+}
