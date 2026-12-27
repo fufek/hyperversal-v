@@ -34,7 +34,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          last_success="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/three-day-research-scheduler.yml/runs?status=success&per_page=100" --jq '[.workflow_runs[] | select((.id | tostring) != env.GITHUB_RUN_ID)][0].updated_at // ""')"
+          last_success="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "hyperversal-research-success-marker" and (.expired | not))] | sort_by(.created_at) | last | .created_at // ""')"
           if [[ -z "$last_success" ]]; then
             echo "No previous successful run; allowing initial experiment."
             echo "due=true" >> "$GITHUB_OUTPUT"
@@ -295,3 +295,16 @@ jobs:
           gh pr create --repo "$REPOSITORY" --base "$TARGET_BASE" --head "$branch" \
             --title "Daily research results $RUN_ID" \
             --body "Automated bounded research report. Source: $SOURCE_SHA. Full test suite and adapter invariant tests passed in the read-only research job. JSON outputs, SHA-256 manifest and Markdown report are committed under $result_dir/. Finite experiments only; no Millennium-problem proof claim. Human review required; no automatic merge."
+
+      - name: Record successful completion marker
+        run: |
+          set -euo pipefail
+          date -u +%Y-%m-%dT%H:%M:%SZ > "$RUNNER_TEMP/research-success.txt"
+
+      - name: Upload successful completion marker
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hyperversal-research-success-marker
+          path: ${{ runner.temp }}/research-success.txt
+          if-no-files-found: error
+          retention-days: 90
