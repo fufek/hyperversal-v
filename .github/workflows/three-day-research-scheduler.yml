@@ -4,7 +4,7 @@ on:
   push:
     branches: [ops/three-day-scheduler-fix]
   schedule:
-    - cron: "23 4 24-26 12 *"
+    - cron: "23 * * * *" # Hourly check; the gate enforces >=72h since the last successful run.
   workflow_dispatch:
     inputs:
       seed:
@@ -20,7 +20,43 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  interval-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      due: ${{ steps.check.outputs.due }}
+    steps:
+      - id: check
+        name: Check elapsed time since last successful research run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          last_success="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/three-day-research-scheduler.yml/runs?status=success&per_page=100" --jq '[.workflow_runs[] | select((.id | tostring) != env.GITHUB_RUN_ID)][0].updated_at // ""')"
+          if [[ -z "$last_success" ]]; then
+            echo "No previous successful run; allowing initial experiment."
+            echo "due=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          last_success_epoch="$(date -u -d "$last_success" +%s)"
+          now_epoch="$(date -u +%s)"
+          elapsed=$((now_epoch - last_success_epoch))
+          echo "Last successful run: $last_success"
+          echo "Elapsed seconds: $elapsed"
+          if (( elapsed >= 259200 )); then
+            echo "72-hour interval elapsed."
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          else
+            remaining=$((259200 - elapsed))
+            echo "72-hour interval not yet elapsed; $remaining seconds remain."
+            echo "due=false" >> "$GITHUB_OUTPUT"
+          fi
+
   resolve-source:
+    needs: interval-gate
+    if: needs.interval-gate.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
