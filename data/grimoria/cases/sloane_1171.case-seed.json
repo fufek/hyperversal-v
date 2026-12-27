@@ -290,7 +290,7 @@
     "The absence of TCD MS 389 from the selected public Digitised Manuscripts project list does not prove that no digital copy exists elsewhere in TCD systems."
   ],
   "access_investigation": {
-    "status": "institutional_routes_identified_no_images_acquired",
+    "status": "institutional_enquiries_sent_awaiting_response_no_images_acquired",
     "date": "2026-12-27",
     "targets": [
       {
@@ -315,6 +315,39 @@
     "identity_safeguard": "TCD MS 389 (Dublin) is distinct from Trinity College Cambridge MS R.14.56 (Trinity Compendium).",
     "no_images_acquired": true,
     "no_transcription_or_collation_performed": true,
-    "no_fees_incurred": true
+    "no_fees_incurred": true,
+    "enquiries": [
+      {
+        "institution": "British Library",
+        "target": "Sloane MS 1171 f.6r and f.14v",
+        "sent_date": "2026-12-27",
+        "to": [
+          "customer@bl.uk"
+        ],
+        "subject": "Research enquiry: existing digital images of Sloane MS 1171, folios 6r and 14v",
+        "purpose": "Ask whether existing digital photographs, microfilm scans or other surrogates exist; request non-commercial reference access conditions and an indicative quotation only if no suitable surrogate exists.",
+        "status": "sent_awaiting_response",
+        "paid_order_placed": false,
+        "paid_work_authorized": false,
+        "fees_incurred": false
+      },
+      {
+        "institution": "Trinity College Dublin",
+        "target": "MS 389 ff.101r–103v",
+        "sent_date": "2026-12-27",
+        "to": [
+          "rescoll@tcd.ie"
+        ],
+        "cc": [
+          "Digital.Collections@tcd.ie"
+        ],
+        "subject": "Research enquiry: digital access to Trinity College Dublin MS 389, folios 101r–103v",
+        "purpose": "Ask whether the manuscript has been digitised or has an existing surrogate; request non-commercial research access, catalogue/finding-aid information and applicable conditions.",
+        "status": "sent_awaiting_response",
+        "paid_order_placed": false,
+        "paid_work_authorized": false,
+        "fees_incurred": false
+      }
+    ]
   }
 }
