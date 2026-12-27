@@ -294,3 +294,14 @@ They are different institutions and different shelfmarks. Any stemma or source c
 | TCD MS 389 ff.101r–103v | No public item-level link located | Ask TCD Special Collections / Digital Collections |
 
 No manuscript images have been acquired in this step. No transcription or direct collation has been performed. No fees have been incurred.
+
+
+## Transcription protocol and folio record template
+
+A separate working protocol now defines how future folio images will be authenticated, independently transcribed, compared with the critical edition and adjudicated without overwriting earlier readings:
+
+- Protocol: [TRANSCRIPTION_PROTOCOL.md](./TRANSCRIPTION_PROTOCOL.md)
+- Empty folio record template: [sloane_1171.folio-record-template.json](../../../data/grimoria/cases/sloane_1171.folio-record-template.json)
+- Regression checks: [test_grimoria_sloane_case_seed.py](../../../tests/test_grimoria_sloane_case_seed.py)
+
+The template is explicitly marked as a template, not an observation. Unknown fields remain unknown; empty arrays do not mean that a folio is blank or lacks content. The transcription protocol requires separate diplomatic transcription, independent second pass, editorial comparison and append-only adjudication. It also prohibits assigning a B1/B2 subtype to the Sloane folios without evidence from the apparatus and manuscript readings.
