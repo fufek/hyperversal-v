@@ -164,3 +164,21 @@ def test_shared_motif_can_compare_across_manuscripts_but_other_relations_cannot(
             "illustrates", target_node_id="TXT-OTHER",
             evidence_basis="explicit_caption",
         ))
+
+def test_synthetic_fixture_file_is_explicit_and_covers_all_five_relation_types():
+    import json
+    from pathlib import Path
+
+    fixture_path = (
+        Path(__file__).parents[1]
+        / "data"
+        / "grimoria"
+        / "benchmarks"
+        / "text_image_relation_fixtures.json"
+    )
+    fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+    assert fixture["fixture_status"] == "synthetic_test_data_not_manuscript_evidence"
+    assert {item["relation_type"] for item in fixture["cases"]} == {
+        "adjacent_to", "illustrates", "refers_to", "shared_motif", "uncertain"
+    }
+    assert all(item["case_id"].startswith("FIXTURE-") for item in fixture["cases"])
