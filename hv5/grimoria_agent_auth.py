@@ -353,20 +353,33 @@ class AuthenticatedGrimoriaAgentEconomy:
 
     def submit_for_review(
         self, *, token: str, submission_id: str, task_id: str, ci_run_id: int,
+        report_sha256: str | None = None, summary_sha256: str | None = None,
     ) -> VerifiedCIRun:
         principal = self.authenticator.verify(token, required_role="agent")
+        if report_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", report_sha256):
+            raise EvidenceVerificationError("report_sha256 must be a lowercase SHA-256 digest")
+        if summary_sha256 is not None and not re.fullmatch(r"[0-9a-f]{64}", summary_sha256):
+            raise EvidenceVerificationError("summary_sha256 must be a lowercase SHA-256 digest")
         with self.economy._connect() as db:
             assignment = db.execute(
                 "SELECT agent_id FROM economy_assignments WHERE task_id = ?", (task_id,)
             ).fetchone()
             expected = db.execute(
-                "SELECT repository, expected_commit FROM economy_task_expectations WHERE task_id = ?",
+                "SELECT repository, expected_commit, instructions FROM economy_task_expectations WHERE task_id = ?",
                 (task_id,),
             ).fetchone()
         if assignment is None or assignment["agent_id"] != principal.actor_id:
             raise AuthenticationError("authenticated agent is not assigned to this task")
         if expected is None:
             raise EvidenceVerificationError("task has no immutable repository/commit expectation")
+        try:
+            worker_spec = json.loads(str(expected["instructions"] or ""))
+        except (TypeError, ValueError, json.JSONDecodeError):
+            worker_spec = None
+        if isinstance(worker_spec, dict) and worker_spec.get("action") in {
+            "repository_snapshot", "python_static_review"
+        } and (report_sha256 is None or summary_sha256 is None):
+            raise EvidenceVerificationError("worker tasks require both JSON report and Markdown summary digests")
         ci = self.ci_verifier.verify_run(
             run_id=ci_run_id, repository=str(expected["repository"]),
             expected_commit=str(expected["expected_commit"]),
@@ -377,6 +390,8 @@ class AuthenticatedGrimoriaAgentEconomy:
                 f"commit:{ci.head_sha}",
                 f"github-actions:{ci.repository}/runs/{ci.run_id}",
                 f"workflow:{ci.workflow_id}",
+                *([f"report-sha256:{report_sha256}"] if report_sha256 else []),
+                *([f"summary-sha256:{summary_sha256}"] if summary_sha256 else []),
             ],
         )
         return ci

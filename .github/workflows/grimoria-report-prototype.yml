@@ -1,0 +1,64 @@
+name: Grimoria report prototype
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/grimoria-self-hosted-runtime]
+    paths:
+      - deploy/grimoria/report_client.py
+      - deploy/grimoria/test_report_client.py
+      - .github/workflows/grimoria-report-prototype.yml
+permissions:
+  contents: read
+jobs:
+  synthetic-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch exact source snapshot through GitHub archive API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" -C "$GITHUB_WORKSPACE" --strip-components=1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run verifier tests
+        run: python -m unittest discover -s deploy/grimoria -p 'test_report_client.py' -v
+      - name: Create synthetic report bundle
+        env:
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          export GITHUB_WORKFLOW_ID="$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .workflow_id)"
+          mkdir -p bundle
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path("bundle")
+          data = b'{"kind":"synthetic","result":"prototype executed"}\n'
+          (root / "report.json").write_bytes(data)
+          manifest = {
+              "schema": "grimoria.report.v1",
+              "repository": os.environ["REPO"],
+              "workflow_id": int(os.environ["GITHUB_WORKFLOW_ID"]),
+              "run_id": int(os.environ["RUN_ID"]),
+              "commit_sha": os.environ["COMMIT_SHA"],
+              "conclusion": "success",
+              "files": {"report.json": hashlib.sha256(data).hexdigest()},
+          }
+          (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+          PY
+      - name: Verify synthetic bundle
+        run: python deploy/grimoria/report_client.py bundle --repository "$GITHUB_REPOSITORY" --database "$RUNNER_TEMP/receipts.sqlite"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grimoria-synthetic-report
+          path: bundle/
+          retention-days: 7
+          if-no-files-found: error

@@ -1,0 +1,35 @@
+name: Grimoria GRT isolated pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [experiment/grimoria-self-hosted-runtime]
+    paths:
+      - research/experiments/grimoria-grt-pilot/**
+      - .github/workflows/grimoria-grt-pilot.yml
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch exact source snapshot through GitHub archive API
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \
+            --output "$RUNNER_TEMP/source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" -C "$GITHUB_WORKSPACE" --strip-components=1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run isolated GRT simulation
+        run: PYTHONPATH=. python research/experiments/grimoria-grt-pilot/simulate.py --output grt-pilot-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grimoria-grt-isolated-pilot
+          path: grt-pilot-report.json
+          retention-days: 7
+          if-no-files-found: error

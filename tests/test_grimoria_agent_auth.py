@@ -249,3 +249,36 @@ def test_secret_registry_loads_from_environment_without_persisting_secrets(tmp_p
     auth = ActorAuthenticator.from_environment(tmp_path / "env-auth.sqlite3")
     signed = token("agent:researcher", "agent", AGENT_SECRET, "envtest")
     assert auth.verify(signed, required_role="agent").actor_id == "agent:researcher"
+
+
+def test_worker_task_submission_requires_both_report_digests(tmp_path):
+    _, _, service = setup(tmp_path)
+    service.create_task(
+        token=token("owner", "human_approver", HUMAN_SECRET, "worker-create"),
+        task_id="TASK-WORKER-DIGEST", title="Static review",
+        repository="fufek/hyperversal-v", expected_commit=SHA,
+        instructions='{"action":"python_static_review"}',
+    )
+    service.assign_task(
+        token=token("owner", "human_approver", HUMAN_SECRET, "worker-assign"),
+        task_id="TASK-WORKER-DIGEST", agent_id="agent:researcher",
+    )
+    with pytest.raises(EvidenceVerificationError, match="both JSON report and Markdown summary"):
+        service.submit_for_review(
+            token=token("agent:researcher", "agent", AGENT_SECRET, "worker-submit-no-digests"),
+            submission_id="SUB-WORKER-NO-DIGEST", task_id="TASK-WORKER-DIGEST",
+            ci_run_id=777,
+        )
+    result = service.submit_for_review(
+        token=token("agent:researcher", "agent", AGENT_SECRET, "worker-submit-with-digests"),
+        submission_id="SUB-WORKER-WITH-DIGEST", task_id="TASK-WORKER-DIGEST",
+        ci_run_id=778, report_sha256="b" * 64, summary_sha256="c" * 64,
+    )
+    assert result.head_sha == SHA
+    with service.economy._connect() as db:
+        refs = json.loads(db.execute(
+            "SELECT evidence_refs_json FROM economy_submissions WHERE submission_id=?",
+            ("SUB-WORKER-WITH-DIGEST",),
+        ).fetchone()["evidence_refs_json"])
+    assert "report-sha256:" + "b" * 64 in refs
+    assert "summary-sha256:" + "c" * 64 in refs
