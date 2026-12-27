@@ -51,3 +51,17 @@ def test_sloane_case_seed_retains_access_and_inventory_nonclaims():
     assert access["no_transcription_or_collation_performed"] is True
     assert access["no_fees_incurred"] is True
     assert all(item["paid_order_authorized"] is False for item in access["targets"])
+
+
+def test_folio_record_template_is_explicitly_empty_and_not_an_observation():
+    template_path = SEED.with_name("sloane_1171.folio-record-template.json")
+    template = json.loads(template_path.read_text(encoding="utf-8"))
+    assert template["schema"] == "grimoria.manuscript_folio_record.v1"
+    assert template["record_status"] == "template_not_observation"
+    assert template["folio"]["identity_status"] == "not_verified"
+    assert template["access"]["image_status"] == "not_acquired"
+    assert template["contents"]["status"] == "not_assessed"
+    assert template["transcription"]["status"] == "not_started"
+    assert template["contents"]["text_units"] == []
+    assert template["contents"]["image_units"] == []
+    assert any("not evidence of absence" in item for item in template["limitations"])
