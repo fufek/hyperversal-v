@@ -17,12 +17,12 @@ The model does not require that a node already has a transcription or an acquire
 | `adjacent_to` | either | `page_layout` | Text and image occupy neighbouring regions on the same folio. Does not imply function. |
 | `refers_to` | text → image | `explicit_textual_reference` | The text explicitly points to the image/diagram. |
 | `illustrates` | image → text | `explicit_caption`, `explicit_textual_reference`, or human-reviewed `independent_content_correspondence` | A supported claim that the image explains or depicts the text. Proximity or motif similarity alone is insufficient. |
-| `shared_motif` | image ↔ text | `human_coded_motif` plus a motif key | Both units have a curator-coded motif. This does not claim that the image illustrates the text or that either derives from the other. |
+| `shared_motif` | image → text (canonical storage; comparison may cross witnesses) | `human_coded_motif` plus a motif key | Both units have a curator-coded motif. This does not claim that the image illustrates the text or that either derives from the other. |
 | `uncertain` | either | an explicit uncertainty basis and note | The relation is unresolved; an optional candidate type records what is being considered without promoting it to fact. |
 
 ## Epistemic and provenance rules
 
-Every relation carries evidence record IDs, a rationale, review status and limitations. Endpoints must belong to the same manuscript; adjacency additionally requires the same folio. The registry does not calculate relations, interpret prose, inspect pixels, or promote proposed relations.
+Every relation carries evidence record IDs, a rationale, review status and limitations. Illustration, reference and adjacency endpoints must belong to the same manuscript; adjacency additionally requires the same folio. A `shared_motif` relation may compare units across different manuscript witnesses. The registry does not calculate relations, interpret prose, inspect pixels, or promote proposed relations.
 
 The strongest distinction is between:
 - **layout observation** — `adjacent_to`;
