@@ -24,12 +24,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl --fail --silent --show-error --location \
+          set -euo pipefail
+          archive="$RUNNER_TEMP/source.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --connect-timeout 15 --max-time 300 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \
-            --output "$RUNNER_TEMP/source.tar.gz"
-          tar -xzf "$RUNNER_TEMP/source.tar.gz" -C "$GITHUB_WORKSPACE" --strip-components=1
+            --output "$archive"
+          tar -xzf "$archive" -C "$GITHUB_WORKSPACE" --strip-components=1
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -48,7 +50,7 @@ jobs:
           import hashlib, json, os
           from pathlib import Path
           root = Path("bundle")
-          data = b'{"kind":"synthetic","result":"prototype executed"}\n'
+          data = b'{"kind":"synthetic","result":"prototype executed"}\\n'
           (root / "report.json").write_bytes(data)
           manifest = {
               "schema": "grimoria.report.v1",
