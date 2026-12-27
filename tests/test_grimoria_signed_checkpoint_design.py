@@ -20,7 +20,7 @@ def canonical(value):
     ).encode("utf-8")
 
 
-class TestOnlySigner:
+class SyntheticSigner:
     def __init__(self, secret):
         self._secret = secret
 
@@ -114,7 +114,7 @@ def make_record(sequence, previous_hash, signer, key_id="key-A"):
 
 class SignedCheckpointProtocolTests(unittest.TestCase):
     def setUp(self):
-        self.signer = TestOnlySigner(b"synthetic-private-material")
+        self.signer = SyntheticSigner(b"synthetic-private-material")
         self.trusted = {"key-A": self.signer}
         self.first = make_record(1, None, self.signer)
         self.first_hash = record_hash(self.first)
@@ -156,7 +156,13 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
             verify_history([self.first, forked], self.trusted)
 
     def test_same_sequence_fork_is_rejected_by_witness(self):
-        alternate = make_record(2, self.first_hash, self.signer)
+        # Keep sequence and predecessor unchanged, but alter a signed chain-head
+        # field so this is a genuinely distinct, validly signed record.
+        alternate_payload = deepcopy(self.second["payload"])
+        alternate_payload["chain_head"]["head_hash"] = "f" * 64
+        alternate = seal(alternate_payload, "key-A", self.signer)
+        self.assertNotEqual(record_hash(alternate), self.second_hash)
+
         witness = {"sequence": 2, "record_hash": self.second_hash}
         with self.assertRaisesRegex(ValueError, "fork or rewritten history"):
             verify_history([self.first, alternate], self.trusted, witness)
