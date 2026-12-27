@@ -148,3 +148,20 @@ Recipes are historical texts, not experimental instructions. Do not reproduce op
 3. Resolve the f.4r, f.120r and f.122r image leads before visual work.
 4. Build the complete 122-folio inventory from authenticated images or reliable folio-level catalogue descriptions.
 5. Only then begin source identification and text-image relation mapping.
+
+
+## Focused textual-transmission lead: Trinity College Dublin MS 389
+
+Timmermann's discussion of the compilation of the “Verses upon the Elixir” identifies Trinity College Dublin MS 389 as source material in the transmission history involving Sloane MSS 1098 and 1171. This is a more specific lead than the general statement that Sloane 1171 belongs to the alchemical verse corpus.
+
+**Do not overstate this yet:** the exact passage(s), folio(s), and textual scope in Sloane 1171 have not been independently collated by Grimoria. The lead must be checked against Timmermann's relevant stemma, edition apparatus and the manuscript-witness handlist, then tested against the actual Sloane 1171 text. It does not establish that the whole Sloane codex derives from TCD MS 389.
+
+This creates a concrete source-tracing task:
+1. Identify the exact Sloane 1171 witness entry in Timmermann's apparatus.
+2. Locate the corresponding text and folio in Sloane 1171.
+3. Identify the corresponding passage in TCD MS 389.
+4. Collate shared readings, omissions, rearrangements, annotations and variants.
+5. Record whether the relationship is direct copying, common exemplar, excerpting, or unresolved.
+
+The source lead is recorded as `SCH-TIM-1171-TCD389-SOURCE-LEAD` in the structured case seed. The indexed mirror is only a discovery aid; the official Brill edition remains the preferred scholarly source.
+
