@@ -277,6 +277,12 @@ class AdjudicationLedger:
             raise ValueError("adjudication cites unknown annotation IDs")
         if len(event.considered_annotation_ids) < 2:
             raise ValueError("adjudication requires at least two considered annotations")
+        considered = [
+            item for item in self._session._annotations
+            if item.annotation_id in event.considered_annotation_ids
+        ]
+        if event.adjudicator_id in {item.annotator_id for item in considered}:
+            raise ValueError("adjudication must be performed by an independent reviewer")
         if not set(event.selected_annotation_ids).issubset(set(event.considered_annotation_ids)):
             raise ValueError("selected annotations must be among those considered")
         known_evidence = {
@@ -289,6 +295,12 @@ class AdjudicationLedger:
         for decision in event.field_decisions:
             if not set(decision.evidence_ids).issubset(known_evidence):
                 raise ValueError("field adjudication cites evidence not present in the session annotations")
+            if decision.outcome == "supports_annotation_value":
+                considered_values = {
+                    repr(getattr(item, decision.field)) for item in considered
+                }
+                if repr(decision.selected_value) not in considered_values:
+                    raise ValueError("field decision selects a value not present in the considered annotations")
         if event.supersedes_event_id is None:
             if self._events:
                 raise ValueError("later adjudication must explicitly supersede the latest event")
