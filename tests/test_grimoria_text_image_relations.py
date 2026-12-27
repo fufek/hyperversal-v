@@ -141,3 +141,26 @@ def test_relation_direction_and_ids_are_validated():
     registry.add_relation(relation("illustrates"))
     with pytest.raises(ValueError, match="duplicate relation_id"):
         registry.add_relation(relation("illustrates"))
+
+def test_explicit_textual_reference_is_not_itself_an_illustration_claim():
+    registry = nodes()
+    with pytest.raises(ValueError, match="direct textual or reviewed content evidence"):
+        registry.add_relation(relation(
+            "illustrates", evidence_basis="explicit_textual_reference",
+        ))
+
+
+def test_shared_motif_can_compare_across_manuscripts_but_other_relations_cannot():
+    registry = nodes()
+    registry.add_node(ManuscriptContentNode(
+        "TXT-OTHER", "text_unit", "FIXTURE-MSS-B", "f. 9v", "line-1",
+    ))
+    registry.add_relation(relation(
+        "shared_motif", target_node_id="TXT-OTHER",
+        evidence_basis="human_coded_motif", motif_key="fixture:solar-disc",
+    ))
+    with pytest.raises(ValueError, match="only shared_motif"):
+        registry.add_relation(relation(
+            "illustrates", target_node_id="TXT-OTHER",
+            evidence_basis="explicit_caption",
+        ))
