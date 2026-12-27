@@ -805,6 +805,13 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
             verify_key_transition(transition, self.witness, KEY_A, self.signer,
                                   KEY_B, KEY_A, self.signer)
 
+    def test_transition_rejects_approval_key_equal_to_new_epoch_key(self):
+        _, transition, approval, _ = self._make_transition_fixture()
+        transition["approval_key_id"] = KEY_B
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            verify_key_transition(transition, self.witness, KEY_A, self.signer,
+                                  KEY_B, KEY_B, approval)
+
     def test_transition_rejects_wrong_new_key_fingerprint(self):
         _, transition, approval, approval_id = self._make_transition_fixture()
         with self.assertRaisesRegex(ValueError, "new key fingerprint"):
