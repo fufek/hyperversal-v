@@ -166,3 +166,158 @@ class IndependentAnnotationSession:
             ],
             "disagreement_report": self.disagreement_report(),
         }
+
+
+@dataclass(frozen=True)
+class FieldAdjudication:
+    """One explicit decision about one disputed field."""
+    field: str
+    outcome: str
+    selected_value: Any
+    rationale: str
+    evidence_ids: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        _required(self.field, "field")
+        if self.field not in IndependentAnnotationSession.COMPARISON_FIELDS:
+            raise ValueError("field is not part of the declared disagreement comparison")
+        if self.outcome not in {
+            "supports_annotation_value", "supports_new_reading", "remains_unresolved"
+        }:
+            raise ValueError("unsupported field adjudication outcome")
+        _required(self.rationale, "field adjudication rationale")
+        if not isinstance(self.evidence_ids, tuple) or not self.evidence_ids:
+            raise ValueError("field adjudication requires evidence_ids")
+        if len(set(self.evidence_ids)) != len(self.evidence_ids):
+            raise ValueError("field adjudication evidence_ids must be unique")
+        for item in self.evidence_ids:
+            _required(item, "field adjudication evidence_id")
+        if self.outcome == "remains_unresolved" and self.selected_value is not None:
+            raise ValueError("unresolved field cannot select a value")
+
+
+@dataclass(frozen=True)
+class AdjudicationEvent:
+    """An immutable adjudication event; corrections are new linked events."""
+    event_id: str
+    session_id: str
+    material_id: str
+    adjudicator_id: str
+    considered_annotation_ids: tuple[str, ...]
+    evidence_ids: tuple[str, ...]
+    outcome: str
+    selected_annotation_ids: tuple[str, ...]
+    field_decisions: tuple[FieldAdjudication, ...]
+    rationale: str
+    limitations: tuple[str, ...]
+    supersedes_event_id: str | None = None
+
+    def __post_init__(self) -> None:
+        for field in (
+            "event_id", "session_id", "material_id", "adjudicator_id",
+            "outcome", "rationale",
+        ):
+            _required(getattr(self, field), field)
+        if self.outcome not in {
+            "supports_one_or_more_original_readings",
+            "partial_field_resolution",
+            "disagreement_remains_unresolved",
+            "both_original_readings_rejected",
+        }:
+            raise ValueError("unsupported adjudication outcome")
+        for field in ("considered_annotation_ids", "evidence_ids", "selected_annotation_ids", "limitations"):
+            value = getattr(self, field)
+            if not isinstance(value, tuple):
+                raise ValueError(f"{field} must be a tuple")
+            if field in {"considered_annotation_ids", "evidence_ids"} and not value:
+                raise ValueError(f"{field} must not be empty")
+            if len(set(value)) != len(value):
+                raise ValueError(f"{field} must contain unique values")
+            for item in value:
+                _required(item, field[:-1])
+        if not isinstance(self.field_decisions, tuple):
+            raise ValueError("field_decisions must be a tuple")
+        if self.outcome == "disagreement_remains_unresolved" and self.selected_annotation_ids:
+            raise ValueError("unresolved adjudication cannot select an annotation")
+        if self.outcome == "supports_one_or_more_original_readings" and not self.selected_annotation_ids:
+            raise ValueError("supporting original readings requires selected_annotation_ids")
+        if self.outcome == "both_original_readings_rejected" and self.selected_annotation_ids:
+            raise ValueError("rejection of both readings cannot select an original annotation")
+        if self.outcome == "partial_field_resolution" and not self.field_decisions:
+            raise ValueError("partial resolution requires field_decisions")
+        if self.supersedes_event_id is not None:
+            _required(self.supersedes_event_id, "supersedes_event_id")
+
+
+class AdjudicationLedger:
+    """Append-only adjudication log attached to an independent annotation session."""
+
+    def __init__(self, session: IndependentAnnotationSession) -> None:
+        if not isinstance(session, IndependentAnnotationSession):
+            raise ValueError("session must be an IndependentAnnotationSession")
+        self._session = session
+        self._events: list[AdjudicationEvent] = []
+        self._event_ids: set[str] = set()
+
+    @property
+    def events(self) -> tuple[AdjudicationEvent, ...]:
+        return tuple(self._events)
+
+    def append(self, event: AdjudicationEvent) -> None:
+        if not isinstance(event, AdjudicationEvent):
+            raise ValueError("event must be an AdjudicationEvent")
+        if event.event_id in self._event_ids:
+            raise ValueError(f"duplicate adjudication event_id: {event.event_id}")
+        if event.session_id != self._session.session_id:
+            raise ValueError("adjudication belongs to a different session")
+        if event.material_id != self._session.material_id:
+            raise ValueError("adjudication belongs to different source material")
+        known_annotations = {item.annotation_id for item in self._session._annotations}
+        if not set(event.considered_annotation_ids).issubset(known_annotations):
+            raise ValueError("adjudication cites unknown annotation IDs")
+        if len(event.considered_annotation_ids) < 2:
+            raise ValueError("adjudication requires at least two considered annotations")
+        if not set(event.selected_annotation_ids).issubset(set(event.considered_annotation_ids)):
+            raise ValueError("selected annotations must be among those considered")
+        known_evidence = {
+            evidence_id
+            for item in self._session._annotations
+            for evidence_id in item.evidence_ids
+        }
+        if not set(event.evidence_ids).issubset(known_evidence):
+            raise ValueError("adjudication cites evidence not present in the session annotations")
+        for decision in event.field_decisions:
+            if not set(decision.evidence_ids).issubset(known_evidence):
+                raise ValueError("field adjudication cites evidence not present in the session annotations")
+        if event.supersedes_event_id is None:
+            if self._events:
+                raise ValueError("later adjudication must explicitly supersede the latest event")
+        else:
+            if not self._events or event.supersedes_event_id != self._events[-1].event_id:
+                raise ValueError("adjudication may supersede only the latest event in this ledger")
+        self._events.append(event)
+        self._event_ids.add(event.event_id)
+
+    def export(self) -> dict[str, Any]:
+        return {
+            "schema": "grimoria.adjudication_ledger.v1",
+            "session_id": self._session.session_id,
+            "material_id": self._session.material_id,
+            "original_annotations": [
+                asdict(item) for item in self._session._annotations
+            ],
+            "adjudication_events": [
+                asdict(event) for event in self._events
+            ],
+            "latest_adjudication_event_id": (
+                self._events[-1].event_id if self._events else None
+            ),
+            "original_annotations_mutated": False,
+            "append_only": True,
+            "limitations": [
+                "Adjudication records a reviewer's reasoned assessment; it does not establish historical truth.",
+                "Evidence references are limited to evidence IDs supplied in the independent annotations.",
+                "A later correction must be appended as a new event that supersedes the latest event.",
+                "This in-memory ledger does not itself provide durable storage, cryptographic tamper evidence, or access control.",
+            ],
+        }
