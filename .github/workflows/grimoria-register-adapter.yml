@@ -19,12 +19,15 @@ permissions:
 jobs:
   adapter-dry-run:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Configure Git for the repository object format
         run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
