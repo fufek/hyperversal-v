@@ -24,6 +24,26 @@ class CryptoTests(unittest.TestCase):
         self.assertEqual(m.rfc8785.dumps(value),
                          b'{"numbers":[333333333.3333333,1e+30,4.5,0.002,1e-27]}')
 
+    def test_strict_envelope_parser(self):
+        for raw in (b'{"payload":{},"payload":{},"signature":""}',
+                    b'{"payload":{},"signature":NaN}'):
+            with self.assertRaises(ValueError):
+                m.parse_envelope(raw)
+
+    def test_invalid_payload_boundaries(self):
+        key = Ed25519PrivateKey.generate()
+        raw = m.public_bytes(key.public_key())
+        base = dict(protocol="GRIMORIA-SIGNED-CHECKPOINT-V1", session_id="a"*32,
+                    sequence=1, event_count=1, head_hash="b"*64,
+                    previous_record_hash=None, key_id=m.fingerprint(raw),
+                    created_at_claim="2026-01-01T00:00:00Z")
+        for field, value in (("sequence", True), ("event_count", 0),
+                             ("session_id", "A"*32), ("head_hash", "g"*64),
+                             ("previous_record_hash", "c"*64),
+                             ("created_at_claim", "2026-02-30T00:00:00Z")):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                m.sign(dict(base, **{field: value}), key)
+
     def test_roundtrip_and_tamper(self):
         key = Ed25519PrivateKey.generate()
         raw = m.public_bytes(key.public_key())
