@@ -47,7 +47,7 @@ Unknown or missing members, duplicate JSON object keys, booleans in integer fiel
 
 The verifier must validate the envelope schema and canonicalization rules before signature verification. It must derive `key_id` from the trusted raw public key and compare it to the payload. It must not accept an algorithm chosen by an untrusted payload. There is no algorithm negotiation in v1.
 
-The test suite's `SyntheticSigner` is a deliberately non-cryptographic test double. It does not validate Ed25519, base64 interoperability, JCS implementations, or cryptographic-library behavior. Those require a later implementation and independent interoperability vectors.
+The test suite uses the same envelope member name (`signature`) but fills it with Base64-encoded synthetic test bytes of a different length. This is explicitly a test-only encoding and is not accepted by a production Ed25519 verifier. The test double does not validate Ed25519, Base64 interoperability, JCS implementations, or cryptographic-library behavior. Those require a later implementation and independent interoperability vectors.
 
 ## 3. Trust boundaries and signing authorization
 
@@ -63,7 +63,7 @@ The test suite's `SyntheticSigner` is a deliberately non-cryptographic test doub
 
 The signer MUST NOT sign a `ChainHead` merely because Grimoria or the database supplied it. Before signing sequence N+1, the signing procedure must:
 
-1. Verify the complete available signed-record chain from sequence 1 through N, including signatures, exact sequence progression, predecessor hashes, and the pinned key identity.
+1. Verify the complete available signed-record chain from sequence 1 through N, including signatures, exact sequence progression, predecessor hashes, one constant `session_id`, and one pinned `key_id` for the chain.
 2. Compare that chain with the local witness. A missing witness on an established installation, a lower remote sequence, or a same-sequence hash mismatch is a hard failure. First use is a separate explicit trust-on-first-use ceremony.
 3. Independently read a consistent, read-only snapshot/export of the database event history and recompute its event-chain integrity using the AnnotationHistory chain rules. Do not trust a cached head or a head returned by the append operation alone.
 4. For an existing session, recompute the prefix ending at the previous signed checkpoint's `event_count`; it MUST equal the previous checkpoint's `event_count` and `head_hash`. Then validate every subsequent event and recompute the candidate head. This binds the new checkpoint to the previously anchored prefix and detects edits to already anchored history.
@@ -103,15 +103,15 @@ This is a design requirement, not a claim that the current prototype implements 
 
 ### 4.2 Backup rollback and witness loss
 
-A backup restored to an older witness can make a remote tail deletion appear valid if there is no other independent witness. Therefore:
+The offline copy is a **periodic lower-bound checkpoint**, not a continuously synchronized mirror. The active witness may legitimately be newer than the offline copy. The comparison rules are therefore:
 
-- keep a periodic offline witness copy on separate removable media or another independently controlled location;
-- compare the active witness with that offline copy before accepting a remote history;
-- if either trusted copy is missing, inconsistent, or older than the other, fail closed and require explicit recovery;
-- never reconstruct a missing witness automatically from GitHub;
-- if both copies are lost, latestness cannot be proven from GitHub's valid signed prefix alone.
+- session and key-epoch identity must match;
+- active sequence lower than offline sequence is rollback and fails closed;
+- equal sequence with different record hashes is a fork and fails closed;
+- active sequence greater than offline sequence is permitted, but the offline copy only proves that the accepted state must be at least as new as its own sequence;
+- after a verified advancement, refresh the offline copy through a deliberate operator-controlled backup procedure.
 
-A second copy on the same disk or in the same account is not an independent anti-rollback boundary. A stronger remote witness service would require a separately reviewed trust and availability model; none is assumed here.
+If either trusted copy is missing, inconsistent, or cannot be reconciled, fail closed and require explicit recovery. Never reconstruct a missing witness automatically from GitHub. If both copies are lost, latestness cannot be proven from GitHub's valid signed prefix alone. A second copy on the same disk or in the same account is not an independent anti-rollback boundary. A stronger remote witness service would require a separately reviewed trust and availability model; none is assumed here.
 
 ## 5. GitHub publication and concurrency
 
@@ -133,7 +133,7 @@ The repository is public. Opaque identifiers do not guarantee anonymity. Sequenc
 - Pin the expected public-key fingerprint in local trust configuration obtained independently of the GitHub copy.
 - Retain old public keys for historical verification.
 
-A normal rotation requires an explicit transition record signed by the currently trusted key, naming the new key fingerprint and activation sequence, plus independent operator confirmation of the new public key. A transition signed by an old key is **not sufficient** if that old key may already be compromised.
+A protocol-v1 checkpoint chain has exactly one pinned `key_id`; a key change inside that chain is rejected. A normal rotation closes the old trust epoch and starts a separately identified new session/epoch after an explicit transition record signed by the currently trusted key, naming the new key fingerprint and activation sequence, plus independent operator confirmation of the new public key. The transition record is a separate control-plane object, not an ordinary v1 checkpoint. A transition signed by an old key is **not sufficient** if that old key may already be compromised. In that case use out-of-band recovery and establish a new trust epoch without claiming continuity.
 
 If a key is suspected stolen, stop accepting new records under it, preserve evidence, mark a trust break, and require an out-of-band recovery ceremony: independently verify the replacement public-key fingerprint, establish a new trust epoch, and document which historical records remain trusted. Do not claim that a new key retroactively repairs signatures made during a possible compromise window. If the old key is lost but not known compromised, recovery is still manual and must not silently rewrite history.
 
@@ -167,7 +167,8 @@ If a key is suspected stolen, stop accepting new records under it, preserve evid
 | Invalid signature, unknown key, malformed envelope | Reject; do not update witness; preserve bytes and diagnostics |
 | Sequence gap, predecessor mismatch, fork | Reject; stop publication; investigate branch and local copies |
 | Remote history shorter than witness | Reject as rollback/tail deletion; do not re-anchor |
-| Active witness older than offline witness | Reject; restore only after comparing trusted copies and documenting recovery |
+| Active witness older than offline witness | Reject as rollback; restore only after comparing trusted copies and documenting recovery |
+| Active witness newer than periodic offline copy | Accept only if the remote chain validates and the active witness is consistent; refresh offline copy deliberately |
 | Both witness copies lost | Latestness is unprovable; require explicit new trust ceremony and mark the gap |
 | Private key lost, no compromise suspected | Stop signing; manual key-recovery/rotation procedure; no silent replacement |
 | Private key suspected compromised | Stop trusting new signatures from that key; establish out-of-band new trust epoch |
@@ -193,9 +194,13 @@ The design tests must cover at least:
 11. signing is denied without explicit operator approval;
 12. witness write failure before atomic replacement leaves the old witness intact;
 13. rollback of the active witness relative to the offline copy is detected;
-14. key replacement without a valid trusted transition is rejected conceptually by the protocol state machine.
+14. key replacement inside a v1 chain is rejected; a new trust epoch requires a separately approved transition.
+15. records with mixed session IDs are rejected.
+16. a witness for a different session is rejected.
+17. malformed timestamps, key IDs, hashes, booleans in integer fields, unknown envelope members, and duplicate JSON keys are rejected.
+18. failure after atomic rename but before directory `fsync` is reported as an uncertain commit; recovery re-reads active and offline witnesses and never assumes the old or new value.
 
-Tests that use in-memory dictionaries or synthetic signers are state-machine tests only. They do not prove filesystem crash consistency, Ed25519 security, JCS interoperability, hardware-backed key custody, GitHub branch protection, or correctness of manuscript research.
+Tests that use synthetic signers are state-machine tests only. The envelope shape is exercised using the normative member name `signature`, but the synthetic Base64 value is not a 64-byte Ed25519 signature. The filesystem tests inject failures before rename, after rename, and after directory synchronization; they do not simulate actual power loss, storage-controller caches, filesystem journal recovery, or guarantee durability on every platform. These tests do not prove Ed25519 security, JCS interoperability, hardware-backed key custody, GitHub branch protection, or correctness of manuscript research.
 
 ## 10. Decision gates before implementation
 
