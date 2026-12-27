@@ -1,0 +1,74 @@
+{
+  "schema": "grimoria.text_image_relation_fixture.v1",
+  "fixture_status": "synthetic_test_data_not_manuscript_evidence",
+  "manuscript_id": "FIXTURE-MSS-A",
+  "nodes": [
+    {
+      "node_id": "TXT-1",
+      "node_type": "text_unit",
+      "manuscript_id": "FIXTURE-MSS-A",
+      "folio_locator": "f. 1r",
+      "anchor": "column-1-lines-1-4",
+      "description": "Synthetic text unit."
+    },
+    {
+      "node_id": "IMG-1",
+      "node_type": "image_region",
+      "manuscript_id": "FIXTURE-MSS-A",
+      "folio_locator": "f. 1r",
+      "anchor": "xywh:100,100,300,400",
+      "description": "Synthetic image region."
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "FIXTURE-ADJACENCY",
+      "relation_type": "adjacent_to",
+      "source_node_id": "IMG-1",
+      "target_node_id": "TXT-1",
+      "evidence_basis": "page_layout",
+      "expected_interpretation": "Only page proximity; no illustration claim."
+    },
+    {
+      "case_id": "FIXTURE-ILLUSTRATION",
+      "relation_type": "illustrates",
+      "source_node_id": "IMG-1",
+      "target_node_id": "TXT-1",
+      "evidence_basis": "explicit_caption",
+      "expected_interpretation": "A caption explicitly links the image region to the text unit; still a reviewed scholarly assertion."
+    },
+    {
+      "case_id": "FIXTURE-REFERENCE",
+      "relation_type": "refers_to",
+      "source_node_id": "TXT-1",
+      "target_node_id": "IMG-1",
+      "evidence_basis": "explicit_textual_reference",
+      "expected_interpretation": "The text explicitly points to the image region."
+    },
+    {
+      "case_id": "FIXTURE-MOTIF",
+      "relation_type": "shared_motif",
+      "source_node_id": "IMG-1",
+      "target_node_id": "TXT-1",
+      "evidence_basis": "human_coded_motif",
+      "motif_key": "fixture:solar-disc",
+      "expected_interpretation": "A curator coded a shared motif; no direct dependence is implied."
+    },
+    {
+      "case_id": "FIXTURE-UNCERTAIN",
+      "relation_type": "uncertain",
+      "source_node_id": "IMG-1",
+      "target_node_id": "TXT-1",
+      "evidence_basis": "ambiguous_layout",
+      "uncertainty_note": "The connection cannot be resolved from the synthetic evidence.",
+      "proposed_relation_type": "illustrates",
+      "expected_interpretation": "Keep the relationship unresolved."
+    }
+  ],
+  "non_goals": [
+    "No Sloane MS 1171 content is represented.",
+    "No automatic image-to-text matching.",
+    "No transmission direction is inferred.",
+    "Synthetic evidence IDs must not be imported into the research register."
+  ]
+}
