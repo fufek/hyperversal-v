@@ -160,6 +160,17 @@ class AnnotationHistoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "integrity"):
             self.history.replay()
 
+
+    def test_history_survives_reopening_the_sqlite_memory(self):
+        self.history.append_session(self.session)
+        self.history.append_adjudication(event())
+        reopened_memory = ResearchMemory(self.temp.name)
+        reopened = AnnotationHistory(reopened_memory, self.session.session_id)
+        replayed = reopened.replay()
+        self.assertEqual(len(replayed["original_annotations"]), 2)
+        self.assertEqual(replayed["adjudication_events"][0]["event_id"], "ADJ-1")
+        self.assertTrue(replayed["integrity"]["valid"])
+
     def test_replay_rejects_unknown_as_of_event(self):
         self.history.append_session(self.session)
         with self.assertRaisesRegex(ValueError, "not part"):
