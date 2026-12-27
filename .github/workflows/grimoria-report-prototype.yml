@@ -12,6 +12,7 @@ permissions:
 jobs:
   synthetic-report:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Fetch exact source snapshot through GitHub archive API
         env:
