@@ -127,7 +127,7 @@ def test_relation_endpoints_must_exist_and_share_manuscript():
     registry.add_node(ManuscriptContentNode(
         "TXT-OTHER", "text_unit", "FIXTURE-MSS-B", "f. 1r", "line-1",
     ))
-    with pytest.raises(ValueError, match="same manuscript"):
+    with pytest.raises(ValueError, match="across manuscripts"):
         registry.add_relation(relation("illustrates", target_node_id="TXT-OTHER"))
 
 
