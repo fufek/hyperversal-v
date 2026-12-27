@@ -50,3 +50,33 @@ Sources:
 ## Relationship to existing records
 
 This lead is separate from the Harley f.57r ↔ Egerton f.21v comparison. The catalogue explicitly maps **Harley f.57v** to **Sloane f.122r**, not Harley f.57r. It also maps Harley f.16v to Sloane f.120r, which creates a useful cross-reference to the existing Harley f.16v ↔ Ashmole p.350 work. These are catalogue-level links only; no new image comparison is claimed.
+
+
+## New scholarly context and image-discovery leads (2026-12-27)
+
+A second, scholarly layer now helps frame the manuscript. Anke Timmermann, *Verse and Transmutation: A Corpus of Middle English Alchemical Poetry* (Brill, 2013), chapter 6, includes Sloane MS 1171 in the Sloane notebook series. Timmermann describes that series as the work of one anonymous compiler in the final decades of the sixteenth century, and identifies Sloane 1171 as an unusually illuminated alchemical notebook combining excerpts from the corpus around the “Verses upon the Elixir” with coloured mystical, Biblical and alchemical scenes. Her interpretation is that the notebooks functioned as private instruments of research rather than texts prepared for public communication.
+
+This matters for our research design: Sloane 1171 should be approached not merely as a passive copy repository, but as part of a compiler's organised working collection. That is a scholarly interpretation of the notebook series, not proof that every individual diagram records an experiment or that the compiler personally performed the operations described.
+
+**Bibliography:** Anke Timmermann, *Verse and Transmutation: A Corpus of Middle English Alchemical Poetry* (Leiden/Boston: Brill, 2013), chapter 6, especially pp. 174–179. [Open-access book](https://brill.com/display/book/9789004254831/9789004254831_webready_content_text.pdf).
+
+### Image leads discovered, not yet authenticated
+
+A third-party image aggregator (PICRYL) indexes:
+- Sloane MS 1171, f.120v: [Drawing from f.120v](https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99).
+- Sloane MS 1171, f.122: an image entry whose title does not specify recto or verso.
+- Sloane MS 1171, f.122v: a separate entry described as frogs.
+
+The f.120v lead is **not** the British Library catalogue's f.120r pairing with Harley f.16v. Likewise, the unsided f.122 entry cannot yet be equated with the catalogue's f.122r pairing with Harley f.57v. These leads may help locate digitised images, but PICRYL metadata is not institutional authentication. No image bytes have yet been downloaded, hashed or visually inspected by Grimoria.
+
+An online discussion points to a Europeana item identifier for the f.120v image, but the Europeana item page could not be independently retrieved in this pass. It remains a discovery lead, not a verified source endpoint.
+
+### Updated research priorities
+
+1. Resolve the third-party f.120v and f.122 image leads against British Library or Europeana source metadata.
+2. Establish exact folio side, stable image identifier, source endpoint, dimensions, rights and checksum.
+3. Inspect the f.120r and f.122r catalogue-paired images independently, then compare with Harley f.16v and f.57v.
+4. Separately study Sloane 1171's internal organisation: excerpts, poem fragments, diagrams, marginalia, colour, and references to other authorities.
+5. Keep the distinction between recipe text, allegorical image, theoretical exposition and evidence of practical activity. Do not infer laboratory execution from the presence of a recipe.
+
+No research-problem candidate has been generated; the image leads and catalogue relations remain under verification.
