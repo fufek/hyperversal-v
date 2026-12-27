@@ -6,12 +6,18 @@ on:
       - main
       - develop
       - "experiment/**"
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   pull_request:
     branches:
       - main
       - develop
       - feature/reproducible-research-core
       - "experiment/**"
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
 
 permissions:
   contents: read
@@ -19,6 +25,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -30,13 +37,13 @@ jobs:
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/hyperversal-v.tar.gz"
-          curl --fail --location --retry 3 \
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 15 --max-time 300 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \
             --output "$archive"
           tar -xzf "$archive" --strip-components=1 -C "$GITHUB_WORKSPACE"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install project and test dependencies
