@@ -659,8 +659,9 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
             path = Path(directory) / "witness.json"
             old = dict(self.witness, sequence=1, record_hash=self.first_hash)
             write_witness_atomic(path, old, allow_initial=True)
-            write_witness_atomic(path, self.witness, current_witness=old,
-                                 fail_at="after_replace")
+            with self.assertRaisesRegex(OSError, "after replace"):
+                write_witness_atomic(path, self.witness, current_witness=old,
+                                     fail_at="after_replace")
             result = recover_witness_after_uncertain_write(
                 path, old, self.witness, old, [self.first, self.second], self.trusted
             )
