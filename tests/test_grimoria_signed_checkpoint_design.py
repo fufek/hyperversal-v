@@ -318,11 +318,24 @@ def recover_witness_after_uncertain_write(path, previous_active, candidate,
     compare_active_and_offline_witness(active, offline)
     verified_head = verify_history(remote_records, trusted_keys, offline)
     candidate_sequence = candidate["sequence"]
+    if candidate["session_id"] != offline["session_id"] or candidate["key_id"] != offline["key_id"]:
+        raise ValueError("candidate witness identity differs from trusted epoch")
     if candidate_sequence > len(remote_records):
         raise ValueError("candidate is absent from verified remote chain")
-    candidate_hash = record_hash(remote_records[candidate_sequence - 1])
-    if candidate_hash != candidate["record_hash"]:
+    candidate_record = remote_records[candidate_sequence - 1]
+    candidate_hash = record_hash(candidate_record)
+    if (candidate_hash != candidate["record_hash"]
+            or candidate_record["payload"]["session_id"] != candidate["session_id"]
+            or candidate_record["payload"]["key_id"] != candidate["key_id"]):
         raise ValueError("candidate differs from verified remote chain")
+    active_sequence = active["sequence"]
+    if active_sequence > len(remote_records):
+        raise ValueError("active witness is ahead of verified remote chain")
+    active_record = remote_records[active_sequence - 1]
+    if (record_hash(active_record) != active["record_hash"]
+            or active_record["payload"]["session_id"] != active["session_id"]
+            or active_record["payload"]["key_id"] != active["key_id"]):
+        raise ValueError("active witness differs from verified remote chain")
     if active == candidate:
         if verified_head["sequence"] < candidate_sequence:
             raise ValueError("verified remote chain is shorter than candidate")
