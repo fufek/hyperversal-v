@@ -16,6 +16,26 @@ def writer(path, candidate, expected, start, results):
     except (RuntimeError, ValueError):
         results.put("rejected")
 
+
+def crash_writer(path, candidate, old, phase):
+    import durable_witness as dw
+    if phase == "before":
+        original = dw.os.replace
+        def stop(src, dst):
+            os._exit(91)
+        dw.os.replace = stop
+    else:
+        original = dw.os.fsync
+        calls = 0
+        def stop(fd):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                os._exit(92)
+            return original(fd)
+        dw.os.fsync = stop
+    advance(path, candidate, old)
+
 class RecoveryTests(unittest.TestCase):
     def fixtures(self):
         old = dict(session_id="a"*32, sequence=1, record_hash="b"*64, key_id="c"*64)
@@ -51,6 +71,29 @@ class RecoveryTests(unittest.TestCase):
             self.assertCountEqual(outcomes, ["committed", "rejected"])
             self.assertIn(read(p), (new, other))
             results.close()
+
+
+    def test_process_death_before_and_after_rename(self):
+        for phase in ("before", "after"):
+            with self.subTest(phase=phase), tempfile.TemporaryDirectory() as d:
+                p = pathlib.Path(d) / "w"
+                old, new, remote = self.fixtures()
+                write(p, old, expected=None)
+                proc = multiprocessing.get_context("spawn").Process(target=crash_writer, args=(p, new, old, phase))
+                proc.start()
+                proc.join(15)
+                self.assertEqual(proc.exitcode, 91 if phase == "before" else 92)
+                self.assertEqual(read(p), old if phase == "before" else new)
+                self.assertEqual(recover(p, old, new, old, remote), new)
+
+    def test_restored_old_witness_with_missing_remote_tail_fails_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "w"
+            old, new, remote = self.fixtures()
+            write(p, old, expected=None)
+            with self.assertRaises(ValueError):
+                recover(p, old, new, old, {1: remote[1]})
+            self.assertEqual(read(p), old)
 
     def test_restart_recovery_from_old_and_new(self):
         for already_replaced in (False, True):
