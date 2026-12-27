@@ -235,6 +235,36 @@
       "url": "https://brill.com/display/book/9789004254831/B9789004254831_011.pdf#page=3",
       "type": "scholarly_monograph_critical_edition_witness_list",
       "note": "Official Brill open-access critical edition, Version B witness list, pp. 217–218. Sloane 1171 f.6r and f.14v are in Version B section; TCD 389 ff.101r–103v is explicitly Version B1."
+    },
+    {
+      "source_id": "SRC-BL-IMAGE-ACCESS",
+      "url": "https://www.bl.uk/services/digitisation",
+      "type": "institutional_digitisation_guidance",
+      "note": "Reference and digitisation routes, exact folio-side requirements, surrogate scanning and paid image ordering."
+    },
+    {
+      "source_id": "SRC-BL-IMAGING-TERMS",
+      "url": "https://www.bl.uk/terms/imaging-services",
+      "type": "institutional_imaging_terms",
+      "note": "Imaging terms updated January 2026; 30 working days standard turnaround after payment."
+    },
+    {
+      "source_id": "SRC-TCD-DIGITISED-PROJECTS",
+      "url": "https://www.tcd.ie/library/research-collections/projects/medieval/manuscripts.php",
+      "type": "institutional_digitisation_project_index",
+      "note": "Selected project manuscripts, digitisation ongoing; TCD MS 389 not listed on page inspected. Absence from this page does not prove no digital copy elsewhere."
+    },
+    {
+      "source_id": "SRC-TCD-CATALOGUE-GUIDANCE",
+      "url": "https://onprem.tcd.ie/library/research-collections/guide.php",
+      "type": "institutional_catalogue_and_contact_guidance",
+      "note": "Online catalogue covers many but not all collections; enquiries invited at rescoll@tcd.ie."
+    },
+    {
+      "source_id": "SRC-TCD-DIGITAL-RIGHTS",
+      "url": "https://www.tcd.ie/library/dris/copyright.php",
+      "type": "institutional_digital_rights_guidance",
+      "note": "Contact Digital.Collections@tcd.ie for image licensing and reuse questions."
     }
   ],
   "open_questions": [
@@ -249,7 +279,10 @@
     "What precise textual relationship, if any, connects the Sloane MS 1171 Version B witnesses at ff. 6r and 14v with TCD MS 389 ff. 101r–103v (Version B1)?",
     "What exact B1/B2 readings occur on Sloane MS 1171 f.6r and f.14v, and can they be assigned a subtype from the full apparatus?",
     "Does the critical edition's stemma support a direct TCD MS 389 → Sloane MS 1171 relationship for either folio, or only a shared textual tradition?",
-    "Can institutional images of Sloane MS 1171 f.6r and f.14v be obtained despite the empty Digitised Content field in the BL child record?"
+    "Can institutional images of Sloane MS 1171 f.6r and f.14v be obtained despite the empty Digitised Content field in the BL child record?",
+    "Does the British Library hold an existing surrogate or unpublished digital image of Sloane MS 1171 ff. 6r and 14v, and what would reference-quality images cost if not?",
+    "Does Trinity College Dublin hold a digital surrogate or catalogue finding aid for MS 389, and can ff. 101r–103v be supplied for non-commercial research?",
+    "Can TCD MS 389 be viewed in the Universal Viewer or Digital Collections despite not appearing in the selected Digitised Manuscripts project list?"
   ],
   "non_claims": [
     "This file is not a contents inventory.",
@@ -258,6 +291,36 @@
     "No new manuscript relationship has been established.",
     "No research problem has been generated.",
     "The BL child record 040-002113521 currently provides no digital image link or folio-by-folio contents enumeration.",
-    "TCD MS 389 is a parallel Version B1 witness; direct copying to Sloane MS 1171 f.6r or f.14v has not been established."
-  ]
+    "TCD MS 389 is a parallel Version B1 witness; direct copying to Sloane MS 1171 f.6r or f.14v has not been established.",
+    "No Sloane 1171 or TCD MS 389 images were acquired in this access investigation.",
+    "The absence of TCD MS 389 from the selected public Digitised Manuscripts project list does not prove that no digital copy exists elsewhere in TCD systems."
+  ],
+  "access_investigation": {
+    "status": "institutional_routes_identified_no_images_acquired",
+    "date": "2026-12-27",
+    "targets": [
+      {
+        "target": "BL Sloane MS 1171 f.6r",
+        "image_located": false,
+        "route": "no_cost_reference_enquiry_then_quote_if_no_existing_surrogate",
+        "paid_order_authorized": false
+      },
+      {
+        "target": "BL Sloane MS 1171 f.14v",
+        "image_located": false,
+        "route": "no_cost_reference_enquiry_then_quote_if_no_existing_surrogate",
+        "paid_order_authorized": false
+      },
+      {
+        "target": "TCD MS 389 ff.101r-103v",
+        "public_item_level_image_link_located": false,
+        "route": "enquire_with_TCD_Special_Collections_and_Digital_Collections",
+        "paid_order_authorized": false
+      }
+    ],
+    "identity_safeguard": "TCD MS 389 (Dublin) is distinct from Trinity College Cambridge MS R.14.56 (Trinity Compendium).",
+    "no_images_acquired": true,
+    "no_transcription_or_collation_performed": true,
+    "no_fees_incurred": true
+  }
 }
