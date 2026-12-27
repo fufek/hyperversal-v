@@ -328,3 +328,16 @@ The relation-model boundary suite now includes adversarial synthetic cases: a te
 
 
 The human procedure for applying these relation types is specified in [TEXT_IMAGE_ANNOTATION_PROTOCOL.md](./TEXT_IMAGE_ANNOTATION_PROTOCOL.md). It requires independent first-pass annotation where feasible, explicit evidence anchors, separate handling of layout/reference/caption/content/motif, and preservation of disagreements. The protocol is preparatory; no Sloane 1171 folio has been annotated under it.
+
+
+## Independent annotation disagreement study
+
+A synthetic two-annotator exercise now tests whether Grimoria preserves incompatible first-pass readings instead of forcing agreement:
+
+- Study: [INDEPENDENT_ANNOTATION_DISAGREEMENT_STUDY.md](./INDEPENDENT_ANNOTATION_DISAGREEMENT_STUDY.md)
+- Protocol: [TEXT_IMAGE_ANNOTATION_PROTOCOL.md](./TEXT_IMAGE_ANNOTATION_PROTOCOL.md)
+- Session model: [grimoria_annotation_sessions.py](../../../hv5/grimoria_annotation_sessions.py)
+- Synthetic page and two readings: [independent_annotation_disagreement_fixture.json](../../../data/grimoria/benchmarks/independent_annotation_disagreement_fixture.json)
+- Tests: [test_grimoria_annotation_sessions.py](../../../tests/test_grimoria_annotation_sessions.py)
+
+The model retains both records, reports exact differences in caption interpretation/target, textual-reference interpretation/target, proposed relation type and evidence basis, and leaves `consensus` null with status `unresolved`. It rejects duplicate first-pass submissions from the same annotator and does not treat a single annotation as agreement. All fixture content is synthetic and is not evidence about Sloane MS 1171.
