@@ -167,10 +167,22 @@ class AnnotationHistory:
         events = self._events()
         previous_hash = None
         failures: list[dict[str, str]] = []
+        latest_adjudication_id = None
         for index, row in enumerate(events):
             payload = row["payload"]
             integrity = payload.get("integrity", {})
             record = payload.get("record", {})
+            expected_type = SESSION_EVENT if index == 0 else ADJUDICATION_EVENT
+            expected_supersedes = None if index == 0 else latest_adjudication_id
+            if row["event_type"] != expected_type:
+                failures.append({"event_id": row["event_id"], "problem": "unexpected_event_type"})
+            if row["supersedes_event_id"] != expected_supersedes:
+                failures.append({"event_id": row["event_id"], "problem": "supersession_link_mismatch"})
+            expected_record_type = "independent_annotation_session" if index == 0 else "adjudication"
+            if record.get("record_type") != expected_record_type:
+                failures.append({"event_id": row["event_id"], "problem": "record_type_mismatch"})
+            if index > 0 and isinstance(record.get("event"), dict):
+                latest_adjudication_id = record["event"].get("event_id")
             expected = _digest(
                 row["event_id"], row["event_type"], row["entity_type"],
                 row["entity_id"], row["created_at"], row["supersedes_event_id"],
@@ -182,10 +194,8 @@ class AnnotationHistory:
                 failures.append({"event_id": row["event_id"], "problem": "previous_hash_mismatch"})
             if integrity.get("event_hash") != expected:
                 failures.append({"event_id": row["event_id"], "problem": "event_hash_mismatch"})
-            if index == 0 and row["event_type"] != SESSION_EVENT:
-                failures.append({"event_id": row["event_id"], "problem": "missing_session_root"})
-            if index > 0 and row["event_type"] != ADJUDICATION_EVENT:
-                failures.append({"event_id": row["event_id"], "problem": "unexpected_event_type"})
+            if index == 0 and row["supersedes_event_id"] is not None:
+                failures.append({"event_id": row["event_id"], "problem": "session_root_must_not_supersede"})
             previous_hash = integrity.get("event_hash")
         return {
             "schema": "grimoria.annotation_history_integrity.v1",
