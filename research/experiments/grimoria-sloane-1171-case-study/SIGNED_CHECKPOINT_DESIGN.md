@@ -1,153 +1,213 @@
-# Signed external checkpoints — design and threat model
+# Signed external checkpoints — protocol, trust model, recovery, and threat model
 
 **Status:** design prototype only; not integrated with `ResearchMemory` or `AnnotationHistory`.
 **Parent:** checkpoint prototype PR #148.
-**Decision under evaluation:** Ed25519 signatures made with a private key kept outside the repository and Grimoria database; GitHub stores signed checkpoint records.
+**Decision under evaluation:** Ed25519 signatures made locally with a private key kept outside the repository and Grimoria database; GitHub stores signed checkpoint records.
 **Non-goals:** migration, database changes, automatic signing in GitHub Actions, production key generation, or integration.
 
-## 1. Design summary
+## 1. Security objective and limits
 
-A checkpoint is a small, signed commitment to the current head of one annotation session. It contains no annotation text and no source documents.
+A checkpoint is a signed commitment to a specific annotation-event-chain head. It is intended to make later alteration or rollback detectable, provided the verifier retains an independent trust anchor (the local witness) and the signing key remains trustworthy.
 
-The signed payload should contain:
+The signature proves only that the holder of a particular private key signed the exact checkpoint bytes. It does **not** prove that annotations, source attributions, adjudications, or the database history were true, complete, or correctly interpreted.
 
-- `schema_version` and a fixed domain/version identifier;
-- an opaque, random `session_id` (not a manuscript title or user identifier);
-- a monotonically increasing `sequence`;
-- `event_count`, `last_event_id`, and `head_hash` for the event chain;
-- `previous_record_hash`, linking this checkpoint to the preceding signed record;
-- `key_id`, identifying the expected public key;
-- `created_at_claim`, an informational clock claim only (not a trusted timestamp).
+GitHub is storage and distribution, not the trust root. A local witness is required to detect deletion of the remote tail. A witness stored only on the same computer is not protection against full compromise or restoration of both the database and witness to an older snapshot.
 
-The signature is detached or embedded in an envelope. The signature covers the canonical bytes of the complete payload, including the domain/version identifier. The record hash is SHA-256 over the canonical envelope including the signature. The next checkpoint refers to that record hash, not merely to the payload hash.
+## 2. Normative record protocol (v1)
 
-### Cryptographic choice
+There is exactly one envelope format. Detached signatures and alternative encodings are not permitted in protocol v1.
 
-Use Ed25519:
-- private key: signs checkpoints; never committed, uploaded as an artifact, placed in GitHub Actions secrets, or stored in the Grimoria database;
-- public key: may be published in the repository for discovery, but its fingerprint must also be pinned in a local trust configuration that is not fetched blindly from the same GitHub location;
-- `key_id`: SHA-256 fingerprint of the raw public key;
-- signature: 64-byte Ed25519 signature, encoded as base64 in the envelope.
+### 2.1 Payload
 
-The signing message should be domain-separated, e.g. `GRIMORIA-SIGNED-CHECKPOINT-V1\0 || canonical_payload`. Canonical serialization must be fixed by specification and tested across implementations before production use. A Python-only sorted-JSON encoding is not, by itself, a cross-language canonicalization standard; RFC 8785/JCS or an equivalently precise profile must be selected.
+The JSON envelope has exactly two top-level members: `payload` and `signature`. The payload has exactly these members:
 
-This PR's tests use a deliberately fake test signer to exercise protocol logic. They do **not** implement or validate Ed25519. Production crypto-library selection and interoperability tests remain a separate decision.
+- `protocol`: the literal string `grimoria.signed-checkpoint.v1`;
+- `session_id`: 32 lowercase hexadecimal characters generated uniformly at random; it is not derived from a manuscript, person, or database identifier;
+- `sequence`: positive JSON integer, starting at 1 and increasing by exactly one;
+- `event_count`: non-negative JSON integer;
+- `head_hash`: 64 lowercase hexadecimal characters, the digest of the event-chain head under the separately specified AnnotationHistory chain format;
+- `previous_record_hash`: null only for sequence 1; otherwise 64 lowercase hexadecimal characters;
+- `key_id`: 64 lowercase hexadecimal characters, defined below;
+- `created_at_claim`: RFC 3339 UTC string for operator diagnostics only. It is not trusted time and is not used to establish ordering.
 
-## 2. Roles and data flow
+The protocol deliberately omits the internal `last_event_id`. It can expose database structure and is not needed when the verifier compares the recomputed event count and head hash. If a future protocol needs a last-event reference, it must be a random, session-scoped external identifier—not a raw internal database ID—and requires a versioned protocol change.
 
-1. Grimoria computes a `ChainHead` after a successful event append.
-2. A local signer reads the head and the last verified signed checkpoint.
-3. The signer verifies the complete available checkpoint chain and checks its local monotonic witness.
-4. The signer constructs the next sequence, signs the payload locally, and emits a signed record.
-5. The signed record is committed to a dedicated GitHub branch, one immutable-by-convention file per session and sequence (for example `anchors/<opaque-session-id>/<sequence>.json`).
-6. A verifier fetches the records, verifies signatures and predecessor links, and compares the newest checkpoint with the live database head.
-7. The verifier updates its local witness only after successful verification and durable receipt of the new record.
+Unknown or missing members, duplicate JSON object keys, booleans in integer fields, negative values, floating-point values, non-canonical hex, invalid UTF-8, and invalid timestamp syntax are rejected. Implementations must not silently coerce types.
 
-GitHub Actions must not receive the private signing key. The first prototype should assume explicit local signing and publication by the operator. This avoids turning a repository-controlled workflow into an authority that can sign arbitrary history.
+### 2.2 Canonicalization and signature
 
-GitHub is a storage and distribution location, not the cryptographic trust root. A dedicated branch and non-force-push conventions reduce accidental rewrites, but repository administrators can still delete refs, rewrite history, or remove files.
+- Canonicalization: RFC 8785 JSON Canonicalization Scheme (JCS), applied to the payload and envelope. No implementation-specific sorted-JSON substitute is allowed.
+- Character encoding: UTF-8.
+- Algorithm: Ed25519 only in protocol v1.
+- Public key: exactly 32 raw Ed25519 bytes, represented as base64 in a separately distributed key document.
+- Signature: exactly 64 raw Ed25519 bytes, represented as standard padded base64 in the envelope's `signature` member.
+- `key_id`: lowercase hex SHA-256 of the 32 raw public-key bytes.
+- Signing message: the exact byte concatenation `GRIMORIA-SIGNED-CHECKPOINT-V1\0` followed by JCS(payload).
+- Record hash: lowercase hex SHA-256 of JCS(the complete envelope, including the base64 signature).
 
-## 3. What the model protects
+The verifier must validate the envelope schema and canonicalization rules before signature verification. It must derive `key_id` from the trusted raw public key and compare it to the payload. It must not accept an algorithm chosen by an untrusted payload. There is no algorithm negotiation in v1.
 
-Assuming the private key and locally pinned public-key fingerprint remain trustworthy:
+The test suite's `SyntheticSigner` is a deliberately non-cryptographic test double. It does not validate Ed25519, base64 interoperability, JCS implementations, or cryptographic-library behavior. Those require a later implementation and independent interoperability vectors.
 
-- **Database-only alteration:** an attacker who changes database events or the current head cannot create a matching valid signature for a new checkpoint.
-- **Checkpoint payload alteration:** changing a signed field invalidates the signature.
-- **Record substitution or reordering:** predecessor hashes and sequence checks expose gaps, forks, and reordered records in the verified chain.
-- **GitHub-side content modification:** altered payloads or signatures fail verification.
-- **Tail deletion / rollback:** detectable when the verifier has retained a trusted local witness containing at least the highest previously accepted sequence and record hash. A GitHub history that ends before that witness is a rollback, not a valid current history.
+## 3. Trust boundaries and signing authorization
 
-The signature proves that the holder of the private key signed those bytes. It does not prove that the underlying annotation, source attribution, or adjudication was correct.
+### 3.1 Roles
 
-## 4. What the model does not protect
+1. **Database / Grimoria:** stores research events and computes a candidate chain head. It is treated as mutable and potentially compromised input, not as an authority.
+2. **Verifier:** validates the previously signed checkpoint chain, local witness, and the current database event chain.
+3. **Local signer / operator:** holds or unlocks the private key and explicitly authorizes signing a verified candidate state.
+4. **GitHub:** stores and distributes signed envelopes. It is not trusted to establish authenticity, ordering, or latestness.
+5. **Local witness:** records the highest accepted remote record independently of GitHub. It is a rollback detector, not a signing key.
 
-- **No witness, no proof of latestness:** if an attacker deletes the newest GitHub records and the verifier has no independently retained last-seen sequence/hash, the remaining older signed prefix still verifies. Signatures alone cannot reveal that a later record once existed.
-- **Full host compromise:** if the attacker controls the machine while the private key is available, they may sign fabricated checkpoints. Keeping the key outside the repository and database does not protect against a compromised signing host.
-- **Key theft or misuse:** anyone with the private key can produce valid signatures until the key is revoked or superseded through a trusted process.
-- **GitHub deletion / outage:** signatures do not provide availability. GitHub administrators or account compromise can delete records or make them inaccessible; a local witness can detect rollback but cannot restore deleted bytes.
-- **Trusted time:** `created_at_claim`, Git commit timestamps, and ordinary GitHub upload times are not trusted timestamp authority evidence.
-- **Confidentiality:** signatures do not encrypt records. A public repository exposes every stored manifest. Keep records minimal and opaque; never include manuscript content, annotation text, personal data, or sensitive identifiers.
-- **Correctness of the source chain:** a valid signature authenticates a commitment, not the correctness or completeness of the events represented by it.
-- **Denial of service:** a malicious repository administrator can block publication, delete a branch, or refuse access.
-- **Compromise of both signing key and witness:** an attacker who can replace the key/trust configuration and the independent witness may be able to construct an apparently valid alternate history.
+### 3.2 Required pre-sign checks
 
-## 5. The local witness is essential
+The signer MUST NOT sign a `ChainHead` merely because Grimoria or the database supplied it. Before signing sequence N+1, the signing procedure must:
 
-The verifier must retain a small witness outside GitHub:
+1. Verify the complete available signed-record chain from sequence 1 through N, including signatures, exact sequence progression, predecessor hashes, and the pinned key identity.
+2. Compare that chain with the local witness. A missing witness on an established installation, a lower remote sequence, or a same-sequence hash mismatch is a hard failure. First use is a separate explicit trust-on-first-use ceremony.
+3. Independently read a consistent, read-only snapshot/export of the database event history and recompute its event-chain integrity using the AnnotationHistory chain rules. Do not trust a cached head or a head returned by the append operation alone.
+4. For an existing session, recompute the prefix ending at the previous signed checkpoint's `event_count`; it MUST equal the previous checkpoint's `event_count` and `head_hash`. Then validate every subsequent event and recompute the candidate head. This binds the new checkpoint to the previously anchored prefix and detects edits to already anchored history.
+5. Reject missing, duplicated, reordered, malformed, or invalidly linked events; reject a candidate whose sequence/count does not represent a valid extension of the prior checkpoint.
+6. Display the candidate session, sequence, event count, and head fingerprint to the operator. Require explicit operator approval before invoking the signing key.
+
+For the first checkpoint, there is no prior signed prefix. The operator must explicitly attest that the complete source history has been reviewed and verified under the declared local procedure. This is trust-on-first-use, not proof against a previously compromised database.
+
+If the event store cannot provide a consistent snapshot, verification must stop. The design does not prescribe a database locking implementation; that belongs to a later integration review.
+
+### 3.3 Critical distinction
+
+A valid signature over a head supplied by a compromised database would authenticate the operator's signature, not the truth of that head. The independent history recomputation and comparison with the previous signed prefix are therefore mandatory security steps, not optional diagnostics.
+
+## 4. Local witness: persistence and anti-rollback
+
+The witness tuple is:
+
 `(session_id, highest_accepted_sequence, highest_accepted_record_hash, key_id)`.
 
-The witness must not be silently reconstructed from GitHub after a verification failure. If GitHub's latest sequence is below the witness, or the same sequence has a different hash, verification fails closed and reports rollback/fork.
+It must be stored outside GitHub and separately from the Grimoria database. The private key and witness should not be treated as independent if both are accessible to the same compromised host.
 
-A local witness stored beside the database is useful against a GitHub-only rewrite, but not against a full compromise of that computer. For stronger separation, periodically export or back up the witness to a separate offline location. The signing key and witness should not be treated as independent if they are both accessible to the same compromised host.
+### 4.1 Durable update protocol
 
-After an event append succeeds but checkpoint signing or publication fails, the state is `checkpoint_out_of_sync`. Do not silently create a replacement checkpoint from the shortened or current database state. Recovery requires inspection and an explicit operator decision.
+A witness update is permitted only after the entire remote record chain has been verified and the new record bytes have been durably received. The update procedure is:
 
-## 6. Key custody and lifecycle
+1. Validate the candidate witness and monotonic progression against the currently trusted witness.
+2. Write the complete new witness to a uniquely named temporary file in the same directory as the active witness.
+3. Flush userspace buffers and call `fsync` on the temporary file.
+4. Atomically replace the active witness with the temporary file using same-filesystem rename/replace.
+5. Call `fsync` on the containing directory where supported.
+6. Re-read and validate the active witness before reporting success.
 
-Initial low-cost operating assumption:
-- generate an Ed25519 key pair on a trusted local machine;
-- keep the private key encrypted and offline when not signing (for example, on removable storage with a separate backup);
-- never put the private key in Git, the database, GitHub Actions variables/secrets, or logs;
-- pin the public-key fingerprint locally; a public key committed to GitHub is a convenience copy, not the sole trust source;
-- sign only after verifying the current chain and local witness;
-- keep old public keys available for historical verification.
+A failed write before atomic replacement must leave the prior witness intact and must not report advancement. If a crash occurs after replacement but before directory synchronization, recovery must inspect both the active witness and the separately retained offline copy; the implementation must not guess which state survived.
 
-Key rotation must be an explicit, signed transition: the currently trusted key signs a transition naming the next key fingerprint and activation sequence. The new key must be independently confirmed before trust changes. If the old key is lost or suspected compromised, do not silently replace it; mark the chain as requiring manual recovery and record the trust break.
+This is a design requirement, not a claim that the current prototype implements durable witness storage. Filesystem semantics differ; production behavior must be tested on the target platform.
 
-A hardware token could reduce private-key exposure but is not required for this design and may add cost or setup burden. No paid service is assumed.
+### 4.2 Backup rollback and witness loss
 
-## 7. GitHub storage rules
+A backup restored to an older witness can make a remote tail deletion appear valid if there is no other independent witness. Therefore:
 
-- Store one signed record per sequence; never overwrite a prior record.
-- Use opaque session IDs and minimal manifests.
-- Publish to a dedicated branch, separate from `main` and the existing research branches.
-- Require fast-forward publication and reject an unexpected branch tip; serialize writers to avoid concurrent sequence allocation.
-- Verify downloaded bytes locally; do not trust filenames, branch names, commit messages, or GitHub timestamps.
-- Keep an independently retained local witness.
+- keep a periodic offline witness copy on separate removable media or another independently controlled location;
+- compare the active witness with that offline copy before accepting a remote history;
+- if either trusted copy is missing, inconsistent, or older than the other, fail closed and require explicit recovery;
+- never reconstruct a missing witness automatically from GitHub;
+- if both copies are lost, latestness cannot be proven from GitHub's valid signed prefix alone.
+
+A second copy on the same disk or in the same account is not an independent anti-rollback boundary. A stronger remote witness service would require a separately reviewed trust and availability model; none is assumed here.
+
+## 5. GitHub publication and concurrency
+
+- Store one envelope per session and sequence on a dedicated branch, for example `anchors/<session_id>/<sequence>.json`.
+- Never overwrite an existing sequence file.
+- Publish only by fast-forward update from the expected branch tip. Reject unexpected tip changes and serialize writers.
+- Verify downloaded bytes locally; filenames, branch names, commit messages, and GitHub timestamps are not evidence.
 - Treat branch protection, rulesets, tags, releases, and repository permissions as operational friction, not cryptographic immutability.
-- Do not use a GitHub Actions workflow to sign unless a later, separately reviewed design introduces a genuinely external signing authority.
+- Do not give the private key to GitHub Actions. Initial signing is an explicit local operator action.
+- A publication failure after signing leaves the local state pending/out-of-sync. Retain the signed bytes safely and require explicit retry/reconciliation; do not silently create a different record for the same sequence.
 
-Because the repository is currently public, publishing even opaque checkpoint metadata is a disclosure decision. This design must not publish manuscript names, annotation content, user identifiers, or raw database event payloads.
+The repository is public. Opaque identifiers do not guarantee anonymity. Sequence numbers, event counts, timestamps, publication cadence, and repeated hashes may reveal activity patterns or enable correlation. Publish the minimum metadata possible; never include manuscript names, annotation content, personal identifiers, raw event payloads, or internal database IDs. A privacy review is required before any real records are published.
 
-## 8. Failure policy
+## 6. Key lifecycle, rotation, and compromise
 
-| Condition | Required result |
+- Generate the Ed25519 key pair locally on a trusted machine.
+- Keep the private key encrypted and offline when not signing; keep a backup under separate physical custody.
+- Never store private key material in Git, the database, GitHub Actions secrets, artifacts, or logs.
+- Pin the expected public-key fingerprint in local trust configuration obtained independently of the GitHub copy.
+- Retain old public keys for historical verification.
+
+A normal rotation requires an explicit transition record signed by the currently trusted key, naming the new key fingerprint and activation sequence, plus independent operator confirmation of the new public key. A transition signed by an old key is **not sufficient** if that old key may already be compromised.
+
+If a key is suspected stolen, stop accepting new records under it, preserve evidence, mark a trust break, and require an out-of-band recovery ceremony: independently verify the replacement public-key fingerprint, establish a new trust epoch, and document which historical records remain trusted. Do not claim that a new key retroactively repairs signatures made during a possible compromise window. If the old key is lost but not known compromised, recovery is still manual and must not silently rewrite history.
+
+## 7. Threat model
+
+### Protected, under stated assumptions
+
+- Database-only modification of events already covered by a prior checkpoint: detected when the verifier recomputes the anchored prefix and compares it with the signed head.
+- Modification of a signed payload or signature: rejected by signature verification.
+- Record substitution, reordering, gaps, or forks: rejected by sequence and predecessor checks.
+- GitHub-side content modification: rejected by signature/hash verification.
+- GitHub tail deletion or rollback: detected when the verifier retains an independently trusted witness at or beyond the deleted tail.
+- Modification of the database after the last checkpoint: detected only if the independent event-chain validation finds an invalid chain; a valid but factually false new annotation still requires human research adjudication.
+
+### Not protected
+
+- A fully compromised signing host while the private key is available.
+- Theft or misuse of the private key before compromise is detected and trust is reset.
+- False or misleading source annotations that are validly entered and explicitly signed.
+- First-checkpoint trust-on-first-use against a database already compromised before anchoring.
+- Tail deletion when all independent witnesses are lost or rolled back together.
+- Simultaneous compromise of the signing key and all witness/trust copies.
+- GitHub deletion, account lockout, outage, or denial of service; witnesses detect rollback but cannot restore unavailable bytes.
+- Trusted time: `created_at_claim`, Git commit timestamps, and ordinary GitHub upload times are not trusted timestamp evidence.
+- Confidentiality or anonymity of public metadata.
+
+## 8. Recovery matrix
+
+| Incident | Required response |
 |---|---|
-| Valid signature, valid sequence/link, matches witness progression | Accept |
-| Invalid signature or unknown key | Reject; do not update witness |
-| Sequence gap, duplicate with different hash, or predecessor mismatch | Reject; report fork/gap |
-| GitHub history shorter than local witness | Reject; report rollback/tail deletion |
-| Same sequence as witness but different record hash | Reject; report fork |
-| No witness on first use | Require explicit trust-on-first-use confirmation; do not silently trust remote latest |
-| Database head differs from latest verified checkpoint | Report mismatch; do not auto-re-anchor |
-| Append succeeded but signing/publication failed | Mark `checkpoint_out_of_sync`; require explicit recovery |
+| Invalid signature, unknown key, malformed envelope | Reject; do not update witness; preserve bytes and diagnostics |
+| Sequence gap, predecessor mismatch, fork | Reject; stop publication; investigate branch and local copies |
+| Remote history shorter than witness | Reject as rollback/tail deletion; do not re-anchor |
+| Active witness older than offline witness | Reject; restore only after comparing trusted copies and documenting recovery |
+| Both witness copies lost | Latestness is unprovable; require explicit new trust ceremony and mark the gap |
+| Private key lost, no compromise suspected | Stop signing; manual key-recovery/rotation procedure; no silent replacement |
+| Private key suspected compromised | Stop trusting new signatures from that key; establish out-of-band new trust epoch |
+| Database differs from last signed checkpoint | Reject candidate; preserve DB snapshot; investigate; no auto-reanchor |
+| Event append succeeded, signing failed | Mark `checkpoint_out_of_sync`; preserve event history; explicit recovery required |
+| Signing succeeded, GitHub publication failed | Retain exact signed envelope; retry publishing the same bytes only after verifying expected branch tip |
+| Crash during witness update | Inspect active and offline witnesses; never infer advancement from partial/temp files |
 
-## 9. Synthetic test plan
+## 9. Synthetic test requirements
 
-The accompanying tests exercise the protocol state machine with a test-only signer and synthetic records. Required cases:
+The design tests must cover at least:
 
-1. valid signature and linked record accepted;
+1. valid synthetic signature and linked record accepted;
 2. signed payload modification rejected;
 3. signature modification rejected;
 4. unknown key rejected;
-5. sequence gap or predecessor mismatch rejected;
-6. same-sequence fork rejected;
-7. GitHub tail deletion detected when a local witness exists;
-8. the same tail deletion is **not** detectable from the remaining signed prefix alone (documented limitation);
-9. a witness is not advanced after any verification failure.
+5. sequence gap and predecessor mismatch rejected;
+6. same-sequence fork rejected by the witness;
+7. remote tail deletion detected with a retained witness;
+8. the same deletion is not detectable from the valid prefix alone;
+9. failed verification does not advance witness;
+10. database alteration to an already anchored prefix is rejected before signing;
+11. signing is denied without explicit operator approval;
+12. witness write failure before atomic replacement leaves the old witness intact;
+13. rollback of the active witness relative to the offline copy is detected;
+14. key replacement without a valid trusted transition is rejected conceptually by the protocol state machine.
 
-These tests do not establish Ed25519 security, cross-language canonicalization, GitHub branch protection, or production key custody. Those require separate implementation and operational reviews.
+Tests that use in-memory dictionaries or synthetic signers are state-machine tests only. They do not prove filesystem crash consistency, Ed25519 security, JCS interoperability, hardware-backed key custody, GitHub branch protection, or correctness of manuscript research.
 
-## 10. Decision gates before integration
+## 10. Decision gates before implementation
 
-Integration with `ResearchMemory` or `AnnotationHistory` is out of scope until all of the following are separately reviewed:
+No integration with `ResearchMemory` or `AnnotationHistory` until a separate review confirms:
 
-- exact canonicalization profile and Ed25519 implementation;
-- key generation, encrypted storage, backup, rotation, revocation, and recovery;
-- local witness location and backup procedure;
-- GitHub publication concurrency and fast-forward enforcement;
+- an Ed25519 implementation and published cross-language JCS test vectors;
+- exact event-chain recomputation against a consistent database snapshot;
+- operator review and explicit approval in the signing workflow;
+- encrypted key storage, offline backup, rotation, revocation, and compromise recovery;
+- active and offline witness storage, filesystem-specific durability tests, and restore procedure;
+- GitHub fast-forward publication and concurrency handling;
 - privacy review of public metadata;
-- behavior for interrupted event/checkpoint writes;
-- failure-injection tests and independent verification from a clean environment.
+- failure-injection tests on the target filesystem and clean-environment verification.
 
 No migration, existing-memory modification, or `main` change is authorized by this design.
