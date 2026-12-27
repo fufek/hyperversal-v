@@ -11,6 +11,11 @@ on:
         description: "Deterministic seed (defaults to UTC date)"
         required: false
         default: ""
+      dry_run:
+        description: "Only evaluate the 72-hour gate; skip research and report publication"
+        type: boolean
+        required: true
+        default: true
 
 permissions:
   contents: read
@@ -25,6 +30,7 @@ jobs:
     timeout-minutes: 3
     permissions:
       actions: read
+      contents: read
     outputs:
       due: ${{ steps.check.outputs.due }}
     steps:
@@ -44,9 +50,29 @@ jobs:
             --artifacts "$RUNNER_TEMP/artifacts.json" \
             --github-output "$GITHUB_OUTPUT"
 
+  dry-run-summary:
+    needs: interval-gate
+    if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    permissions:
+      contents: read
+    steps:
+      - name: Report gate decision without running research
+        env:
+          DUE: ${{ needs.interval-gate.outputs.due }}
+        run: |
+          set -euo pipefail
+          echo "Dry-run mode: research and publication are disabled."
+          if [[ "$DUE" == "true" ]]; then
+            echo "Result: the 72-hour gate would allow a research run."
+          else
+            echo "Result: the 72-hour gate would defer the research run."
+          fi
+
   resolve-source:
     needs: interval-gate
-    if: needs.interval-gate.outputs.due == 'true'
+    if: needs.interval-gate.outputs.due == 'true' && (github.event_name != 'workflow_dispatch' || inputs.dry_run != true)
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
