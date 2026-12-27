@@ -325,3 +325,6 @@ The module `hv5/grimoria_text_image_relations.py`, its tests and the fixture fil
 
 
 The relation-model boundary suite now includes adversarial synthetic cases: a textual mention with multiple possible diagram referents, a shared motif whose common-source provenance remains unresolved, and a legible but scope-ambiguous caption. The model preserves observed motif correspondence separately from open provenance questions; ambiguous references and captions remain `uncertain` rather than being promoted to `refers_to` or `illustrates`. These fixtures are synthetic and are not observations about Sloane 1171.
+
+
+The human procedure for applying these relation types is specified in [TEXT_IMAGE_ANNOTATION_PROTOCOL.md](./TEXT_IMAGE_ANNOTATION_PROTOCOL.md). It requires independent first-pass annotation where feasible, explicit evidence anchors, separate handling of layout/reference/caption/content/motif, and preservation of disagreements. The protocol is preparatory; no Sloane 1171 folio has been annotated under it.
