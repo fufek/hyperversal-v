@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/hyperversal-v.tar.gz"
-          curl --fail --location --retry 3 \
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 15 --max-time 300 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \
