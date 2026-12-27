@@ -7,6 +7,12 @@ on:
       - deploy/grimoria/report_client.py
       - deploy/grimoria/test_report_client.py
       - .github/workflows/grimoria-report-prototype.yml
+  pull_request:
+    branches: [experiment/grimoria-self-hosted-runtime]
+    paths:
+      - deploy/grimoria/report_client.py
+      - deploy/grimoria/test_report_client.py
+      - .github/workflows/grimoria-report-prototype.yml
 permissions:
   contents: read
 jobs:
