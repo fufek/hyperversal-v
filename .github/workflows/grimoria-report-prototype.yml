@@ -7,23 +7,32 @@ on:
       - deploy/grimoria/report_client.py
       - deploy/grimoria/test_report_client.py
       - .github/workflows/grimoria-report-prototype.yml
+  pull_request:
+    branches: [experiment/grimoria-self-hosted-runtime]
+    paths:
+      - deploy/grimoria/report_client.py
+      - deploy/grimoria/test_report_client.py
+      - .github/workflows/grimoria-report-prototype.yml
 permissions:
   contents: read
 jobs:
   synthetic-report:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Fetch exact source snapshot through GitHub archive API
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl --fail --silent --show-error --location \
+          set -euo pipefail
+          archive="$RUNNER_TEMP/source.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --connect-timeout 15 --max-time 300 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \
-            --output "$RUNNER_TEMP/source.tar.gz"
-          tar -xzf "$RUNNER_TEMP/source.tar.gz" -C "$GITHUB_WORKSPACE" --strip-components=1
-      - uses: actions/setup-python@v5
+            --output "$archive"
+          tar -xzf "$archive" -C "$GITHUB_WORKSPACE" --strip-components=1
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: '3.12'
       - name: Run verifier tests
@@ -41,7 +50,7 @@ jobs:
           import hashlib, json, os
           from pathlib import Path
           root = Path("bundle")
-          data = b'{"kind":"synthetic","result":"prototype executed"}\n'
+          data = b'{"kind":"synthetic","result":"prototype executed"}\\n'
           (root / "report.json").write_bytes(data)
           manifest = {
               "schema": "grimoria.report.v1",
@@ -56,7 +65,7 @@ jobs:
           PY
       - name: Verify synthetic bundle
         run: python deploy/grimoria/report_client.py bundle --repository "$GITHUB_REPOSITORY" --database "$RUNNER_TEMP/receipts.sqlite"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: grimoria-synthetic-report
           path: bundle/
