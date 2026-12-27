@@ -6,6 +6,11 @@ on:
     paths:
       - research/experiments/grimoria-grt-pilot/**
       - .github/workflows/grimoria-grt-pilot.yml
+  pull_request:
+    branches: [experiment/grimoria-self-hosted-runtime]
+    paths:
+      - research/experiments/grimoria-grt-pilot/**
+      - .github/workflows/grimoria-grt-pilot.yml
 permissions:
   contents: read
 jobs:
