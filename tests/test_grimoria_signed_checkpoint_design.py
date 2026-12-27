@@ -8,6 +8,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import tempfile
 import unittest
 from copy import deepcopy
@@ -75,6 +76,20 @@ def _is_lower_hex(value, length):
     )
 
 
+RFC3339_UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$")
+
+
+def validate_rfc3339_utc(value):
+    # Narrow profile: UTC Z only; leap seconds are rejected by datetime.
+    if not isinstance(value, str) or not RFC3339_UTC.fullmatch(value):
+        raise ValueError("invalid RFC3339 UTC timestamp")
+    try:
+        datetime.strptime(value[:-1].split(".", 1)[0], "%Y-%m-%dT%H:%M:%S")
+    except ValueError as exc:
+        raise ValueError("invalid RFC3339 UTC timestamp") from exc
+    return True
+
+
 def verify_envelope(envelope, trusted_keys):
     if not isinstance(envelope, dict) or set(envelope) != {"payload", "signature"}:
         raise ValueError("invalid envelope fields")
@@ -104,15 +119,7 @@ def verify_envelope(envelope, trusted_keys):
     elif not _is_lower_hex(predecessor, 64):
         raise ValueError("invalid predecessor hash")
 
-    timestamp = payload["created_at_claim"]
-    if not isinstance(timestamp, str):
-        raise ValueError("invalid timestamp")
-    try:
-        parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
-    except ValueError as exc:
-        raise ValueError("invalid timestamp") from exc
-    if parsed.tzinfo is None or parsed.utcoffset().total_seconds() != 0 or not timestamp.endswith("Z"):
-        raise ValueError("timestamp must be UTC RFC3339")
+    validate_rfc3339_utc(payload["created_at_claim"])
 
     signature = envelope["signature"]
     if not isinstance(signature, str):
@@ -132,12 +139,34 @@ def verify_envelope(envelope, trusted_keys):
     return record_hash(envelope)
 
 
+WITNESS_FIELDS = {"session_id", "sequence", "record_hash", "key_id"}
+
+
+def validate_witness(witness):
+    if not isinstance(witness, dict) or set(witness) != WITNESS_FIELDS:
+        raise ValueError("invalid witness fields")
+    if not _is_lower_hex(witness["session_id"], 32):
+        raise ValueError("invalid witness session id")
+    if not isinstance(witness["sequence"], int) or isinstance(witness["sequence"], bool) or witness["sequence"] < 1:
+        raise ValueError("invalid witness sequence")
+    if not _is_lower_hex(witness["record_hash"], 64):
+        raise ValueError("invalid witness record hash")
+    if not _is_lower_hex(witness["key_id"], 64):
+        raise ValueError("invalid witness key id")
+    return True
+
+
 def verify_history(records, trusted_keys, witness=None, expected_session_id=None):
     previous_hash = None
     previous_sequence = 0
     accepted_hashes = {}
     chain_session = expected_session_id
     pinned_key_id = None
+    previous_event_count = None
+    if expected_session_id is not None and not _is_lower_hex(expected_session_id, 32):
+        raise ValueError("invalid expected session id")
+    if witness is not None:
+        validate_witness(witness)
 
     for envelope in records:
         current_hash = verify_envelope(envelope, trusted_keys)
@@ -151,6 +180,8 @@ def verify_history(records, trusted_keys, witness=None, expected_session_id=None
             raise ValueError("sequence gap or rollback")
         if payload["previous_record_hash"] != previous_hash:
             raise ValueError("predecessor mismatch")
+        if previous_event_count is not None and payload["event_count"] <= previous_event_count:
+            raise ValueError("event_count must increase monotonically")
         if pinned_key_id is None:
             pinned_key_id = payload["key_id"]
         elif payload["key_id"] != pinned_key_id:
@@ -158,6 +189,7 @@ def verify_history(records, trusted_keys, witness=None, expected_session_id=None
         accepted_hashes[payload["sequence"]] = current_hash
         previous_hash = current_hash
         previous_sequence = payload["sequence"]
+        previous_event_count = payload["event_count"]
 
     if witness is not None:
         if chain_session != witness["session_id"]:
@@ -245,17 +277,52 @@ def compare_active_and_offline_witness(active, offline):
     return True
 
 
-def accept_key_transition(current_key_id, next_key_id, old_key_signature_valid,
-                          independently_confirmed):
-    if not old_key_signature_valid:
-        raise ValueError("invalid transition signature")
-    if not independently_confirmed:
-        raise ValueError("new key not independently confirmed")
-    if current_key_id == next_key_id:
-        raise ValueError("key did not change")
-    # Protocol v1 does not permit an in-chain key change. This result is a
-    # separately approved new trust epoch, not an ordinary checkpoint.
-    return next_key_id
+def verify_key_transition(transition, old_key_id, old_verifier,
+                          approval_key_id, approval_verifier):
+    fields = {"payload", "old_key_signature", "approval_key_id",
+              "independent_approval_signature"}
+    if not isinstance(transition, dict) or set(transition) != fields:
+        raise ValueError("invalid transition envelope")
+    payload = transition["payload"]
+    if not isinstance(payload, dict) or set(payload) != {
+        "protocol", "previous_epoch", "next_epoch", "created_at_claim"
+    }:
+        raise ValueError("invalid transition payload")
+    if payload["protocol"] != "grimoria.key-epoch-transition.v1":
+        raise ValueError("unsupported transition protocol")
+    validate_rfc3339_utc(payload["created_at_claim"])
+    previous, following = payload["previous_epoch"], payload["next_epoch"]
+    if not isinstance(previous, dict) or set(previous) != {
+        "session_id", "key_id", "final_sequence", "final_record_hash"
+    }:
+        raise ValueError("invalid previous epoch")
+    if not isinstance(following, dict) or set(following) != {
+        "session_id", "key_id", "activation_sequence"
+    }:
+        raise ValueError("invalid next epoch")
+    validate_witness({"session_id": previous["session_id"],
+                      "sequence": previous["final_sequence"],
+                      "record_hash": previous["final_record_hash"],
+                      "key_id": previous["key_id"]})
+    if not _is_lower_hex(following["session_id"], 32) or not _is_lower_hex(following["key_id"], 64):
+        raise ValueError("invalid next epoch identity")
+    if following["activation_sequence"] != 1 or isinstance(following["activation_sequence"], bool):
+        raise ValueError("invalid activation sequence")
+    if previous["key_id"] != old_key_id or previous["key_id"] == following["key_id"]:
+        raise ValueError("transition key linkage mismatch")
+    if transition["approval_key_id"] != approval_key_id:
+        raise ValueError("independent approval key mismatch")
+    message = DOMAIN + canonical(payload)
+    try:
+        old_sig = base64.b64decode(transition["old_key_signature"], validate=True)
+        approval_sig = base64.b64decode(transition["independent_approval_signature"], validate=True)
+    except Exception as exc:
+        raise ValueError("invalid transition signature encoding") from exc
+    if not old_verifier.verify(message, old_sig):
+        raise ValueError("invalid old-key transition signature")
+    if not approval_verifier.verify(message, approval_sig):
+        raise ValueError("independent approval verification failed")
+    return following
 
 
 class SignedCheckpointProtocolTests(unittest.TestCase):
@@ -370,17 +437,33 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
                 True, False,
             )
 
-    def test_invalid_timestamp_is_rejected(self):
-        changed = deepcopy(self.first)
-        changed["payload"]["created_at_claim"] = "yesterday"
-        with self.assertRaisesRegex(ValueError, "invalid timestamp"):
-            verify_history([changed], self.trusted)
+    def test_rfc3339_timestamp_boundaries_are_strict(self):
+        invalid = ("yesterday", "2026-02-30T00:00:00Z",
+                   "2026-12-27 00:00:00Z", "2026-12-27T00:00Z",
+                   "2026-12-27T00:00:60Z", "2026-12-27T00:00:00z",
+                   "2026-12-27T01:00:00+01:00")
+        for value in invalid:
+            with self.subTest(value=value):
+                changed = deepcopy(self.first["payload"])
+                changed["created_at_claim"] = value
+                record = seal(changed, KEY_A, self.signer)
+                with self.assertRaisesRegex(ValueError, "RFC3339 UTC"):
+                    verify_history([record], self.trusted)
 
-    def test_non_utc_timestamp_is_rejected(self):
-        changed = deepcopy(self.first)
-        changed["payload"]["created_at_claim"] = "2026-12-27T01:00:00+01:00"
-        with self.assertRaisesRegex(ValueError, "must be UTC"):
-            verify_history([changed], self.trusted)
+    def test_rfc3339_fractional_seconds_are_accepted(self):
+        changed = deepcopy(self.first["payload"])
+        changed["created_at_claim"] = "2026-12-27T00:00:00.123456789Z"
+        record = seal(changed, KEY_A, self.signer)
+        self.assertEqual(verify_history([record], self.trusted)["sequence"], 1)
+
+    def test_event_count_must_increase_monotonically(self):
+        for count in (self.first["payload"]["event_count"], 0):
+            with self.subTest(count=count):
+                changed = deepcopy(self.second["payload"])
+                changed["event_count"] = count
+                record = seal(changed, KEY_A, self.signer)
+                with self.assertRaisesRegex(ValueError, "event_count must increase"):
+                    verify_history([self.first, record], self.trusted)
 
     def test_boolean_sequence_is_rejected(self):
         changed = deepcopy(self.first)
@@ -397,6 +480,20 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
     def test_duplicate_json_members_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
             strict_json_loads('{"payload": {}, "payload": {}, "signature": "x"}')
+
+    def test_witness_schema_and_types_are_strict(self):
+        cases = [
+            (dict(self.witness, extra=True), "invalid witness fields"),
+            (dict(self.witness, sequence=True), "invalid witness sequence"),
+            (dict(self.witness, sequence=0), "invalid witness sequence"),
+            (dict(self.witness, record_hash="bad"), "invalid witness record hash"),
+            (dict(self.witness, key_id="A" * 64), "invalid witness key id"),
+            (dict(self.witness, session_id="bad"), "invalid witness session id"),
+        ]
+        for malformed, error in cases:
+            with self.subTest(error=error):
+                with self.assertRaisesRegex(ValueError, error):
+                    verify_history([self.first, self.second], self.trusted, malformed)
 
     def test_atomic_witness_write_failure_before_replace_preserves_old_witness(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -447,10 +544,30 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "fork"):
             compare_active_and_offline_witness(active, offline)
 
-    def test_key_rotation_requires_independent_confirmation(self):
-        with self.assertRaisesRegex(ValueError, "not independently confirmed"):
-            accept_key_transition(KEY_A, KEY_B, True, False)
-        self.assertEqual(accept_key_transition(KEY_A, KEY_B, True, True), KEY_B)
+    def test_key_epoch_transition_requires_two_distinct_authorizations(self):
+        payload = {
+            "protocol": "grimoria.key-epoch-transition.v1",
+            "previous_epoch": {"session_id": self.witness["session_id"], "key_id": KEY_A,
+                               "final_sequence": 2, "final_record_hash": self.second_hash},
+            "next_epoch": {"session_id": "fedcba9876543210fedcba9876543210",
+                           "key_id": KEY_B, "activation_sequence": 1},
+            "created_at_claim": "2026-12-27T00:00:00Z",
+        }
+        message = DOMAIN + canonical(payload)
+        approval = SyntheticSigner(b"independent approval authority")
+        approval_id = hashlib.sha256(b"approval public key").hexdigest()
+        transition = {
+            "payload": payload,
+            "old_key_signature": base64.b64encode(self.signer.sign(message)).decode("ascii"),
+            "approval_key_id": approval_id,
+            "independent_approval_signature": base64.b64encode(approval.sign(message)).decode("ascii"),
+        }
+        self.assertEqual(verify_key_transition(
+            transition, KEY_A, self.signer, approval_id, approval
+        )["key_id"], KEY_B)
+        transition["independent_approval_signature"] = base64.b64encode(b"wrong").decode("ascii")
+        with self.assertRaisesRegex(ValueError, "independent approval"):
+            verify_key_transition(transition, KEY_A, self.signer, approval_id, approval)
 
 
 if __name__ == "__main__":
