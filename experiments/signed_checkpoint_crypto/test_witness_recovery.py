@@ -1,6 +1,7 @@
 import pathlib
 import tempfile
 import unittest
+from unittest.mock import patch
 from durable_witness import read, write
 from witness_recovery import advance, locked, recover
 
@@ -48,6 +49,19 @@ class RecoveryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 recover(p, old, new, old, remote)
             self.assertEqual(read(p), other)
+
+
+    def test_post_rename_recovery_fsync_failure_is_not_success(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "w"
+            old, new, remote = self.fixtures()
+            write(p, old, expected=None)
+            advance(p, new, old)
+            with patch("witness_recovery.os.fsync", side_effect=OSError("disk failure")):
+                with self.assertRaises(OSError):
+                    recover(p, old, new, old, remote)
+            self.assertEqual(read(p), new)
+            self.assertEqual(recover(p, old, new, old, remote), new)
 
 if __name__ == "__main__":
     unittest.main()
