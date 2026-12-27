@@ -104,7 +104,7 @@
     },
     {
       "id": "SCH-TIM-1171-VERSE-B-FOLIOS",
-      "source_id": "SRC-TIMMERMANN-2013-VERSE-EDITION",
+      "source_id": "SRC-TIMMERMANN-VERSE-EDITION",
       "claim": "Timmermann's witness list for the 'Verses upon the Elixir', Version B, explicitly lists BL Sloane MS 1171 f. 6r and f. 14v as witnesses.",
       "status": "scholarly_secondary_witness_identification",
       "scope": "specific folio-level witness identification; not yet directly checked against manuscript images",
@@ -222,19 +222,13 @@
       "source_id": "SRC-TIMMERMANN-VERSE-EDITION",
       "url": "https://brill.com/display/book/9789004254831/B9789004254831_011.pdf#page=3",
       "type": "scholarly_monograph_critical_edition_witness_list",
-      "note": "Official Brill open-access chapter; witness list for 'Verses upon the Elixir', Version B, pp. 217–218."
+      "note": "Official Brill open-access critical edition, 'Verses upon the Elixir', Version B witness list, pp. 217–218. Sloane 1171 f.6r and f.14v are listed in Version B; TCD 389 ff.101r–103v is explicitly labelled Version B1."
     },
     {
       "source_id": "SRC-BL-SLOANE-1171-CHILD",
       "url": "https://searcharchives.bl.uk/catalog/040-002113521",
       "type": "individual_institutional_catalogue_record",
       "note": "Exact child record. Digitised Content field is empty; no folio-level Scope & Content inventory is supplied."
-    },
-    {
-      "source_id": "SRC-TIMMERMANN-VERSE-EDITION",
-      "url": "https://brill.com/display/book/9789004254831/B9789004254831_011.pdf#page=3",
-      "type": "scholarly_monograph_critical_edition_witness_list",
-      "note": "Official Brill open-access critical edition, Version B witness list, pp. 217–218. Sloane 1171 f.6r and f.14v are in Version B section; TCD 389 ff.101r–103v is explicitly Version B1."
     },
     {
       "source_id": "SRC-BL-IMAGE-ACCESS",
