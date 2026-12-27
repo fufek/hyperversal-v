@@ -347,6 +347,31 @@ def recover_witness_after_uncertain_write(path, previous_active, candidate,
     raise ValueError("active witness matches neither prior nor candidate state; fail closed")
 
 
+def activate_key_transition_once(transition, active_epoch_state, old_verifier,
+                                 expected_next_key_id, approval_key_id,
+                                 approval_verifier):
+    """Model one-time activation against the locally current epoch state."""
+    required = {"session_id", "key_id", "final_sequence", "final_record_hash"}
+    if not isinstance(active_epoch_state, dict) or set(active_epoch_state) != required:
+        raise ValueError("active trust state is not an untransitioned epoch")
+    previous_witness = {
+        "session_id": active_epoch_state["session_id"],
+        "sequence": active_epoch_state["final_sequence"],
+        "record_hash": active_epoch_state["final_record_hash"],
+        "key_id": active_epoch_state["key_id"],
+    }
+    following = verify_key_transition(
+        transition, previous_witness, active_epoch_state["key_id"], old_verifier,
+        expected_next_key_id, approval_key_id, approval_verifier,
+    )
+    return {
+        "session_id": following["session_id"],
+        "key_id": following["key_id"],
+        "activation_sequence": 1,
+        "accepted_transition_hash": hashlib.sha256(canonical(transition)).hexdigest(),
+    }
+
+
 def verify_key_transition(transition, expected_previous_witness,
                           old_key_id, old_verifier, expected_next_key_id,
                           approval_key_id, approval_verifier):
@@ -735,6 +760,23 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "independent approval"):
             verify_key_transition(transition, self.witness, KEY_A, self.signer,
                                   KEY_B, approval_id, approval)
+
+    def test_transition_activation_is_one_time_and_rejects_replay(self):
+        _, transition, approval, approval_id = self._make_transition_fixture()
+        active = {
+            "session_id": self.witness["session_id"], "key_id": KEY_A,
+            "final_sequence": self.witness["sequence"],
+            "final_record_hash": self.witness["record_hash"],
+        }
+        next_state = activate_key_transition_once(
+            transition, active, self.signer, KEY_B, approval_id, approval
+        )
+        self.assertEqual(next_state["session_id"], transition["payload"]["next_epoch"]["session_id"])
+        self.assertEqual(next_state["key_id"], KEY_B)
+        with self.assertRaisesRegex(ValueError, "untransitioned epoch"):
+            activate_key_transition_once(
+                transition, next_state, self.signer, KEY_B, approval_id, approval
+            )
 
     def test_transition_rejects_untrusted_previous_head(self):
         _, transition, approval, approval_id = self._make_transition_fixture()
