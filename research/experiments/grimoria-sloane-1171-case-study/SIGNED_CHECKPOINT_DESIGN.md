@@ -28,11 +28,11 @@ The JSON envelope has exactly two top-level members: `payload` and `signature`. 
 - `head_hash`: 64 lowercase hexadecimal characters, the digest of the event-chain head under the separately specified AnnotationHistory chain format;
 - `previous_record_hash`: null only for sequence 1; otherwise 64 lowercase hexadecimal characters;
 - `key_id`: 64 lowercase hexadecimal characters, defined below;
-- `created_at_claim`: RFC 3339 UTC string for operator diagnostics only. It is not trusted time and is not used to establish ordering.
+- `created_at_claim`: RFC 3339 timestamp in the protocol's restricted UTC-`Z` profile (`YYYY-MM-DDTHH:MM:SS[.fraction]Z`, 1–9 fractional digits when present). Calendar-invalid dates, offsets other than `Z`, lowercase `z`, missing seconds, and leap seconds are rejected by this profile. It is diagnostic only, not trusted time and not used to establish ordering.
 
 The protocol deliberately omits the internal `last_event_id`. It can expose database structure and is not needed when the verifier compares the recomputed event count and head hash. If a future protocol needs a last-event reference, it must be a random, session-scoped external identifier—not a raw internal database ID—and requires a versioned protocol change.
 
-Unknown or missing members, duplicate JSON object keys, booleans in integer fields, negative values, floating-point values, non-canonical hex, invalid UTF-8, and invalid timestamp syntax are rejected. Implementations must not silently coerce types.
+Unknown or missing members, duplicate JSON object keys, booleans in integer fields, negative values, floating-point values, non-canonical hex, invalid UTF-8, and timestamps outside the restricted RFC 3339 UTC profile are rejected. Implementations must not silently coerce types. Across one session chain, `event_count` MUST increase strictly at every sequence; equal or decreasing counts are invalid, even if signatures and predecessor hashes otherwise verify.
 
 ### 2.2 Canonicalization and signature
 
@@ -80,9 +80,14 @@ A valid signature over a head supplied by a compromised database would authentic
 
 ## 4. Local witness: persistence and anti-rollback
 
-The witness tuple is:
+The witness is an exact four-member JSON object with no extension fields:
 
-`(session_id, highest_accepted_sequence, highest_accepted_record_hash, key_id)`.
+- `session_id`: 32 lowercase hexadecimal characters;
+- `sequence`: positive integer (booleans are not integers for this schema);
+- `record_hash`: 64 lowercase hexadecimal characters;
+- `key_id`: 64 lowercase hexadecimal characters.
+
+This represents `(session_id, highest_accepted_sequence, highest_accepted_record_hash, key_id)`. The verifier MUST validate the complete schema and all types before comparison, persistence, or recovery. A malformed witness is not partially repaired or coerced.
 
 It must be stored outside GitHub and separately from the Grimoria database. The private key and witness should not be treated as independent if both are accessible to the same compromised host.
 
@@ -97,7 +102,7 @@ A witness update is permitted only after the entire remote record chain has been
 5. Call `fsync` on the containing directory where supported.
 6. Re-read and validate the active witness before reporting success.
 
-A failed write before atomic replacement must leave the prior witness intact and must not report advancement. If a crash occurs after replacement but before directory synchronization, recovery must inspect both the active witness and the separately retained offline copy; the implementation must not guess which state survived.
+A failed write before atomic replacement must leave the prior witness intact and must not report advancement. If a crash occurs after replacement but before directory synchronization, the outcome is indeterminate across power loss: after restart, read and strictly validate the active witness, read and validate the offline lower-bound witness, and independently verify the remote signed chain against both. If active equals the new candidate and is at least as new as offline, the verifier may treat the candidate as present but MUST record that durability was previously uncertain; if active remains the old value, do not advance and retry only after full reconciliation. If active is malformed, missing, older than offline, or conflicts at equal sequence, fail closed and require operator-led recovery. Never infer the outcome from leftover temporary files, in-memory state, or GitHub alone. The process-level tests below cannot prove which rename survives an actual power failure.
 
 This is a design requirement, not a claim that the current prototype implements durable witness storage. Filesystem semantics differ; production behavior must be tested on the target platform.
 
@@ -133,7 +138,14 @@ The repository is public. Opaque identifiers do not guarantee anonymity. Sequenc
 - Pin the expected public-key fingerprint in local trust configuration obtained independently of the GitHub copy.
 - Retain old public keys for historical verification.
 
-A protocol-v1 checkpoint chain has exactly one pinned `key_id`; a key change inside that chain is rejected. A normal rotation closes the old trust epoch and starts a separately identified new session/epoch after an explicit transition record signed by the currently trusted key, naming the new key fingerprint and activation sequence, plus independent operator confirmation of the new public key. The transition record is a separate control-plane object, not an ordinary v1 checkpoint. A transition signed by an old key is **not sufficient** if that old key may already be compromised. In that case use out-of-band recovery and establish a new trust epoch without claiming continuity.
+A protocol-v1 checkpoint chain has exactly one pinned `key_id`; a key change inside that chain is rejected. A normal rotation uses a separate control-plane object with this exact logical payload schema:
+
+- `protocol`: `grimoria.key-epoch-transition.v1`;
+- `previous_epoch`: exactly `session_id`, `key_id`, `final_sequence`, `final_record_hash`;
+- `next_epoch`: exactly `session_id`, `key_id`, `activation_sequence` (must be `1`);
+- `created_at_claim`: restricted RFC 3339 UTC-`Z` profile, diagnostic only.
+
+The transition envelope contains exactly `payload`, `old_key_signature`, `approval_key_id`, and `independent_approval_signature`. Both signatures cover `GRIMORIA-KEY-EPOCH-TRANSITION-V1\\0 || JCS(payload)` in a future production implementation. The old signature binds the final record of the previous epoch to the new session/key; the independent approval signature must be made by a separately pinned approval authority and independently confirm the replacement key fingerprint. The new epoch starts at sequence 1 in a new session; no old/new records are spliced into one v1 chain. Activation occurs only after both signatures, exact previous-epoch head linkage, independent fingerprint confirmation, and explicit operator approval are verified. The current synthetic tests model these checks with test doubles only; they do not establish cryptographic separation or key custody. A transition signed by an old key is **not sufficient** if that old key may already be compromised. In that case use out-of-band recovery and establish a new trust epoch without claiming continuity.
 
 If a key is suspected stolen, stop accepting new records under it, preserve evidence, mark a trust break, and require an out-of-band recovery ceremony: independently verify the replacement public-key fingerprint, establish a new trust epoch, and document which historical records remain trusted. Do not claim that a new key retroactively repairs signatures made during a possible compromise window. If the old key is lost but not known compromised, recovery is still manual and must not silently rewrite history.
 
@@ -198,9 +210,14 @@ The design tests must cover at least:
 15. records with mixed session IDs are rejected.
 16. a witness for a different session is rejected.
 17. malformed timestamps, key IDs, hashes, booleans in integer fields, unknown envelope members, and duplicate JSON keys are rejected.
-18. failure after atomic rename but before directory `fsync` is reported as an uncertain commit; recovery re-reads active and offline witnesses and never assumes the old or new value.
+18. failure after atomic rename but before directory `fsync` is reported as an uncertain commit; recovery re-reads active and offline witnesses and never assumes the old or new value;
+19. `event_count` must increase strictly across every record in a complete chain;
+20. witness schema and types are validated before comparison and persistence;
+21. key-epoch transition payload/envelope schema, old-epoch head binding, independent approval signature, and activation-at-sequence-1 are validated.
 
-Tests that use synthetic signers are state-machine tests only. The envelope shape is exercised using the normative member name `signature`, but the synthetic Base64 value is not a 64-byte Ed25519 signature. The filesystem tests inject failures before rename, after rename, and after directory synchronization; they do not simulate actual power loss, storage-controller caches, filesystem journal recovery, or guarantee durability on every platform. These tests do not prove Ed25519 security, JCS interoperability, hardware-backed key custody, GitHub branch protection, or correctness of manuscript research.
+Tests that use synthetic signers are state-machine tests only. The envelope shape is exercised using the normative member name `signature`, but the synthetic Base64 value is not a 64-byte Ed25519 signature. The transition tests use synthetic signers for both authorities and do not prove that the authorities are operationally independent. The JSON helper is sorted Python JSON, not RFC 8785/JCS. The filesystem tests inject process-level failures before rename, after rename, and after directory synchronization; they do not simulate actual power loss, storage-controller caches, filesystem journal recovery, or guarantee durability on every platform.
+
+A future production Ed25519 verifier MUST independently enforce, at minimum: strict duplicate-key-rejecting UTF-8 JSON parsing; exact envelope/payload schemas and primitive types; the documented RFC 3339 profile; canonical RFC 8785/JCS bytes; exact 32-byte raw Ed25519 public keys and 64-byte signatures with canonical standard Base64; key fingerprint derivation from raw public-key bytes; domain-separated signature verification; record-hash and predecessor linkage; strict sequence and monotonic `event_count`; constant session and pinned key identity per epoch; complete witness schema and anti-rollback comparison; and the separate two-authority key-epoch transition rules. It must reject malformed input before state changes. Interoperability vectors and negative tests must be produced against a real Ed25519 library and at least two independent JCS implementations before integration. The current tests do not prove any of those cryptographic or cross-implementation properties, nor hardware-backed key custody, GitHub branch protection, or correctness of manuscript research.
 
 ## 10. Decision gates before implementation
 
