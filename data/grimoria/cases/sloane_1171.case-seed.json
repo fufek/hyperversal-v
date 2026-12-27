@@ -53,6 +53,13 @@
       "claim": "The catalogue describes Sloane MS 1181 as written in the same hand as Sloane MSS 1098 and 1170; it lists Collectanea de argento vivo on ff. 2–5 and memoranda for alchemical preparations and processes in English and Latin on ff. 6–38.",
       "status": "catalogue_attestation",
       "directly_verified_by_grimoria": false
+    },
+    {
+      "id": "CAT-SLO-1171-003",
+      "source_id": "SRC-BL-SLOANE-1171-CHILD",
+      "claim": "The individual British Library child record 040-002113521 has a blank Digitised Content field and provides no folio-level contents enumeration; its Scope & Content gives only the general codex description.",
+      "status": "catalogue_attestation",
+      "directly_verified_by_grimoria": false
     }
   ],
   "scholarly_leads": [
@@ -104,6 +111,19 @@
       "folio_locators": [
         "f. 6r",
         "f. 14v"
+      ],
+      "direct_collation_by_grimoria": false
+    },
+    {
+      "id": "SCH-TIM-1171-VERSE-B-FOLIOS-DETAIL",
+      "source_id": "SRC-TIMMERMANN-VERSE-EDITION",
+      "claim": "The official critical-edition witness list places Sloane MS 1171 f. 6r and f. 14v in the Version B section, without assigning either folio a B1/B2 subtype there; TCD MS 389 ff. 101r–103v is explicitly labelled Version B1.",
+      "status": "scholarly_secondary_witness_identification",
+      "scope": "parallel witnesses to the same poem; direct exemplar relationship not established",
+      "folio_locators": [
+        "f. 6r",
+        "f. 14v",
+        "TCD MS 389 ff. 101r–103v"
       ],
       "direct_collation_by_grimoria": false
     }
@@ -203,6 +223,18 @@
       "url": "https://brill.com/display/book/9789004254831/B9789004254831_011.pdf#page=3",
       "type": "scholarly_monograph_critical_edition_witness_list",
       "note": "Official Brill open-access chapter; witness list for 'Verses upon the Elixir', Version B, pp. 217–218."
+    },
+    {
+      "source_id": "SRC-BL-SLOANE-1171-CHILD",
+      "url": "https://searcharchives.bl.uk/catalog/040-002113521",
+      "type": "individual_institutional_catalogue_record",
+      "note": "Exact child record. Digitised Content field is empty; no folio-level Scope & Content inventory is supplied."
+    },
+    {
+      "source_id": "SRC-TIMMERMANN-VERSE-EDITION",
+      "url": "https://brill.com/display/book/9789004254831/B9789004254831_011.pdf#page=3",
+      "type": "scholarly_monograph_critical_edition_witness_list",
+      "note": "Official Brill open-access critical edition, Version B witness list, pp. 217–218. Sloane 1171 f.6r and f.14v are in Version B section; TCD 389 ff.101r–103v is explicitly Version B1."
     }
   ],
   "open_questions": [
@@ -214,13 +246,18 @@
     "What is the relation, if any, between Sloane 1171 and other notebooks attributed to the same compiler?",
     "Which exact passage(s) in Sloane MS 1171 derive from or are collated against Trinity College Dublin MS 389, and where are they located?",
     "Do Sloane MS 1171 f. 6r and f. 14v preserve separate excerpts, variants or sections of Version B of the 'Verses upon the Elixir'?",
-    "What precise textual relationship, if any, connects the Sloane MS 1171 Version B witnesses at ff. 6r and 14v with TCD MS 389 ff. 101r–103v (Version B1)?"
+    "What precise textual relationship, if any, connects the Sloane MS 1171 Version B witnesses at ff. 6r and 14v with TCD MS 389 ff. 101r–103v (Version B1)?",
+    "What exact B1/B2 readings occur on Sloane MS 1171 f.6r and f.14v, and can they be assigned a subtype from the full apparatus?",
+    "Does the critical edition's stemma support a direct TCD MS 389 → Sloane MS 1171 relationship for either folio, or only a shared textual tradition?",
+    "Can institutional images of Sloane MS 1171 f.6r and f.14v be obtained despite the empty Digitised Content field in the BL child record?"
   ],
   "non_claims": [
     "This file is not a contents inventory.",
     "No Sloane MS 1171 folio has been directly inspected by Grimoria in this case study.",
     "No text has been identified by direct collation.",
     "No new manuscript relationship has been established.",
-    "No research problem has been generated."
+    "No research problem has been generated.",
+    "The BL child record 040-002113521 currently provides no digital image link or folio-by-folio contents enumeration.",
+    "TCD MS 389 is a parallel Version B1 witness; direct copying to Sloane MS 1171 f.6r or f.14v has not been established."
   ]
 }
