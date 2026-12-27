@@ -1,9 +1,20 @@
 import pathlib
+import os
+import multiprocessing
 import tempfile
 import unittest
 from unittest.mock import patch
 from durable_witness import read, write
 from witness_recovery import advance, locked, recover
+
+
+def writer(path, candidate, expected, start, results):
+    start.wait(10)
+    try:
+        advance(path, candidate, expected)
+        results.put("committed")
+    except (RuntimeError, ValueError):
+        results.put("rejected")
 
 class RecoveryTests(unittest.TestCase):
     def fixtures(self):
@@ -18,6 +29,28 @@ class RecoveryTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     with locked(p):
                         pass
+
+
+    def test_independent_processes_cannot_commit_same_predecessor(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "w"
+            old, new, remote = self.fixtures()
+            other = dict(new, record_hash="e"*64)
+            write(p, old, expected=None)
+            ctx = multiprocessing.get_context("spawn")
+            start = ctx.Event()
+            results = ctx.Queue()
+            processes = [ctx.Process(target=writer, args=(p, c, old, start, results)) for c in (new, other)]
+            for proc in processes:
+                proc.start()
+            start.set()
+            outcomes = [results.get(timeout=15) for _ in processes]
+            for proc in processes:
+                proc.join(15)
+                self.assertEqual(proc.exitcode, 0)
+            self.assertCountEqual(outcomes, ["committed", "rejected"])
+            self.assertIn(read(p), (new, other))
+            results.close()
 
     def test_restart_recovery_from_old_and_new(self):
         for already_replaced in (False, True):
