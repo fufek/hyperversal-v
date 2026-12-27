@@ -351,3 +351,40 @@ def test_adjudicator_must_be_distinct_from_first_pass_annotators():
     ledger = AdjudicationLedger(session)
     with pytest.raises(ValueError, match="independent reviewer"):
         ledger.append(adjudication_event(adjudicator_id="RESEARCHER-A"))
+
+
+def test_field_adjudication_cannot_select_a_value_absent_from_both_readings():
+    session = disputed_session()
+    ledger = AdjudicationLedger(session)
+    decision = FieldAdjudication(
+        field="caption_target_node_id",
+        outcome="supports_annotation_value",
+        selected_value="IMG-99",
+        rationale="Invalid synthetic selection for validation test.",
+        evidence_ids=("FIXTURE-CAPTION-01",),
+    )
+    with pytest.raises(ValueError, match="not present in the considered annotations"):
+        ledger.append(adjudication_event(
+            outcome="partial_field_resolution",
+            field_decisions=(decision,),
+            rationale="Validation case.",
+        ))
+
+
+def test_field_adjudication_may_record_a_new_reading_without_rewriting_annotations():
+    session = disputed_session()
+    ledger = AdjudicationLedger(session)
+    decision = FieldAdjudication(
+        field="caption_target_node_id",
+        outcome="supports_new_reading",
+        selected_value="IMG-01-and-IMG-02",
+        rationale="For this synthetic fixture, the caption may label the composite pair.",
+        evidence_ids=("FIXTURE-CAPTION-01", "FIXTURE-LAYOUT-01"),
+    )
+    ledger.append(adjudication_event(
+        outcome="partial_field_resolution",
+        field_decisions=(decision,),
+        rationale="A third, explicitly new interpretation is recorded for one field.",
+    ))
+    assert len(ledger.export()["original_annotations"]) == 2
+    assert ledger.export()["adjudication_events"][0]["field_decisions"][0]["selected_value"] == "IMG-01-and-IMG-02"
