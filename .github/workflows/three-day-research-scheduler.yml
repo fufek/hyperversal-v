@@ -37,10 +37,14 @@ jobs:
       due: ${{ steps.check.outputs.due }}
       dry_run: ${{ steps.mode.outputs.dry_run }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: ${{ github.ref }}
-          persist-credentials: false
+      - name: Fetch interval-gate helper without Git checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/contents/scripts/scheduler_interval_gate.py?ref=$GITHUB_SHA" --jq .content \
+            | base64 --decode > "$RUNNER_TEMP/scheduler_interval_gate.py"
+          test -s "$RUNNER_TEMP/scheduler_interval_gate.py"
 
       - id: check
         name: Check elapsed time since last successful research run
@@ -49,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
-          python scripts/scheduler_interval_gate.py \
+          python "$RUNNER_TEMP/scheduler_interval_gate.py" \
             --artifacts "$RUNNER_TEMP/artifacts.json" \
             --github-output "$GITHUB_OUTPUT"
 
