@@ -306,6 +306,34 @@ def compare_active_and_offline_witness(active, offline):
     return True
 
 
+def recover_witness_after_uncertain_write(path, previous_active, candidate,
+                                          offline, remote_records, trusted_keys):
+    """Restart-recovery decision model; performs no witness write itself."""
+    validate_witness(previous_active)
+    validate_witness(candidate)
+    validate_witness(offline)
+    active = json.loads(Path(path).read_text(encoding="utf-8"),
+                        object_pairs_hook=strict_json_loads_pairs)
+    validate_witness(active)
+    compare_active_and_offline_witness(active, offline)
+    verified_head = verify_history(remote_records, trusted_keys, offline)
+    candidate_sequence = candidate["sequence"]
+    if candidate_sequence > len(remote_records):
+        raise ValueError("candidate is absent from verified remote chain")
+    candidate_hash = record_hash(remote_records[candidate_sequence - 1])
+    if candidate_hash != candidate["record_hash"]:
+        raise ValueError("candidate differs from verified remote chain")
+    if active == candidate:
+        if verified_head["sequence"] < candidate_sequence:
+            raise ValueError("verified remote chain is shorter than candidate")
+        return "candidate_present_durability_previously_uncertain"
+    if active == previous_active:
+        if active["session_id"] != candidate["session_id"] or active["key_id"] != candidate["key_id"]:
+            raise ValueError("active witness identity mismatch during recovery")
+        return "reconciled_old_state_retry_candidate"
+    raise ValueError("active witness matches neither prior nor candidate state; fail closed")
+
+
 def verify_key_transition(transition, expected_previous_witness,
                           old_key_id, old_verifier, expected_next_key_id,
                           approval_key_id, approval_verifier):
@@ -591,6 +619,39 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
             with self.assertRaisesRegex(OSError, "after directory fsync"):
                 write_witness_atomic(path, new, fail_at="after_directory_fsync")
             self.assertEqual(json.loads(path.read_text()), new)
+
+    def test_restart_recovery_accepts_visible_candidate_only_after_remote_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "witness.json"
+            old = dict(self.witness, sequence=1, record_hash=self.first_hash)
+            write_witness_atomic(path, old, allow_initial=True)
+            write_witness_atomic(path, self.witness, current_witness=old,
+                                 fail_at="after_replace")
+            result = recover_witness_after_uncertain_write(
+                path, old, self.witness, old, [self.first, self.second], self.trusted
+            )
+            self.assertEqual(result, "candidate_present_durability_previously_uncertain")
+
+    def test_restart_recovery_identifies_old_witness_for_manual_retry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "witness.json"
+            old = dict(self.witness, sequence=1, record_hash=self.first_hash)
+            write_witness_atomic(path, old, allow_initial=True)
+            result = recover_witness_after_uncertain_write(
+                path, old, self.witness, old, [self.first, self.second], self.trusted
+            )
+            self.assertEqual(result, "reconciled_old_state_retry_candidate")
+
+    def test_restart_recovery_rejects_remote_chain_not_matching_candidate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "witness.json"
+            old = dict(self.witness, sequence=1, record_hash=self.first_hash)
+            write_witness_atomic(path, old, allow_initial=True)
+            wrong_candidate = dict(self.witness, record_hash="f" * 64)
+            with self.assertRaisesRegex(ValueError, "candidate differs"):
+                recover_witness_after_uncertain_write(
+                    path, old, wrong_candidate, old, [self.first, self.second], self.trusted
+                )
 
     def test_offline_witness_is_a_lower_bound_and_active_may_be_newer(self):
         offline = dict(self.witness, sequence=1, record_hash="1" * 64)
