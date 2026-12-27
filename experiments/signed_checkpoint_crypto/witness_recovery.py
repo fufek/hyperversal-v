@@ -38,4 +38,13 @@ def recover(path, old, candidate, offline, verified_remote):
             raise ValueError("unexpected active witness")
         if active == old:
             write(path, candidate, expected=old)
-        return read(path)
+        else:
+            # Prior rename may not have reached durable directory storage.
+            directory = os.open(Path(path).parent, os.O_RDONLY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+        if read(path) != candidate:
+            raise OSError("recovery readback mismatch")
+        return candidate
