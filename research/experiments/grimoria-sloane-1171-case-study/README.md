@@ -232,3 +232,65 @@ The indexed witness list and the critical edition's apparatus must be treated as
 6. Only after these steps, assess whether the two Sloane folios represent one continuous text, separate excerpts, or distinct textual states.
 
 No Sloane MS 1171 images have been authenticated or visually inspected by Grimoria in this update. No transcription, direct manuscript comparison, or new textual relationship is claimed.
+
+
+## Image-access investigation — 2026-12-27
+
+### British Library: Sloane MS 1171, ff. 6r and 14v
+
+The individual BL catalogue record remains the authoritative item-level reference:
+https://searcharchives.bl.uk/catalog/040-002113521
+
+Its Digitised Content field is empty. No public institutional image URL or IIIF manifest for Sloane MS 1171 has been located in this investigation.
+
+The BL's current digitisation guidance establishes these possible routes:
+- Reference enquiry to confirm whether an existing surrogate or unpublished digital image exists.
+- If no usable image exists, request a quotation through Imaging Services / the online digitisation service, specifying Sloane MS 1171 and exact sides f.6r and f.14v.
+- The Library's ordering guidance distinguishes a digital image for reference from a reproduction image. Where a surrogate exists, reference scans may be made from microfilm and may be black and white unless colour is requested. The Library states it cannot provide scans directly from original manuscripts; rare items may require expert photography.
+- Imaging Services terms updated January 2026 state a standard turnaround of 30 working days after payment. This is a paid route and no order has been placed or authorised.
+
+Sources:
+- https://www.bl.uk/services/digitisation
+- https://www.bl.uk/terms/imaging-services
+- https://bl.libguides.com/reference-services/manuscripts/contact-us
+
+The first action should therefore be a no-cost reference enquiry asking whether existing images/surrogates exist and requesting a quote only if they do not. No paid request is to be made without explicit approval.
+
+### Trinity College Dublin: MS 389, ff. 101r–103v
+
+Timmermann identifies TCD MS 389 as a Version B1 witness to the “Verses upon the Elixir” at ff. 101r–103v. The same manuscript also contains the prose text “Lead” at ff. 96r–97r, which the critical edition treats as a separate related text, not part of the poem.
+
+The TCD Library's public “Digitised Manuscripts” project page lists selected project manuscripts and explains that digitisation is ongoing. TCD MS 389 does not appear in the list inspected. This is **not proof** that no digital surrogate exists elsewhere in TCD's Digital Collections; it means no public item-level digital link has yet been located.
+
+TCD's general catalogue guidance says Manuscripts & Archives Online Catalogue provides remote descriptions for many collections, but some significant material is not yet covered. It invites enquiries to `rescoll@tcd.ie`. The Library's digitised-content rights page gives `Digital.Collections@tcd.ie` for questions about image access and reuse.
+
+Sources:
+- https://www.tcd.ie/library/research-collections/projects/medieval/manuscripts.php
+- https://onprem.tcd.ie/library/research-collections/guide.php
+- https://www.tcd.ie/library/dris/copyright.php
+
+The first action should be a no-cost enquiry asking:
+1. whether MS 389 is digitised or has an existing surrogate;
+2. whether ff. 101r–103v can be supplied for non-commercial research;
+3. whether the catalogue description or finding aid can be shared;
+4. what charges, permissions or reader requirements apply if no digital copy exists.
+
+No image order or physical consultation request has been submitted.
+
+### Identity safeguard: two different Trinity manuscripts
+
+Do not confuse:
+- **Trinity College Dublin MS 389** (formerly D.2.8), the alchemical manuscript used as a witness in the present collation;
+- **Trinity College Cambridge MS R.14.56**, the “Trinity Compendium” discussed by Timmermann in her study of the Sloane notebook compiler.
+
+They are different institutions and different shelfmarks. Any stemma or source claim must retain the full institution name and shelfmark.
+
+### Current acquisition status
+
+| Target | Public institutional image located? | Current route |
+|---|---|---|
+| BL Sloane 1171 f.6r | No | Ask BL Reference about existing surrogate/image; quote only if needed |
+| BL Sloane 1171 f.14v | No | Same |
+| TCD MS 389 ff.101r–103v | No public item-level link located | Ask TCD Special Collections / Digital Collections |
+
+No manuscript images have been acquired in this step. No transcription or direct collation has been performed. No fees have been incurred.
