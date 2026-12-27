@@ -593,6 +593,27 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, error):
                     verify_history([self.first, self.second], self.trusted, malformed)
 
+    def test_witness_write_requires_exactly_one_step_and_same_epoch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "witness.json"
+            old = dict(self.witness, sequence=1, record_hash=self.first_hash)
+            write_witness_atomic(path, old, allow_initial=True)
+            skipped = dict(self.witness, sequence=3, record_hash="c" * 64)
+            with self.assertRaisesRegex(ValueError, "exactly one sequence"):
+                write_witness_atomic(path, skipped, current_witness=old)
+            changed_epoch = dict(self.witness, key_id=KEY_B)
+            with self.assertRaisesRegex(ValueError, "identity cannot change"):
+                write_witness_atomic(path, changed_epoch, current_witness=old)
+
+    def test_witness_write_rejects_stale_expected_predecessor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "witness.json"
+            old = dict(self.witness, sequence=1, record_hash=self.first_hash)
+            write_witness_atomic(path, old, allow_initial=True)
+            stale = dict(old, record_hash="a" * 64)
+            with self.assertRaisesRegex(ValueError, "differs from trusted current"):
+                write_witness_atomic(path, self.witness, current_witness=stale)
+
     def test_witness_write_rejects_malformed_candidate(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "witness.json"
