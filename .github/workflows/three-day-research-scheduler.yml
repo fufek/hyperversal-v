@@ -4,7 +4,7 @@ on:
   push:
     branches: [ops/three-day-scheduler]
   schedule:
-    - cron: "23 4 24-26 12 *"
+    - cron: "23 * * * *" # Hourly check; the gate enforces >=72h since the last successful run.
   workflow_dispatch:
     inputs:
       seed:
@@ -13,15 +13,75 @@ on:
         default: ""
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: hyperversal-three-day-research
   cancel-in-progress: false
 
 jobs:
+  interval-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      due: ${{ steps.check.outputs.due }}
+    steps:
+      - id: check
+        name: Check elapsed time since last successful research run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          last_success="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "hyperversal-research-success-marker" and (.expired | not))] | sort_by(.created_at) | last | .created_at // ""')"
+          if [[ -z "$last_success" ]]; then
+            echo "No previous successful run; allowing initial experiment."
+            echo "due=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          last_success_epoch="$(date -u -d "$last_success" +%s)"
+          now_epoch="$(date -u +%s)"
+          elapsed=$((now_epoch - last_success_epoch))
+          echo "Last successful run: $last_success"
+          echo "Elapsed seconds: $elapsed"
+          if (( elapsed >= 259200 )); then
+            echo "72-hour interval elapsed."
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          else
+            remaining=$((259200 - elapsed))
+            echo "72-hour interval not yet elapsed; $remaining seconds remain."
+            echo "due=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  resolve-source:
+    needs: interval-gate
+    if: needs.interval-gate.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    outputs:
+      source_sha: ${{ steps.resolve.outputs.sha }}
+    steps:
+      - id: resolve
+        name: Resolve immutable research source commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/integration/consolidated" --jq .sha)"
+          [[ "$sha" =~ ^[0-9a-f]{64}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
   reproducible-research:
+    needs: resolve-source
+    env:
+      SOURCE_SHA: ${{ needs.resolve-source.outputs.source_sha }}
+      RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      RESULT_DIR: research/results/daily/${{ github.run_id }}-${{ github.run_attempt }}
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -30,18 +90,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          SOURCE_REF="integration/consolidated"
-          SOURCE_SHA="$(gh api "repos/$GITHUB_REPOSITORY/commits/$SOURCE_REF" --jq .sha)"
-          echo "SOURCE_SHA=$SOURCE_SHA" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/hv-source"
-          curl --fail --location --retry 3 \
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 15 --max-time 300 \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$SOURCE_SHA" \
             -o "$RUNNER_TEMP/hv-source.tar.gz"
           tar -xzf "$RUNNER_TEMP/hv-source.tar.gz" --strip-components=1 -C "$RUNNER_TEMP/hv-source"
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: "3.12"
 
@@ -61,18 +118,18 @@ jobs:
           set -euo pipefail
           seed="$INPUT_SEED"
           if [[ -z "$seed" ]]; then seed="$(date -u +%Y%m%d)"; fi
-          mkdir -p research/results/daily
+          mkdir -p "$RESULT_DIR"
           python -m hv5.research.millennium.p_vs_np_study \
             --min-pigeons 2 --max-pigeons 8 \
-            --output research/results/daily/p_vs_np.json
+            --output "$RESULT_DIR/p_vs_np.json"
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
-          data = json.loads(Path("research/results/daily/p_vs_np.json").read_text())
+          data = json.loads((Path(os.environ["RESULT_DIR"]) / "p_vs_np.json").read_text())
           assert len(data["records"]) == 7
           assert all(row["expectation_matches"] for row in data["records"])
           PY
-          echo "$seed" > research/results/daily/seed.txt
+          echo "$seed" > "$RESULT_DIR/seed.txt"
 
       - name: Run exact-reference Max-Cut benchmark
         working-directory: ${{ runner.temp }}/hv-source
@@ -85,11 +142,11 @@ jobs:
           python -m hv5.research.maxcut_study \
             --vertices 12 --instances 3 --seed "$seed" \
             --annealing-iterations 1000 --tabu-iterations 200 \
-            --output research/results/daily/maxcut.json
+            --output "$RESULT_DIR/maxcut.json"
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
-          data = json.loads(Path("research/results/daily/maxcut.json").read_text())
+          data = json.loads((Path(os.environ["RESULT_DIR"]) / "maxcut.json").read_text())
           assert len(data["records"]) == 3
           assert all("exact_optimum" in row for row in data["records"])
           PY
@@ -103,7 +160,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json, math
+          import json, math, os
           from pathlib import Path
           from hv5.research.millennium.domain_adapters import (
               elliptic_curve_point_count_mod_prime, p1xp1_intersection,
@@ -130,7 +187,7 @@ jobs:
           assert result["hodge_test_case"]["intersection"] == 1
           assert result["navier_stokes_diagnostic"]["divergence_linf"] == 0.0
           assert result["yang_mills_u1"]["gauge_invariant_within_tolerance"]
-          out = Path("research/results/daily")
+          out = Path(os.environ["RESULT_DIR"])
           out.mkdir(parents=True, exist_ok=True)
           (out / "finite_domain_checks.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
           PY
@@ -144,7 +201,7 @@ jobs:
           python - <<'PY'
           import datetime, hashlib, json, os
           from pathlib import Path
-          root = Path("research/results/daily")
+          root = Path(os.environ["RESULT_DIR"])
           pvsnp = json.loads((root / "p_vs_np.json").read_text())
           maxcut = json.loads((root / "maxcut.json").read_text())
           domains = json.loads((root / "finite_domain_checks.json").read_text())
@@ -192,36 +249,62 @@ jobs:
           PY
 
       - name: Upload immutable run artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: hyperversal-daily-research-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hv-source/research/results/daily/
+          path: ${{ runner.temp }}/hv-source/${{ env.RESULT_DIR }}/
           if-no-files-found: error
           retention-days: 90
 
-      - name: Publish report branch and pull request
-        working-directory: ${{ runner.temp }}/hv-source
+  publish-report:
+    needs: [resolve-source, reproducible-research]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Download verified research artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: hyperversal-daily-research-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results
+
+      - name: Publish report from isolated job
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
           REPOSITORY: ${{ github.repository }}
           TARGET_BASE: integration/consolidated
+          RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+          SOURCE_SHA: ${{ needs.resolve-source.outputs.source_sha }}
         run: |
           set -euo pipefail
+          test "$(jq -r '.source_commit' results/manifest.json)" = "$SOURCE_SHA"
           branch="research/daily-$RUN_ID"
           gh api --method POST "repos/$REPOSITORY/git/refs" \
             -f "ref=refs/heads/$branch" -f "sha=$SOURCE_SHA"
+          result_dir="research/results/daily/$RUN_ID"
           for name in manifest.json p_vs_np.json maxcut.json finite_domain_checks.json report.md; do
-            file="research/results/daily/$name"
+            file="results/$name"
+            test -s "$file"
             encoded="$(base64 -w 0 "$file")"
-            gh api --method PUT "repos/$REPOSITORY/contents/$file" \
+            gh api --method PUT "repos/$REPOSITORY/contents/$result_dir/$name" \
               -f "message=Publish verified daily research report $RUN_ID" \
               -f "content=$encoded" -f "branch=$branch" >/dev/null
           done
-          if gh pr create --repo "$REPOSITORY" --base "$TARGET_BASE" --head "$branch" \
+          gh pr create --repo "$REPOSITORY" --base "$TARGET_BASE" --head "$branch" \
             --title "Daily research results $RUN_ID" \
-            --body "Automated bounded research report. Source: $SOURCE_SHA. Full test suite and adapter invariant tests passed before publication. JSON outputs, SHA-256 manifest and Markdown report are committed under research/results/daily/. Finite experiments only; no Millennium-problem proof claim. Human review required; no automatic merge."; then
-            echo "Research report PR created."
-          else
-            echo "::warning::Report branch exists but PR creation is disabled or failed: https://github.com/$REPOSITORY/tree/$branch"
-          fi
+            --body "Automated bounded research report. Source: $SOURCE_SHA. Full test suite and adapter invariant tests passed in the read-only research job. JSON outputs, SHA-256 manifest and Markdown report are committed under $result_dir/. Finite experiments only; no Millennium-problem proof claim. Human review required; no automatic merge."
+
+      - name: Record successful completion marker
+        run: |
+          set -euo pipefail
+          date -u +%Y-%m-%dT%H:%M:%SZ > "$RUNNER_TEMP/research-success.txt"
+
+      - name: Upload successful completion marker
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: hyperversal-research-success-marker
+          path: ${{ runner.temp }}/research-success.txt
+          if-no-files-found: error
+          retention-days: 90
