@@ -1,0 +1,164 @@
+{
+  "schema": "grimoria.catalogue_cross_reference.v1",
+  "record_id": "harley_2407__sloane_1171_catalogue_lead",
+  "status": "institutional_catalogue_lead_image_verification_pending",
+  "assessment": "promising_unverified",
+  "sources": [
+    {
+      "source_id": "bl_catalogue_harley_2407",
+      "source_type": "institutional_catalogue",
+      "uri": "https://searcharchives.bl.uk/catalog/040-002048238",
+      "record_id": "040-002048238",
+      "consulted_on": "2026-12-27",
+      "locator": "Scope & Content, catalogue lines 129-130",
+      "claims": [
+        "Many alchemical diagrams in Harley MS 2407 are copied in Sloane MS 1171.",
+        "Harley MS 2407 f.16v corresponds to Sloane MS 1171 f.120r.",
+        "Harley MS 2407 f.57v corresponds to Sloane MS 1171 f.122r."
+      ],
+      "status": "catalogue_attestation_not_independently_verified"
+    },
+    {
+      "source_id": "bl_catalogue_sloane_hierarchy",
+      "source_type": "institutional_catalogue_hierarchy",
+      "uri": "https://searcharchives.bl.uk/catalog/032-002112337",
+      "record_id": "032-002112337",
+      "child_record_id": "040-002113521",
+      "consulted_on": "2026-12-27",
+      "locator": "Hierarchy entry for Sloane MS 1171",
+      "claims": [
+        "Sloane MS 1171 is described as a 16th-century paper codex of 122 folios.",
+        "The catalogue describes it as an illustrated collection on the Philosopher's Stone in Latin and English.",
+        "The catalogue says its hand is the same as the preceding Sloane MS 1170."
+      ],
+      "status": "catalogue_attestation_not_independently_verified"
+    },
+    {
+      "source_id": "timmermann_verse_and_transmutation_2013",
+      "source_type": "peer_reviewed_scholarly_monograph",
+      "author": "Anke Timmermann",
+      "title": "Verse and Transmutation: A Corpus of Middle English Alchemical Poetry",
+      "year": 2013,
+      "publisher": "Brill",
+      "uri": "https://brill.com/display/book/9789004254831/9789004254831_webready_content_text.pdf",
+      "locator": "Chapter 6, pp.174-179; especially printed pp.174-177 (PDF lines 7053-7191)",
+      "claims": [
+        "Sloane MS 1171 is included in the author's list of the Sloane notebook series.",
+        "The series is attributed to one anonymous compiler who produced notebooks in the final decades of the sixteenth century.",
+        "The author describes Sloane MS 1171 as a notably unusual illuminated alchemical book combining fragments from the corpus around the Verses upon the Elixir with coloured images of mystical, Biblical and alchemical scenes.",
+        "The author interprets the Sloane notebooks as personal research instruments rather than works prepared for communication or publication."
+      ],
+      "status": "scholarly_secondary_interpretation"
+    },
+    {
+      "source_id": "picryl_sloane_1171_image_index",
+      "source_type": "third_party_image_aggregator_metadata",
+      "uri": "https://picryl.com/topics/collectanea%2Bde%2Blapide%2Bphilosophiae",
+      "consulted_on": "2026-12-27",
+      "claims": [
+        "The aggregator lists a drawing attributed to Sloane MS 1171 f.120v.",
+        "The aggregator lists a drawing attributed to Sloane MS 1171 f.122 without a recto/verso designation in the title.",
+        "The aggregator separately lists frogs from Sloane MS 1171 f.122v."
+      ],
+      "status": "discovery_lead_not_institutionally_authenticated"
+    }
+  ],
+  "witnesses": [
+    {
+      "witness_id": "harley_2407_f16v",
+      "shelfmark": "Harley MS 2407",
+      "folio": "16v",
+      "image_status": "existing_project_image_recorded_elsewhere",
+      "direct_comparison_in_this_record": false
+    },
+    {
+      "witness_id": "harley_2407_f57v",
+      "shelfmark": "Harley MS 2407",
+      "folio": "57v",
+      "image_status": "not_retrieved_for_this_record",
+      "direct_comparison_in_this_record": false
+    },
+    {
+      "witness_id": "sloane_1171_f120r",
+      "shelfmark": "Sloane MS 1171",
+      "folio": "120r",
+      "image_status": "not_retrieved_or_authenticated",
+      "direct_comparison_in_this_record": false
+    },
+    {
+      "witness_id": "sloane_1171_f122r",
+      "shelfmark": "Sloane MS 1171",
+      "folio": "122r",
+      "image_status": "not_retrieved_or_authenticated",
+      "direct_comparison_in_this_record": false
+    }
+  ],
+  "catalogue_relations": [
+    {
+      "relation_id": "CAT-HAR-SLO-001",
+      "from": "harley_2407_f16v",
+      "to": "sloane_1171_f120r",
+      "relation": "copied_in_as_stated_by_catalogue",
+      "evidence_source_id": "bl_catalogue_harley_2407",
+      "status": "catalogue_claim_pending_image_verification"
+    },
+    {
+      "relation_id": "CAT-HAR-SLO-002",
+      "from": "harley_2407_f57v",
+      "to": "sloane_1171_f122r",
+      "relation": "copied_in_as_stated_by_catalogue",
+      "evidence_source_id": "bl_catalogue_harley_2407",
+      "status": "catalogue_claim_pending_image_verification"
+    }
+  ],
+  "limitations": [
+    "Catalogue wording is not an independent Grimoria observation.",
+    "No Sloane MS 1171 target image has been retrieved or inspected.",
+    "No one-to-one mappings beyond the two explicit catalogue pairs are inferred.",
+    "Copying direction and dependence on an intermediary remain untested.",
+    "No research-problem candidate is generated from this record.",
+    "Picryl is a third-party aggregator; its folio labels and image provenance have not been independently authenticated against British Library image records.",
+    "The f.120v image lead is not the catalogue-mapped f.120r. Do not conflate recto and verso.",
+    "The f.122 aggregator entry does not specify recto or verso; f.122v is separately indexed as a frogs drawing. Do not assume the unspecified f.122 image is f.122r until verified.",
+    "Timmermann's interpretation of the Sloane notebook series is a scholarly secondary source; the compiler's identity remains unknown and the series-level interpretation should not be converted into a direct observation about any single page."
+  ],
+  "next_steps": [
+    "Resolve the Picryl/EUROPEANA image leads against institutional British Library metadata and confirm exact folio sides before visual use.",
+    "Locate institutional images or IIIF resources for Sloane MS 1171 ff.120r and 122r.",
+    "Authenticate each image and preserve its provenance and SHA-256 digest.",
+    "Inspect each Sloane folio independently before comparative analysis.",
+    "Review the catalogue relation and alternative transmission hypotheses before generating any problem candidate."
+  ],
+  "image_discovery_leads": [
+    {
+      "lead_id": "IMG-LEAD-SLO-1171-120V",
+      "shelfmark": "Sloane MS 1171",
+      "folio": "120v",
+      "uri": "https://picryl.com/media/drawing-from-bl-sloane-1171-f-120v-8a9a99",
+      "image_description": "Aggregator title: Drawing from BL Sloane 1171, f.120v",
+      "source_id": "picryl_sloane_1171_image_index",
+      "status": "third_party_metadata_only_image_not_downloaded_or_authenticated",
+      "relationship_to_catalogue_pair": "adjacent verso; not the catalogue-mapped f.120r"
+    },
+    {
+      "lead_id": "IMG-LEAD-SLO-1171-122",
+      "shelfmark": "Sloane MS 1171",
+      "folio": "122 (side unspecified)",
+      "uri": "https://picryl.com/topics/collectanea%2Bde%2Blapide%2Bphilosophiae",
+      "image_description": "Aggregator index lists Drawing from BL Sloane 1171, f.122",
+      "source_id": "picryl_sloane_1171_image_index",
+      "status": "discovery_lead_folio_side_and_image_identity_unverified",
+      "relationship_to_catalogue_pair": "potential lead for catalogue-mapped f.122r; recto/verso must be verified"
+    },
+    {
+      "lead_id": "IMG-LEAD-SLO-1171-122V",
+      "shelfmark": "Sloane MS 1171",
+      "folio": "122v",
+      "uri": "https://picryl.com/topics/collectanea%2Bde%2Blapide%2Bphilosophiae",
+      "image_description": "Aggregator index separately lists Frogs from BL Sloane 1171, f.122v",
+      "source_id": "picryl_sloane_1171_image_index",
+      "status": "discovery_lead_not_institutionally_authenticated",
+      "relationship_to_catalogue_pair": "verso of folio 122; not the catalogue-mapped f.122r"
+    }
+  ]
+}
