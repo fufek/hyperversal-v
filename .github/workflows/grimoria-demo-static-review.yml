@@ -18,11 +18,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check out the experimental branch
-        uses: actions/checkout@v4
-        with:
-          ref: experiment/grimoria-self-hosted-runtime
-          persist-credentials: false
+      - name: Fetch the SHA-256 Git repository without actions/checkout
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin refs/heads/experiment/grimoria-self-hosted-runtime
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse --show-object-format)" = sha256
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
