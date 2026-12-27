@@ -70,7 +70,7 @@ def main() -> int:
 
     if args.github_output:
         with args.github_output.open("a", encoding="utf-8") as output:
-            output.write(f"due={'true' if due else 'false'}\\n")
+            output.write(f"due={'true' if due else 'false'}\n")
     else:
         print(f"due={'true' if due else 'false'}")
     return 0
