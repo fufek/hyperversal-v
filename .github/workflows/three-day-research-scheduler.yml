@@ -20,7 +20,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  resolve-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    outputs:
+      source_sha: ${{ steps.resolve.outputs.sha }}
+    steps:
+      - id: resolve
+        name: Resolve immutable research source commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/integration/consolidated" --jq .sha)"
+          [[ "$sha" =~ ^[0-9a-f]{64}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
   reproducible-research:
+    needs: resolve-source
+    env:
+      SOURCE_SHA: ${{ needs.resolve-source.outputs.source_sha }}
     permissions:
       contents: read
     env:
@@ -34,9 +55,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          SOURCE_REF="integration/consolidated"
-          SOURCE_SHA="$(gh api "repos/$GITHUB_REPOSITORY/commits/$SOURCE_REF" --jq .sha)"
-          echo "SOURCE_SHA=$SOURCE_SHA" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/hv-source"
           curl --fail --location --retry 3 --retry-all-errors --connect-timeout 15 --max-time 300 \
             -H "Authorization: Bearer $GH_TOKEN" \
@@ -204,7 +222,7 @@ jobs:
           retention-days: 90
 
   publish-report:
-    needs: reproducible-research
+    needs: [resolve-source, reproducible-research]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -223,11 +241,10 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           TARGET_BASE: integration/consolidated
           RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+          SOURCE_SHA: ${{ needs.resolve-source.outputs.source_sha }}
         run: |
           set -euo pipefail
-          SOURCE_SHA="$(jq -r '.source_commit' results/manifest.json)"
-          test -n "$SOURCE_SHA"
-          test "$SOURCE_SHA" != "null"
+          test "$(jq -r '.source_commit' results/manifest.json)" = "$SOURCE_SHA"
           branch="research/daily-$RUN_ID"
           gh api --method POST "repos/$REPOSITORY/git/refs" \
             -f "ref=refs/heads/$branch" -f "sha=$SOURCE_SHA"
