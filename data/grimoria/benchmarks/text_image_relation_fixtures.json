@@ -35,7 +35,7 @@
       "source_node_id": "IMG-1",
       "target_node_id": "TXT-1",
       "evidence_basis": "explicit_caption",
-      "expected_interpretation": "A caption explicitly links the image region to the text unit; still a reviewed scholarly assertion."
+      "expected_interpretation": "An explicit caption supports a proposed image-to-text illustration link; human review is still required before acceptance."
     },
     {
       "case_id": "FIXTURE-REFERENCE",
