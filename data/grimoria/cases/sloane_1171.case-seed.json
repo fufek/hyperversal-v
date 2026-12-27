@@ -12,7 +12,10 @@
     "support_catalogued": "paper",
     "format_catalogued": "12mo",
     "catalogue_description": "Collectanea de lapide philosophorum, Latine et Anglice, figuris illustrata",
-    "languages_catalogued": ["Latin", "English"],
+    "languages_catalogued": [
+      "Latin",
+      "English"
+    ],
     "contents_inventory_status": "not_reconstructed"
   },
   "evidence_policy": {
@@ -79,6 +82,15 @@
       "folio_locator": "f. 4r",
       "institutional_image_verified": false,
       "direct_visual_observation": false
+    },
+    {
+      "id": "SCH-TIM-1171-TCD389-SOURCE-LEAD",
+      "source_id": "SRC-TIMMERMANN-2013",
+      "claim": "Timmermann's discussion of the compilation of the Verses upon the Elixir identifies the Dublin Trinity College MS 389 as source material for the Sloane 1098 and Sloane 1171 witnesses; this is a specific transmission lead requiring review of the relevant stemma and edition apparatus before assigning exact textual scope.",
+      "status": "scholarly_secondary_interpretation",
+      "scope": "text-specific source relationship; exact folio and passage in Sloane 1171 not yet established by Grimoria",
+      "folio_locators": [],
+      "direct_collation_by_grimoria": false
     }
   ],
   "external_catalogue_relations": [
@@ -154,6 +166,12 @@
       "source_id": "SRC-BENTICK-2017",
       "url": "https://www.w.rexresearch1.com/AlchemyArchives/BentickLiteraturesAlchemy.pdf#page=137",
       "type": "scholarly_monograph_secondary_image_caption"
+    },
+    {
+      "source_id": "SRC-TCD-MS389-TIM",
+      "url": "https://dokumen.pub/verse-and-transmutation-a-corpus-of-middle-english-alchemical-poetry-critical-editions-and-studies-illustrated-9004254846-9789004254848.html",
+      "type": "scholarly_monograph_mirror_for_discovery_only",
+      "note": "Use the official Brill open-access edition as the authoritative publication; this indexed mirror was used only to locate the passage and must not be treated as the preferred citation."
     }
   ],
   "open_questions": [
@@ -162,7 +180,8 @@
     "Which specific corpus texts and variants occur in Sloane MS 1171, and on which folios?",
     "Can the reported f. 4r Trinity image be authenticated against an institutional image?",
     "Can the catalogue's f. 120r and f. 122r diagram correspondences be independently verified?",
-    "What is the relation, if any, between Sloane 1171 and other notebooks attributed to the same compiler?"
+    "What is the relation, if any, between Sloane 1171 and other notebooks attributed to the same compiler?",
+    "Which exact passage(s) in Sloane MS 1171 derive from or are collated against Trinity College Dublin MS 389, and where are they located?"
   ],
   "non_claims": [
     "This file is not a contents inventory.",
