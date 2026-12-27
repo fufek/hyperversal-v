@@ -341,3 +341,15 @@ A synthetic two-annotator exercise now tests whether Grimoria preserves incompat
 - Tests: [test_grimoria_annotation_sessions.py](../../../tests/test_grimoria_annotation_sessions.py)
 
 The model retains both records, reports exact differences in caption interpretation/target, textual-reference interpretation/target, proposed relation type and evidence basis, and leaves `consensus` null with status `unresolved`. It rejects duplicate first-pass submissions from the same annotator and does not treat a single annotation as agreement. All fixture content is synthetic and is not evidence about Sloane MS 1171.
+
+
+## Append-only adjudication
+
+The independent annotation model now has a separate adjudication ledger. A reviewer can support one or more original readings, resolve selected fields, record a new field interpretation, reject both readings, or leave the disagreement open. Original annotations remain unchanged. Corrections are new events linked with `supersedes_event_id`.
+
+- Protocol: [ADJUDICATION_PROTOCOL.md](./ADJUDICATION_PROTOCOL.md)
+- Synthetic event fixture: [adjudication_event_fixture.json](../../../data/grimoria/benchmarks/adjudication_event_fixture.json)
+- Session and adjudication model: [grimoria_annotation_sessions.py](../../../hv5/grimoria_annotation_sessions.py)
+- Tests: [test_grimoria_annotation_sessions.py](../../../tests/test_grimoria_annotation_sessions.py)
+
+This is currently an in-memory behavioural model, not yet a durable or tamper-evident archive. The example event is synthetic and is not a real scholarly adjudication or evidence about Sloane MS 1171.
