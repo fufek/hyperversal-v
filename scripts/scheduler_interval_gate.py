@@ -24,6 +24,23 @@ def _parse_timestamp(value: str) -> datetime:
     return parsed.astimezone(timezone.utc)
 
 
+def flatten_artifact_pages(payload: Any) -> list[dict[str, Any]]:
+    """Accept one API response or gh api --paginate --slurp page responses."""
+    if isinstance(payload, dict):
+        pages = [payload]
+    elif isinstance(payload, list):
+        pages = payload
+    else:
+        raise ValueError("Artifact response must be an object or a list of page objects")
+
+    artifacts: list[dict[str, Any]] = []
+    for page in pages:
+        if not isinstance(page, dict) or not isinstance(page.get("artifacts"), list):
+            raise ValueError("Each artifact response page must contain an 'artifacts' list")
+        artifacts.extend(page["artifacts"])
+    return artifacts
+
+
 def evaluate_gate(
     artifacts: list[dict[str, Any]], now: datetime
 ) -> tuple[bool, int | None, str | None]:
@@ -53,9 +70,7 @@ def main() -> int:
     args = parser.parse_args()
 
     payload = json.loads(args.artifacts.read_text(encoding="utf-8"))
-    artifacts = payload.get("artifacts")
-    if not isinstance(artifacts, list):
-        raise ValueError("Artifact response must contain an 'artifacts' list")
+    artifacts = flatten_artifact_pages(payload)
 
     due, elapsed, last_success = evaluate_gate(artifacts, datetime.now(timezone.utc))
     if last_success is None:
@@ -70,7 +85,7 @@ def main() -> int:
 
     if args.github_output:
         with args.github_output.open("a", encoding="utf-8") as output:
-            output.write(f"due={'true' if due else 'false'}\n")
+            output.write(f"due={'true' if due else 'false'}\\n")
     else:
         print(f"due={'true' if due else 'false'}")
     return 0
