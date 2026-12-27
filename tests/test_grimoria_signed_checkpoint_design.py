@@ -603,9 +603,9 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
             path = Path(directory) / "witness.json"
             old = dict(self.witness, sequence=1, record_hash="1" * 64)
             new = dict(self.witness)
-            write_witness_atomic(path, old)
+            write_witness_atomic(path, old, allow_initial=True)
             with self.assertRaisesRegex(OSError, "after replace"):
-                write_witness_atomic(path, new, fail_at="after_replace")
+                write_witness_atomic(path, new, current_witness=old, fail_at="after_replace")
             # The rename already happened. Caller must treat durability as
             # uncertain and reconcile with the offline witness after restart.
             self.assertEqual(json.loads(path.read_text()), new)
@@ -615,9 +615,9 @@ class SignedCheckpointProtocolTests(unittest.TestCase):
             path = Path(directory) / "witness.json"
             old = dict(self.witness, sequence=1, record_hash="1" * 64)
             new = dict(self.witness)
-            write_witness_atomic(path, old)
+            write_witness_atomic(path, old, allow_initial=True)
             with self.assertRaisesRegex(OSError, "after directory fsync"):
-                write_witness_atomic(path, new, fail_at="after_directory_fsync")
+                write_witness_atomic(path, new, current_witness=old, fail_at="after_directory_fsync")
             self.assertEqual(json.loads(path.read_text()), new)
 
     def test_restart_recovery_accepts_visible_candidate_only_after_remote_verification(self):
