@@ -254,7 +254,7 @@ Sources:
 - https://www.bl.uk/terms/imaging-services
 - https://bl.libguides.com/reference-services/manuscripts/contact-us
 
-The first action should therefore be a no-cost reference enquiry asking whether existing images/surrogates exist and requesting a quote only if they do not. No paid request is to be made without explicit approval.
+A no-cost reference enquiry asking whether existing images/surrogates exist has now been sent to customer@bl.uk (2026-12-27). Any paid request remains subject to a separate explicit approval.
 
 ### Trinity College Dublin: MS 389, ff. 101r–103v
 
