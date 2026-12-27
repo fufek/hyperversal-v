@@ -63,6 +63,39 @@
       "uncertainty_note": "The connection cannot be resolved from the synthetic evidence.",
       "proposed_relation_type": "illustrates",
       "expected_interpretation": "Keep the relationship unresolved."
+    },
+    {
+      "case_id": "FIXTURE-AMBIGUOUS-REFERENCE",
+      "relation_type": "uncertain",
+      "source_node_id": "TXT-1",
+      "target_node_id": "IMG-1",
+      "evidence_basis": "ambiguous_reference",
+      "uncertainty_note": "The text mentions a figure but two nearby diagrams could be intended.",
+      "proposed_relation_type": "refers_to",
+      "expected_interpretation": "Preserve the possible reference without selecting a target."
+    },
+    {
+      "case_id": "FIXTURE-MOTIF-UNKNOWN-SOURCE",
+      "relation_type": "shared_motif",
+      "source_node_id": "IMG-1",
+      "target_node_id": "TXT-1",
+      "evidence_basis": "human_coded_motif",
+      "motif_key": "fixture:solar-disc",
+      "unresolved_questions": [
+        "Do both units derive from a common exemplar?",
+        "Could the motif have entered independently through a wider tradition?"
+      ],
+      "expected_interpretation": "Record the shared motif while leaving common-source provenance unresolved."
+    },
+    {
+      "case_id": "FIXTURE-AMBIGUOUS-CAPTION",
+      "relation_type": "uncertain",
+      "source_node_id": "IMG-1",
+      "target_node_id": "TXT-1",
+      "evidence_basis": "ambiguous_caption",
+      "uncertainty_note": "The caption is legible but its grammatical scope could refer to either of two adjacent text units.",
+      "proposed_relation_type": "illustrates",
+      "expected_interpretation": "Do not force an illustration link while caption scope is unresolved."
     }
   ],
   "non_goals": [
