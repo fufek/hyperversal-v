@@ -259,9 +259,9 @@ def test_adjudication_can_support_one_original_reading_but_keeps_both():
     ))
     exported = ledger.export()
     assert len(exported["original_annotations"]) == 2
-    assert exported["adjudication_events"][0]["selected_annotation_ids"] == [
-        "ANN-RESEARCHER-A"
-    ]
+    assert exported["adjudication_events"][0]["selected_annotation_ids"] == (
+        "ANN-RESEARCHER-A",
+    )
 
 
 def test_partial_adjudication_resolves_only_named_fields():
