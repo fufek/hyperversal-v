@@ -3,6 +3,9 @@ name: Grimoria Sloane 1171 source trace
 on:
   push:
     branches: [experiment/grimoria-cross-manuscript-transmission]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   workflow_dispatch:
 
 permissions:
@@ -13,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: "3.12"
       - name: Install HTTP client
@@ -71,7 +74,7 @@ jobs:
           print(json.dumps(report,ensure_ascii=False,indent=2)[:25000])
           PY
       - name: Upload source trace report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: grimoria-sloane-source-trace
           path: artifacts/sloane-source-trace/
