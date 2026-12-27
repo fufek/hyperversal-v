@@ -1,6 +1,8 @@
 """Isolated Ed25519/JCS primitives. Requires cryptography and rfc8785."""
 import base64
 import hashlib
+import re
+from datetime import datetime
 
 import rfc8785
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
@@ -20,11 +22,37 @@ def fingerprint(raw):
         raise ValueError("Ed25519 public key must be 32 bytes")
     return hashlib.sha256(raw).hexdigest()
 
-def signing_bytes(payload):
+HEX64 = re.compile(r"[0-9a-f]{64}", re.ASCII)
+SESSION = re.compile(r"[0-9a-f]{32}", re.ASCII)
+TIMESTAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z", re.ASCII)
+
+def validate_payload(payload):
     if not isinstance(payload, dict) or set(payload) != FIELDS:
         raise ValueError("invalid payload fields")
     if payload["protocol"] != "GRIMORIA-SIGNED-CHECKPOINT-V1":
         raise ValueError("invalid protocol")
+    if not isinstance(payload["session_id"], str) or not SESSION.fullmatch(payload["session_id"]):
+        raise ValueError("invalid session")
+    for field in ("sequence", "event_count"):
+        value = payload[field]
+        if type(value) is not int or not 1 <= value <= 9007199254740991:
+            raise ValueError("invalid " + field)
+    for field in ("head_hash", "key_id"):
+        if not isinstance(payload[field], str) or not HEX64.fullmatch(payload[field]):
+            raise ValueError("invalid " + field)
+    previous = payload["previous_record_hash"]
+    if payload["sequence"] == 1:
+        if previous is not None:
+            raise ValueError("first record must have no predecessor")
+    elif not isinstance(previous, str) or not HEX64.fullmatch(previous):
+        raise ValueError("invalid predecessor")
+    stamp = payload["created_at_claim"]
+    if not isinstance(stamp, str) or not TIMESTAMP.fullmatch(stamp):
+        raise ValueError("invalid timestamp")
+    datetime.strptime(stamp[:19], "%Y-%m-%dT%H:%M:%S")
+
+def signing_bytes(payload):
+    validate_payload(payload)
     return DOMAIN + rfc8785.dumps(payload)
 
 def sign(payload, private_key):
@@ -38,6 +66,7 @@ def verify(envelope, trusted_public_bytes):
     if not isinstance(envelope, dict) or set(envelope) != {"payload", "signature"}:
         raise ValueError("invalid envelope fields")
     payload = envelope["payload"]
+    validate_payload(payload)
     raw = trusted_public_bytes
     if payload["key_id"] != fingerprint(raw):
         raise ValueError("untrusted key fingerprint")
