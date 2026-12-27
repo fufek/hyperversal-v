@@ -4,10 +4,16 @@ on:
   push:
     branches:
       - experiment/grimoria-cross-manuscript-transmission
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   pull_request:
     branches:
       - experiment/grimoria-folio-image-inspection
     types: [opened, synchronize, reopened]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   workflow_dispatch:
 
 permissions:
@@ -18,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: "3.12"
       - name: Install PDF tooling
@@ -107,7 +113,7 @@ jobs:
           print(json.dumps({k: report[k] for k in ("pdf_filename","pdf_sha256","pdf_page_count","candidate_count")}, indent=2))
           PY
       - name: Upload source, candidate pages and readable report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: grimoria-ashmole-page350-candidates
           path: artifacts/ashmole-page350/
