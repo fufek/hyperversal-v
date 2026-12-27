@@ -180,3 +180,55 @@ This is the first concrete internal map for Sloane 1171: **f. 6r and f. 14v are 
 
 Source: Anke Timmermann, *Verse and Transmutation*, “Verses upon the Elixir”, Version B witness list, pp. 217–218, official Brill open-access chapter: https://brill.com/display/book/9789004254831/B9789004254831_011.pdf#page=3.
 
+
+
+## Source verification update — 2026-12-27
+
+### Exact British Library record and image-access status
+
+The individual British Library child record is now confirmed:
+- Record ID: `040-002113521`
+- Shelfmark: **Sloane MS 1171**
+- Official record: https://searcharchives.bl.uk/catalog/040-002113521
+- Catalogue wording: paper (`Chartaceus`), 12mo, 122 folios, sixteenth century; same hand as the preceding codex; illustrated collections on the Philosopher's Stone in Latin and English.
+- The child record's **Digitised Content field is empty**. Therefore this catalogue page does not currently provide an institutional image or IIIF manifest for this manuscript.
+- Catalogue Languages field lists English and Scripts lists Latin. The Scope & Content explicitly says Latin and English. Preserve these as distinct catalogue fields; do not silently normalise the metadata discrepancy.
+
+This confirms the catalogue description but does not yield a folio-by-folio contents list. The record's Scope & Content stops at a general description and does not enumerate the 122 folios.
+
+### Critical-edition witness identification: exact scope
+
+The official Brill open-access critical edition, Anke Timmermann, *Verse and Transmutation*, chapter “Verses upon the Elixir”, Version B witness list (pp. 217–218), identifies:
+- BL Sloane MS 1171, **f. 6r**;
+- BL Sloane MS 1171, **f. 14v**;
+- TCD MS 389, **ff. 101r–103v**, explicitly marked **Version B1**.
+
+Official source: https://brill.com/display/book/9789004254831/B9789004254831_011.pdf#page=3
+
+Important qualification: the list places Sloane 1171 f.6r and f.14v in the Version B witness section, but does not label either Sloane folio as B1 or B2 in that list. TCD MS 389 is specifically labelled B1. Until the edition's apparatus and stemma are checked in detail and the manuscript images are obtained, we must not assign a more precise subtype to either Sloane folio.
+
+Timmermann's discussion also reproduces readings from TCD MS 389 for Version B1, ll. 143–148, and analyses variation such as the alternatives “dread/spite” and “white/red”. These provide useful collation loci, not proof of direct descent. The author explicitly cautions that chronology or causality between some variant readings cannot be established from the available evidence.
+
+### TCD MS 389: current relationship status
+
+TCD MS 389 is a parallel witness to the same poem, and its folios are precisely located by the critical edition. This makes it the first comparator for Sloane 1171 f.6r and f.14v.
+
+Current status:
+- same work / corpus identification: **scholarly witness identification**;
+- textual subtype: **TCD MS 389 = Version B1; Sloane 1171 folios = Version B section, subtype not specified in the witness list**;
+- direct copying relationship between TCD 389 and either Sloane folio: **not established**;
+- shared exemplar, contamination, excerpting or independent access to a related witness: **open alternatives**;
+- direct collation by Grimoria: **not yet performed**.
+
+The indexed witness list and the critical edition's apparatus must be treated as distinct evidence layers. We should not infer a direct TCD→Sloane stemma from shared inclusion in the witness list.
+
+### Revised next actions
+
+1. Obtain legitimate, institutionally sourced images of Sloane 1171 f.6r and f.14v. The BL child record currently exposes no digitised content.
+2. Locate an authoritative catalogue record and image access route for TCD MS 389; do not assume that TCD's general digitisation programme includes this shelfmark.
+3. Extract the complete critical apparatus for Version B, especially readings attributed to the Sloane 1171 witnesses and TCD 389.
+4. Once images are available, transcribe each Sloane folio independently, retaining uncertain readings and line breaks.
+5. Collate against TCD MS 389 ff.101r–103v, recording variants without presuming direction of transmission.
+6. Only after these steps, assess whether the two Sloane folios represent one continuous text, separate excerpts, or distinct textual states.
+
+No Sloane MS 1171 images have been authenticated or visually inspected by Grimoria in this update. No transcription, direct manuscript comparison, or new textual relationship is claimed.
