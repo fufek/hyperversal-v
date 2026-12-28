@@ -31,7 +31,7 @@ class VerifiedRemoteHistory:
 class GitHubContentsSource:
     """Read immutable sequence files from owner/repo at an exact commit SHA."""
     def __init__(self, owner, repo, commit_sha, session_id, public_key, *,
-                 opener=None, max_records=100000):
+                 expected_witness, opener=None, max_records=100000):
         if not all(isinstance(x, str) and x for x in (owner, repo, commit_sha, session_id)):
             raise ValueError("owner, repo, commit SHA and session are required")
         if len(commit_sha) not in (40, 64) or any(c not in "0123456789abcdef" for c in commit_sha):
@@ -40,6 +40,14 @@ class GitHubContentsSource:
             raise ValueError("invalid session id")
         self.owner, self.repo, self.commit_sha = owner, repo, commit_sha
         self.session_id, self.public_key = session_id, public_key
+        from ed25519_jcs import fingerprint
+        if not isinstance(expected_witness, dict) or set(expected_witness) != {"session_id", "sequence", "record_hash", "key_id"}:
+            raise ValueError("exact expected witness is required")
+        if expected_witness["session_id"] != session_id or expected_witness["key_id"] != fingerprint(public_key):
+            raise ValueError("expected witness identity does not match trusted session/key")
+        if type(expected_witness["sequence"]) is not int or expected_witness["sequence"] < 1:
+            raise ValueError("invalid expected witness sequence")
+        self.expected_witness = dict(expected_witness)
         self.opener = opener or urllib.request.urlopen
         self.max_records = max_records
 
@@ -74,6 +82,8 @@ class GitHubContentsSource:
         for sequence in range(1, self.max_records + 1):
             raw = self._fetch(sequence)
             if raw is None:
+                if sequence <= self.expected_witness["sequence"]:
+                    raise ValueError("remote chain is truncated before trusted witness")
                 break
             envelope = parse_envelope(raw)
             payload = envelope["payload"]
@@ -96,5 +106,9 @@ class GitHubContentsSource:
             raise ValueError("checkpoint chain exceeds configured limit")
         if not records:
             raise ValueError("empty remote checkpoint chain")
+        if len(records) != self.expected_witness["sequence"]:
+            raise ValueError("remote chain length differs from trusted witness")
+        if records[self.expected_witness["sequence"]] != self.expected_witness["record_hash"]:
+            raise ValueError("remote chain does not reach trusted witness")
         return VerifiedRemoteHistory(self.session_id, key_id,
                                      MappingProxyType(records))
