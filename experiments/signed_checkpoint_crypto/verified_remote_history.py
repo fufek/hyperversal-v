@@ -79,7 +79,11 @@ class GitHubContentsSource:
 
     def verify_complete_chain(self):
         base = f"https://api.github.com/repos/{self.owner}/{self.repo}/git"
-        tree = self._get_json(f"{base}/trees/{self.commit_sha}?recursive=1")
+        commit = self._get_json(f"{base}/commits/{self.commit_sha}")
+        tree_sha = commit.get("tree", {}).get("sha")
+        if not isinstance(tree_sha, str) or not re.fullmatch(r"[0-9a-f]{40,64}", tree_sha):
+            raise ValueError("commit response lacks a valid tree SHA")
+        tree = self._get_json(f"{base}/trees/{tree_sha}?recursive=1")
         if tree.get("truncated") is not False:
             raise ValueError("GitHub tree is truncated or lacks explicit completeness")
         prefix = f"checkpoints/{self.session_id}/"
