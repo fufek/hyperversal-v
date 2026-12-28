@@ -46,10 +46,10 @@ class LiveGitHubApiSmoke(unittest.TestCase):
         blob = self.get_json(base + "/blobs/" + blob_sha)
         self.assertEqual(blob.get("sha"), blob_sha)
         self.assertEqual(blob.get("encoding"), "base64")
-        raw = base64.b64decode(re.sub(r"\\s+", "", blob["content"]), validate=True)
+        raw = base64.b64decode(re.sub(r"\s+", "", blob["content"]), validate=True)
         self.assertEqual(len(raw), blob.get("size"))
         hash_name = "sha256" if len(commit_sha) == 64 else "sha1"
-        git_header = b"blob " + str(len(raw)).encode("ascii") + b"\\x00"
+        git_header = b"blob " + str(len(raw)).encode("ascii") + b"\x00"
         self.assertEqual(hashlib.new(hash_name, git_header + raw).hexdigest(), blob_sha)
 
 
