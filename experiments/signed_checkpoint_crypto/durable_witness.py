@@ -1,8 +1,10 @@
-"""POSIX-oriented witness prototype; no production integration."""
+"""POSIX-oriented witness prototype. All public writes acquire the stable advisory lock."""
+import fcntl
 import json
 import os
 import re
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 FIELDS = {"session_id", "sequence", "record_hash", "key_id"}
@@ -31,8 +33,21 @@ def read(path):
     validate(value)
     return value
 
-def write(path, candidate, *, expected, fail_at=None):
-    """Single writer only; expected is independently trusted, None for explicit bootstrap."""
+@contextmanager
+def locked(path):
+    lock = Path(str(path) + ".lock")
+    fd = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError("witness locked by another writer") from exc
+        yield
+    finally:
+        os.close(fd)
+
+def _write_unlocked(path, candidate, *, expected, fail_at=None):
+    """Internal primitive. Caller MUST hold locked(path)."""
     validate(candidate)
     if expected is not None:
         validate(expected)
@@ -75,3 +90,8 @@ def write(path, candidate, *, expected, fail_at=None):
     finally:
         if os.path.exists(temp):
             os.unlink(temp)
+
+def write(path, candidate, *, expected, fail_at=None):
+    """Public write API; always serializes writers using the canonical lock."""
+    with locked(path):
+        return _write_unlocked(path, candidate, expected=expected, fail_at=fail_at)
