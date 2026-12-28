@@ -206,7 +206,9 @@ class AnnotationHistory:
             "failures": failures,
             "latest_hash": previous_hash,
             "limitations": [
-                "SHA-256 chaining detects accidental or uncoordinated changes; it is not a digital signature.",
+                "SHA-256 chaining detects altered events that remain in the session query; it is not a digital signature.",
+                "Without an independently stored chain-head checkpoint, deletion of a trailing event cannot be detected from the remaining prefix alone.",
+                "Because events are selected by entity_type and entity_id, changing a trailing event's identity fields can make it disappear from this session's query without invalidating the remaining prefix.",
                 "A database administrator able to rewrite all rows and recompute the chain can defeat this check.",
                 "The SQLite append-only triggers and this hash chain do not provide access control or trusted external timestamping.",
             ],
