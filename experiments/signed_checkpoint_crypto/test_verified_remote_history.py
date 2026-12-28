@@ -78,6 +78,21 @@ class RemoteHistoryTests(unittest.TestCase):
         self.assertEqual(result.record_hash(2), self.witness["record_hash"])
         self.assertEqual(len(fake.calls), 5)
 
+    def test_commit_response_must_match_pinned_sha(self):
+        source, fake = self.source()
+        fake.commit_sha = "e" * 64
+        with self.assertRaisesRegex(ValueError, "different commit"):
+            source.verify_complete_chain()
+
+    def test_blob_bytes_must_match_tree_object_id(self):
+        source, fake = self.source()
+        first_sha = self.tree[0]["sha"]
+        tampered = bytearray(fake.blobs[first_sha])
+        tampered[-1] ^= 1
+        fake.blobs[first_sha] = bytes(tampered)
+        with self.assertRaisesRegex(ValueError, "does not match pinned tree object ID"):
+            source.verify_complete_chain()
+
     def test_sequence_gap_rejected_before_blob_verification(self):
         tree = [self.tree[0], self.tree[2]]
         source, _ = self.source(tree=tree)
