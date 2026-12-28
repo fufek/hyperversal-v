@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 from durable_witness import read, write
 from witness_recovery import advance, locked, recover
-from verified_remote_history import VerifiedRemoteHistory
+from verified_remote_history import VerifiedRemoteHistory, _VERIFIER_SEAL
 from types import MappingProxyType
 
 
@@ -42,7 +42,7 @@ class RecoveryTests(unittest.TestCase):
     def fixtures(self):
         old = dict(session_id="a"*32, sequence=1, record_hash="b"*64, key_id="c"*64)
         new = dict(old, sequence=2, record_hash="d"*64)
-        return old, new, VerifiedRemoteHistory(old["session_id"], old["key_id"], MappingProxyType({1: old["record_hash"], 2: new["record_hash"]}))
+        return old, new, VerifiedRemoteHistory(old["session_id"], old["key_id"], MappingProxyType({1: old["record_hash"], 2: new["record_hash"]}), _seal=_VERIFIER_SEAL)
 
     def test_plain_mapping_is_not_accepted_as_verified_history(self):
         old, new, _ = self.fixtures()
@@ -103,7 +103,7 @@ class RecoveryTests(unittest.TestCase):
             old, new, remote = self.fixtures()
             write(p, old, expected=None)
             with self.assertRaises(ValueError):
-                recover(p, old, new, old, VerifiedRemoteHistory(old["session_id"], old["key_id"], MappingProxyType({1: remote.record_hash(1)})))
+                recover(p, old, new, old, VerifiedRemoteHistory(old["session_id"], old["key_id"], MappingProxyType({1: remote.record_hash(1)}), _seal=_VERIFIER_SEAL))
             self.assertEqual(read(p), old)
 
     def test_restart_recovery_from_old_and_new(self):
@@ -122,7 +122,7 @@ class RecoveryTests(unittest.TestCase):
             p = pathlib.Path(d) / "w"
             old, new, remote = self.fixtures()
             write(p, old, expected=None)
-            remote = VerifiedRemoteHistory(old["session_id"], old["key_id"], MappingProxyType({1: old["record_hash"], 2: "e"*64}))
+            remote = VerifiedRemoteHistory(old["session_id"], old["key_id"], MappingProxyType({1: old["record_hash"], 2: "e"*64}), _seal=_VERIFIER_SEAL)
             with self.assertRaises(ValueError):
                 recover(p, old, new, old, remote)
             self.assertEqual(read(p), old)
