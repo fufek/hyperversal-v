@@ -156,3 +156,18 @@ The verifier's Ed25519 signature, Git blob object-ID, sequence, predecessor, ses
 **Not suitable for integration.** The prototype can verify a complete signed checkpoint sequence at a caller-selected Git commit and compare it with a caller-supplied trusted witness. It cannot independently establish that the commit/witness are the newest legitimate state, and its in-process result marker and private writer convention do not protect against hostile same-interpreter code. Recovery is trustworthy only under a narrower threat model: trusted caller/policy, trusted verifier process, trusted local filesystem, and cooperating writers.
 
 Keep this project isolated. No ResearchMemory/AnnotationHistory integration, migration, key deployment or changes to `main`. PR #153 and #149 remain Draft and unmerged.
+
+
+## Final workflow evidence for audit-report commit 491d1c7ed3b37c8f3d9648e9d6fd2ff8b88663700f9e0798b73fd665ec218a53
+
+The four workflow runs triggered by the report commit completed:
+
+### Dedicated signed-checkpoint workflow
+- Push run [52299384484](https://github.com/fufek/hyperversal-v/actions/runs/52299384484): all four Python jobs (3.10–3.13) succeeded. Each ran 35 unit tests. Each then ran the opt-in live GitHub API smoke test; one test passed.
+- Pull-request run [52299391545](https://github.com/fufek/hyperversal-v/actions/runs/52299391545): same result; all four Python jobs succeeded, each with 35 unit tests and one successful live API smoke test.
+
+### General Python CI
+- Push run [52299384339](https://github.com/fufek/hyperversal-v/actions/runs/52299384339): all seven jobs succeeded. Python 3.10–3.13 each reported 331 passed and 22 subtests passed. Sloane source trace, Sloane legacy-catalogue probe and Ashmole page-350 audit succeeded.
+- Pull-request run [52299391429](https://github.com/fufek/hyperversal-v/actions/runs/52299391429): all seven jobs succeeded with the same four Python matrix totals and all three manuscript audit jobs successful.
+
+These four runs validate the report commit's workflow execution. They do not expand the security guarantees or the live GitHub API test scope described above. In particular, they still do not demonstrate retrieval and verification of a complete deployed signed-checkpoint history from a dedicated remote checkpoint store.
