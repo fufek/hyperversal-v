@@ -2,7 +2,6 @@ import base64
 import hashlib
 import json
 import unittest
-from urllib.parse import urlparse
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from ed25519_jcs import fingerprint, sign, public_bytes, verify
@@ -89,7 +88,7 @@ class RemoteHistoryTests(unittest.TestCase):
         altered = dict(env)
         altered["payload"] = dict(env["payload"], session_id="b"*32)
         raw = json.dumps(altered).encode()
-        digest = hashlib.sha1(raw).hexdigest()
+        digest = hashlib.sha256(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
         tree = [dict(x) for x in self.tree]
         tree[1]["sha"] = digest
         blobs = dict(self.blobs); blobs[digest] = raw
