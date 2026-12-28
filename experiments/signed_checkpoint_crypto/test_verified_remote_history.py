@@ -54,7 +54,7 @@ class RemoteHistoryTests(unittest.TestCase):
                        "created_at_claim":"2026-12-28T00:00:00Z"}
             env = sign(payload, self.key)
             raw = json.dumps(env, separators=(",", ":"), ensure_ascii=False).encode()
-            digest = hashlib.sha1(raw).hexdigest()
+            digest = hashlib.sha256(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
             self.envelopes.append((env, raw))
             self.blobs[digest] = raw
             self.tree.append({"path":f"checkpoints/{self.session}/{seq:020d}.json",
@@ -128,9 +128,10 @@ class RemoteHistoryTests(unittest.TestCase):
         source, _ = self.source(truncated=True)
         with self.assertRaises(ValueError): source.verify_complete_chain()
 
-    def test_wrong_trusted_public_key_rejected(self):
-        source, _ = self.source(pub=public_bytes(Ed25519PrivateKey.generate().public_key()))
-        with self.assertRaises(ValueError): source.verify_complete_chain()
+    def test_wrong_trusted_public_key_rejected_at_trust_configuration(self):
+        wrong_key = public_bytes(Ed25519PrivateKey.generate().public_key())
+        with self.assertRaisesRegex(ValueError, "trusted witness identity/shape mismatch"):
+            self.source(pub=wrong_key)
 
 
 if __name__ == "__main__":
