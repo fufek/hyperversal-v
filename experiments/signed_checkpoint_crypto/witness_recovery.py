@@ -1,35 +1,19 @@
 """Single-host POSIX locking and recovery gated by cryptographically verified history."""
-import fcntl
 import os
-from contextlib import contextmanager
 from pathlib import Path
-from durable_witness import read, validate, write
+from durable_witness import read, validate, locked, _write_unlocked
 from verified_remote_history import VerifiedRemoteHistory
-
-
-@contextmanager
-def locked(path):
-    lock = Path(str(path) + ".lock")
-    fd = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
-    try:
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
-            raise RuntimeError("witness locked by another writer") from exc
-        yield
-    finally:
-        os.close(fd)
 
 
 def advance(path, candidate, expected):
     with locked(path):
-        write(path, candidate, expected=expected)
+        _write_unlocked(path, candidate, expected=expected)
 
 
 def recover(path, old, candidate, offline, verified_remote):
-    """Only a verifier-produced history object may authorize witness recovery."""
+    """Only verifier-produced history may authorize recovery."""
     if not isinstance(verified_remote, VerifiedRemoteHistory) or not verified_remote.is_authentic():
-        raise TypeError("recovery requires VerifiedRemoteHistory, not a caller-supplied mapping")
+        raise TypeError("recovery requires VerifiedRemoteHistory, not caller-supplied data")
     for witness in (old, candidate, offline):
         validate(witness)
         if witness["session_id"] != verified_remote.session_id or witness["key_id"] != verified_remote.key_id:
@@ -47,7 +31,7 @@ def recover(path, old, candidate, offline, verified_remote):
         if active != old and active != candidate:
             raise ValueError("unexpected active witness")
         if active == old:
-            write(path, candidate, expected=old)
+            _write_unlocked(path, candidate, expected=old)
         else:
             directory = os.open(Path(path).parent, os.O_RDONLY)
             try:
