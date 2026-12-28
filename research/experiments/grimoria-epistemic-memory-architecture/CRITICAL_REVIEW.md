@@ -200,3 +200,52 @@ Passing these gates would justify a formal conceptual model, not immediate integ
 The six-layer architecture is a useful conceptual scaffold, and the eight cases show that it can express the broad categories of epistemic work. But the semantics of claims, scope, arguments, dependence, uncertainty and correction are not yet sufficiently defined to produce a reliable schema without encoding ambiguity into the database.
 
 Recommended next activity: extend the synthetic casebook with cases 9–12, then revise the conceptual vocabulary and decision gates. Keep the manuscript source study separate and empirical. No manuscript-specific claims, research-problem generation, existing-memory integration, migration or `main` changes are part of this review.
+
+
+## 8. Review of added cases 9–12
+
+The four additional cases were added to the casebook and examined against the current conceptual vocabulary. They improve the test set, but they do not close the design gaps.
+
+| Case | Verdict | What the case demonstrates | Remaining ambiguity |
+|---|---|---|---|
+| 9. Apparent contradiction caused by scope | Partial | Different dates can refer to composition, copying, binding or another event; proposition comparison must resolve referent and temporal scope first. | No settled rule yet for entity/event identity, date intervals, uncertain referents, granularity or when two propositions count as contradictory. |
+| 10. One observation, several interpretations | Partial | One image observation may support multiple alternative readings; linking the same observation to two claims must not duplicate the evidence. | Need a distinction between raw observation, segmented features, reading hypotheses, contextual arguments and adjudication. No agreed rule for how shared evidence is counted or compared across alternatives. |
+| 11. Partial source dependence | Partial | A publication can be independent for measurements but derivative for an attribution passage. | Need content-level lineage and claim-relative dependence semantics, including uncertain copying, shared exemplars and mixed editorial provenance. |
+| 12. Correction with surviving independent support | Partial | Correction should invalidate or challenge only the affected argument path, then trigger reassessment of the conclusion using remaining arguments. | No defined argument evaluation policy, defeater semantics, threshold for retaining support, or treatment of arguments whose premises are only partly affected. |
+
+**Result for cases 9–12:** 0 full passes, 4 partial. Combined with cases 1–8: 0 full passes, 12 partial.
+
+This is a conceptual review, not an executable conformance test. The cases show what a future model must be able to explain; they do not demonstrate that a particular record design or algorithm already does so.
+
+## 9. What is now clearer — and what is not
+
+### Clarified by the added cases
+
+- Contradiction must be evaluated between propositions with resolved or explicitly uncertain referents and scopes, not by comparing displayed values.
+- One observation can be shared by multiple competing interpretations; evidence identity must not be multiplied by the number of claims it is linked to.
+- Source independence is not a global property of two publications. Dependence may be local to a passage, observation or evidential issue.
+- A correction should propagate through explicit argument dependencies. It should not automatically erase a conclusion that has other surviving support.
+
+### Still unresolved
+
+1. **Proposition semantics:** how subjects, events, identity, time intervals, qualifiers, modality, negation and precision are represented and compared.
+2. **Argument calculus:** what counts as a premise, assumption, inference rule, rebuttal, undercutter or defeater, and how competing arguments affect an assessment.
+3. **Evidence dependence:** how shared observations and partial source lineage affect independence assessments without inventing numerical weights.
+4. **Correction impact:** how to distinguish invalidated premise, weakened argument, surviving argument and conclusion requiring reassessment; no universal automatic status transition is justified yet.
+5. **Alternative interpretations:** how mutually exclusive readings coexist, how shared observations are reused, and what an adjudication actually resolves.
+6. **Assessment pluralism:** how multiple assessors, rubrics and scopes coexist without one global status hiding disagreement.
+7. **Reconstruction:** what event boundary must include to reproduce the exact source versions, observations, arguments and assessments available at that time.
+
+## 10. Updated decision
+
+The original request to extend the casebook with cases 9–12 has been carried out. The cases are now described with scenarios, required representations, acceptance criteria and design pressures.
+
+**The decision gate for formal modelling is still not passed.** The extra cases sharpen the vocabulary but expose unresolved semantics rather than proving the architecture complete. In particular, claim scope, argument structure, claim-relative source dependence and correction impact still need a consistent conceptual treatment.
+
+Recommended next activity is a focused terminology and reasoning study, not a schema:
+- define a small glossary with non-overlapping meanings for source statement, observation, proposition/claim, evidence item, argument, assessment, dispute, correction and adjudication;
+- work through one fully traced synthetic example that combines cases 9, 10 and 12 (scope ambiguity, competing readings and a correction with surviving support);
+- work through one source-lineage example that combines cases 3, 8 and 11 (citation cycle, derivative source and partial dependence);
+- record disagreements and unresolved choices explicitly instead of prematurely selecting one representation.
+
+No manuscript facts should be inferred from these synthetic examples. The manuscript source study remains a separate empirical prerequisite: establish the actual source inventory, text origins and image/text relations before applying this architecture to manuscript content. No research-problem generator, formal schema, implementation, existing-memory integration, migration or `main` change is authorised by this review.
