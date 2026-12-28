@@ -115,3 +115,25 @@ The witness list independently confirms Sloane 1171 ff. 6r and 14v as Version B 
 The next decisive evidence is the high-resolution Diagram VII and apparatus, followed by authenticated images and direct collation. Until then, the exact folio-level transmission path and subtype assignment remain open.
 
 No new manuscript reading, image observation, or independent collation is claimed in this document.
+
+
+## 10. First apparatus check: shared and divergent readings
+
+A first pass through the official Brill apparatus for Version B (pp. 223–232) locates both Sloane sigla and T1 in specific variants. This is more informative than the witness list alone, but it is still an edition-level report, not a direct reading by Grimoria.
+
+Examples:
+
+- At line 137, the variant **“I am mercurye am”** is recorded for S#3, S#4 and S#5. The apparatus does not list T1 for this reading.
+- At line 140, the reading **“mother”** for “brother” is recorded for S#4 and S#5 among several other witnesses. The apparatus separately records **“& matrix”** for T1 at the following phrase.
+- At line 144, **“none him”** for “to him more” is recorded for S#3, S#4, S#5 and T1.
+- At line 148, the order **“red & white”** is recorded for K2, S#3, S#4, S#5 and T1, while the other listed witnesses have “white and red”.
+
+These data show that the two Sloane folio witnesses share some readings with each other and that both share at least some readings with T1. They also show that the Sloane and TCD witnesses are not simply interchangeable: the apparatus records different readings for them at other loci.
+
+**Interpretive limit:** shared readings can support textual affinity, but they do not by themselves establish direct copying. A shared reading may be inherited from an intermediary or common exemplar; the direction of dependence requires a broader pattern of diagnostic variants, chronology, and physical/textual evidence. The two Sloane sigla may also represent different folio sections or copying stages rather than one uniform witness.
+
+The apparatus uses the edition's sigla. The folio reference printed beside a line (for example “f. 14r” near line 148) belongs to the edition copy's location convention and must not be mistaken for a folio locator in Sloane MS 1171.
+
+## 11. Updated conclusion after apparatus sampling
+
+The Version B apparatus confirms that S#4 and S#5 are individually represented in the variant record, and that their readings sometimes align with T1. This makes the transmission question more concrete and testable. It does not settle the stemmatic relationship. Diagram VII still requires high-resolution visual inspection, and the manuscript images are still required for independent collation.
