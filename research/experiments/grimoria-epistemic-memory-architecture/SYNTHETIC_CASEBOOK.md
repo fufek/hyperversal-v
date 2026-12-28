@@ -154,3 +154,104 @@ The architecture should fail these probes if it:
 ## Current assessment
 
 These cases expose the minimum semantic distinctions the design must preserve. They do not prove that the proposed model is sufficient. The next review should identify missing entity types, ambiguous relation semantics, and lifecycle rules that cannot be represented cleanly. Only after that review should the study consider a formal schema or prototype.
+
+
+## Case 9 — Apparent contradiction caused by scope
+
+### Scenario
+Two fictional records give different dates for “the work”. Record A dates the composition of a text to around 1470. Record B dates a surviving copy to around 1510. A summary system incorrectly treats these as contradictory dates for one event.
+
+### Required representation
+- Distinct claims for the composition event and the production of the surviving copy.
+- Explicitly identified entities/events and the relation between the work and its witness/copy.
+- Temporal scope and precision for each date (for example, approximate date or bounded interval, not an unjustified point value).
+- Source observations recording what each source actually dates.
+- An identity/interpretation assessment if the source wording does not make clear which event is meant.
+
+### Acceptance criteria
+- The two dates are not marked contradictory merely because their strings differ.
+- The system can state that the dates concern different events if evidence establishes that distinction.
+- If the referent remains ambiguous, the system records the ambiguity rather than choosing an interpretation.
+- A true contradiction can still be represented if two claims concern the same event, same referent and overlapping scope but make incompatible assertions.
+
+### Design pressure
+Claim scope must include the event or entity being described, not only a subject label and a date value. “Contradicts” requires a reasoned comparison of proposition meaning, referent, temporal scope and precision.
+
+## Case 10 — One observation, several competing readings
+
+### Scenario
+A fictional damaged word in an image region can plausibly be read as either “maria” or “maris”. Two reviewers prefer different readings. Both readings are based on the same pixels and neither is decisive.
+
+### Required representation
+- One version-bound image source location and one shared visual observation describing the visible marks and damage.
+- Two alternative transcription claims, each linked to the same underlying observation.
+- Separate reviewer assessments with rationale and uncertainty.
+- A dispute/alternative-reading relation that does not treat the two readings as two independent pieces of evidence.
+- Any contextual argument (grammar, parallel passages, vocabulary) recorded separately from direct visual observation.
+
+### Acceptance criteria
+- Both readings coexist without one overwriting the other.
+- The shared image evidence is counted once, not as two independent confirmations.
+- The system distinguishes visual legibility from contextual plausibility.
+- A later adjudication can prefer one reading while preserving the alternative and its prior support.
+- Summaries can say “two plausible readings remain” rather than outputting one as certain.
+
+### Design pressure
+An observation can support multiple mutually exclusive interpretations. Evidence identity and argument identity must be distinct; alternative claims do not multiply the underlying evidence.
+
+## Case 11 — Partial source dependence
+
+### Scenario
+Two fictional publications discuss the same object. Publication B independently examines the object's dimensions, but copies Publication A's attribution paragraph. B is independent for the measurements but derivative for the attribution.
+
+### Required representation
+- Separate source artefacts and version-bound locations for the measurement and attribution passages.
+- Source-lineage relations scoped to the copied passage/content, not a single global independent/dependent flag.
+- Separate observations for what A and B state.
+- A claim-specific evidence/dependence assessment: B's measurement observation may be independent, while B's attribution statement is derivative.
+- Rationale and provenance for the dependence assessment, including whether the copying is certain or inferred.
+
+### Acceptance criteria
+- The system does not label all of B as either wholly independent or wholly dependent.
+- B's copied attribution is not counted as independent corroboration of A.
+- B's independently obtained measurement can still contribute separate evidence.
+- Queries for independent support are relative to a specific claim and evidential content.
+- Uncertainty about the source relationship remains explicit.
+
+### Design pressure
+Source dependence is a typed, scoped relation between particular content units or observations. It is not a permanent binary property of two whole publications.
+
+## Case 12 — A correction leaves independent support intact
+
+### Scenario
+A fictional conclusion C was supported by two arguments: argument A relies on a catalogue attribution later found to concern a different object; argument B relies on an independently inspected physical feature. The catalogue premise is corrected, but the physical observation remains valid.
+
+### Required representation
+- Conclusion C with two separately recorded arguments and their premises.
+- A correction event that identifies the misattributed catalogue observation and the reason for correction.
+- Dependency links from argument A to the corrected premise; no false dependency from argument B.
+- An impact assessment that marks argument A as invalidated or requiring reconstruction, while preserving argument B.
+- A new assessment of C that considers the surviving argument and states whether it remains supported, becomes weaker, or is underdetermined.
+- Event history preserving the previous assessment and the new reasoning.
+
+### Acceptance criteria
+- The correction does not automatically delete or reject C.
+- The invalidated argument A no longer counts as support.
+- Argument B remains traceable and is not contaminated by the unrelated correction.
+- C's current assessment changes only after an explicit reassessment event.
+- A historical query reconstructs why C previously had two arguments and why one was later removed from current support.
+
+### Design pressure
+Corrections propagate through explicit dependency paths to arguments, not as indiscriminate status changes across all downstream claims. A conclusion must be reassessed against its remaining arguments and the applicable inference method.
+
+## Review checklist for cases 9–12
+
+For each case, a future formal model must be able to answer:
+
+1. What exact entity, event, region, text span or proposition is being described?
+2. Which source version and observation support the statement?
+3. Is the relation direct, inferred, copied, shared, partial or uncertain?
+4. Are two claims actually contradictory after scope and referent are resolved?
+5. Does a correction affect the observation, source identity, argument, conclusion or only one branch of support?
+6. Which evidence is shared, and which evidence is genuinely independent?
+7. What remains unresolved, and why?
