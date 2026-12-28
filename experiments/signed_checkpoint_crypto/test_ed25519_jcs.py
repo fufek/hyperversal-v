@@ -66,17 +66,17 @@ class CryptoTests(unittest.TestCase):
                             "085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00")
         key = Ed25519PrivateKey.from_private_bytes(seed)
         self.assertEqual(m.public_bytes(key.public_key()), public)
-        self.assertEqual(key.sign(b"\\x72"), sig)
+        self.assertEqual(key.sign(b"\x72"), sig)
         verifier = Ed25519PublicKey.from_public_bytes(public)
-        verifier.verify(sig, b"\\x72")
+        verifier.verify(sig, b"\x72")
         with self.assertRaises(InvalidSignature):
-            verifier.verify(sig, b"\\x73")
+            verifier.verify(sig, b"\x73")
 
     def test_jcs_unicode_property_order(self):
-        value = {"\\u20ac":"Euro", "\\r":"CR", "\\ufb33":"Hebrew",
-                 "1":"One", "\\U0001f600":"Emoji", "\\u0080":"Control",
-                 "\\u00f6":"Latin"}
-        expected = '{"\\r":"CR","1":"One","\\u0080":"Control","ö":"Latin","€":"Euro","😀":"Emoji","דּ":"Hebrew"}'
+        value = {"\u20ac":"Euro", "\r":"CR", "\ufb33":"Hebrew",
+                 "1":"One", "\U0001f600":"Emoji", "\u0080":"Control",
+                 "\u00f6":"Latin"}
+        expected = '{"\\r":"CR","1":"One","\u0080":"Control","ö":"Latin","€":"Euro","😀":"Emoji","דּ":"Hebrew"}'
         self.assertEqual(m.rfc8785.dumps(value), expected.encode("utf-8"))
 
     def test_roundtrip_and_tamper(self):
