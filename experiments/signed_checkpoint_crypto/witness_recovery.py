@@ -28,7 +28,7 @@ def advance(path, candidate, expected):
 
 def recover(path, old, candidate, offline, verified_remote):
     """Only a verifier-produced history object may authorize witness recovery."""
-    if not isinstance(verified_remote, VerifiedRemoteHistory):
+    if not isinstance(verified_remote, VerifiedRemoteHistory) or not verified_remote.is_authentic():
         raise TypeError("recovery requires VerifiedRemoteHistory, not a caller-supplied mapping")
     for witness in (old, candidate, offline):
         validate(witness)
