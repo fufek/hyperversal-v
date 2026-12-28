@@ -89,3 +89,70 @@ All four general Python matrix jobs succeeded, each reporting 331 passed and 22 
 The dedicated cryptographic, witness, remote-history and live GitHub blob smoke tests are green for this exact commit. The general CI is not fully green because of an external manuscript-source endpoint failure. Do not describe the overall Python CI run as successful.
 
 This evidence does not establish physical power-loss durability, security against hostile code in the same Python interpreter, complete live retrieval of a signed checkpoint sequence, GitHub availability guarantees, or production readiness. No integration or migration was performed.
+
+
+## Verified workflow evidence and independent trust-boundary audit — commit 87e21b1418f91159c0ad5a3cec66f4a4a86f273e0edeb0fabfc771da771581bd
+
+### Exact-head workflow results
+
+The following runs were inspected for the exact PR #153 head commit:
+
+- Dedicated workflow [52296386477](https://github.com/fufek/hyperversal-v/actions/runs/52296386477): all four jobs (Python 3.10–3.13) succeeded. Each ran 35 unit tests. The independent Ed25519/libsodium and ECMAScript/Node JCS tests executed in the unit suite. Each matrix job then ran the separate opt-in live GitHub API smoke test: one test, OK.
+- General Python CI [52296386335](https://github.com/fufek/hyperversal-v/actions/runs/52296386335): all seven jobs succeeded. Python 3.10, 3.11, 3.12 and 3.13 each reported 331 passed and 22 subtests passed. The Sloane source-trace, Sloane legacy-catalogue and Ashmole page-350 jobs completed successfully.
+- The Sloane source-trace log records HTTP 403 responses from some Picryl/GetArchive image URLs, while the job completed and uploaded its report artifact. Therefore the workflow's success means the audit procedure ran and recorded those responses; it does not mean every external image endpoint was accessible.
+- The Sloane legacy-catalogue job retrieved the British Library page with HTTP 200 and uploaded its report artifact.
+- The Ashmole job retrieved the PDF (524 pages), found one text-layer candidate, and uploaded the source/candidate/report artifact. A text-layer candidate is not proof of correct printed-page identity; manual visual verification remains separate.
+
+The live GitHub API test retrieved the exact Actions commit metadata, recursive tree and verifier source blob, then recomputed the Git blob object ID from its bytes. It did not retrieve a complete production signed-checkpoint history. The earlier run [52295856071](https://github.com/fufek/hyperversal-v/actions/runs/52295856071) remains an overall failure caused by the Internet Archive HTTP 500; the later successful run does not erase that historical result.
+
+### Independent audit: trusted commit selection
+
+The verifier receives `commit_sha`, repository owner/name, trusted public key, session ID and expected witness from its caller. It confirms that GitHub returns the requested commit SHA, resolves that commit's tree, rejects a truncated recursive tree, and verifies blobs and signed checkpoint continuity.
+
+It does **not** independently decide whether the selected commit is the latest legitimate commit, whether it belongs to an approved branch/ref lineage, or whether a newer valid checkpoint exists elsewhere. A fixed commit prevents a moving-ref race after selection; it does not establish freshness or latestness. The expected witness and public key are also supplied by the caller and must be obtained from an independently trusted policy/store. If an attacker can cause the caller to select an older commit and an older still-valid witness, the verifier has no independent source of truth for the omitted later tail. This is an architectural limitation, not a failing unit test.
+
+The returned `VerifiedRemoteHistory` stores session/key/record hashes but does not retain the selected commit SHA or tree SHA as part of its verified result. Recovery therefore cannot itself audit which Git commit was selected. A production design would need an externally enforced commit/ref policy and an auditable verification result bound to the exact commit/tree, witness identity and policy decision.
+
+### Independent audit: verification and process boundary
+
+The module-level `_VERIFIER_SEAL` and `VerifiedRemoteHistory.is_authentic()` guard against accidental passage of an ordinary dictionary. They are not a security boundary against hostile code in the same Python interpreter. The test suite itself imports `_VERIFIER_SEAL` and constructs `VerifiedRemoteHistory` objects directly for recovery fixtures. This demonstrates that code with module access can manufacture an object accepted by the current recovery API; it is not evidence of a cryptographic signature bypass, but it confirms the marker is only an API convention.
+
+The verifier's Ed25519 signature, Git blob object-ID, sequence, predecessor, session and key checks are real code paths. The controlled API fixtures use real Ed25519 keys/signatures but mocked GitHub responses. The live smoke test validates GitHub API access to a commit/tree/blob, not a live signed checkpoint store. These are distinct evidence classes and must not be conflated.
+
+### Independent audit: recovery and locking boundary
+
+- Public `durable_witness.write()` acquires the canonical POSIX advisory lock. `advance()` and `recover()` use the same lock while invoking `_write_unlocked()`.
+- Independent-process contention tests show two cooperating processes cannot both advance from the same predecessor; process-termination tests cover exit before replacement and after replacement/before directory fsync. Recovery reconciles those visible states against the supplied verifier result.
+- `_write_unlocked()` remains importable and callable by code in the same process. `flock` is advisory and protects cooperating processes, not hostile same-process code or a writer that deliberately bypasses the API.
+- Lock-file ownership, mode and link count are not checked with `fstat`; parent-directory replacement/symlink attacks, hostile local users, distributed filesystems and lock-file manipulation are outside the tested model.
+- The recovery function receives the verifier result and witness dictionaries from its caller. The in-process result marker does not isolate verification from recovery. If hostile code can execute in the same interpreter or modify the process/filesystem, the prototype does not provide a trustworthy process boundary.
+- No physical power-loss, kernel panic, storage-device fault or filesystem crash campaign has been run.
+
+### Findings classification
+
+**Confirmed by tests/code inspection**
+- Real Ed25519 verification and selected independent libsodium cross-checks.
+- Selected JCS/ECMAScript comparisons.
+- Commit-pinned GitHub REST commit/tree/blob reads in the live smoke test.
+- Git blob object-ID recomputation, signed checkpoint continuity checks, witness anchoring, and rejection of the tested malformed/tampered cases.
+- Cooperating-process lock contention and the tested process-exit/recovery states.
+
+**Architectural limitations**
+- Commit freshness/latestness and trusted commit selection are external policy responsibilities.
+- Public key and expected witness provenance are caller responsibilities.
+- The verifier-result seal is forgeable by same-interpreter code; it is not an isolation boundary.
+- The private low-level writer can be called directly by same-process code.
+- Advisory lock and filesystem path assumptions require a trusted local environment.
+
+**Not tested or not established**
+- End-to-end retrieval of a real, complete, deployed signed checkpoint history.
+- Resistance to malicious code in the same interpreter, compromised process, hostile local user or administrator.
+- Physical power-loss and hardware/filesystem durability.
+- Complete RFC 8785 corpus, exhaustive cryptographic fuzzing/formal verification, key rotation/revocation and production key custody.
+- Independent proof that the selected commit is the newest legitimate history head.
+
+### Decision
+
+**Not suitable for integration.** The prototype can verify a complete signed checkpoint sequence at a caller-selected Git commit and compare it with a caller-supplied trusted witness. It cannot independently establish that the commit/witness are the newest legitimate state, and its in-process result marker and private writer convention do not protect against hostile same-interpreter code. Recovery is trustworthy only under a narrower threat model: trusted caller/policy, trusted verifier process, trusted local filesystem, and cooperating writers.
+
+Keep this project isolated. No ResearchMemory/AnnotationHistory integration, migration, key deployment or changes to `main`. PR #153 and #149 remain Draft and unmerged.
