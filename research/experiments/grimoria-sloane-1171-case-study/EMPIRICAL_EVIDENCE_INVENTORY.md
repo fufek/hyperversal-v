@@ -217,3 +217,14 @@ Importantly, Timmermann's Chapter 6 discussion of the Sloane notebook compiler a
 Accordingly, the earlier open question should now read: **What is the exact folio-level and textual scope of Timmermann's proposed TCD MS 389 → Sloane MS 1171 relationship, and do the apparatus and direct collation support it?** Do not state that no scholarly relationship has been proposed; equally, do not present the proposal as independently verified.
 
 The TCD automatic reply received 2026-12-27 is not confirmation of digitisation or image availability. The BL enquiry remained unanswered at the last mailbox check on 2026-12-28.
+
+
+## 12. First critical-apparatus comparison (2026-12-28)
+
+The official Version B apparatus (Timmermann, pp. 223–232) records S#4 and S#5 at individual variant loci. A first pass found:
+- line 137: “I am mercurye am” for S#3, S#4 and S#5;
+- line 140: “mother” (instead of “brother”) for S#4 and S#5, among other witnesses;
+- line 144: “none him” for S#3, S#4, S#5 and T1;
+- line 148: “red & white” for K2, S#3, S#4, S#5 and T1, while other listed witnesses read “white and red”.
+
+This gives concrete shared and divergent readings to test. It supports textual affinity as a hypothesis, but does not by itself prove direct copying or the direction of dependence. An intermediary or shared exemplar remains possible. The apparatus is an editorial report, not Grimoria's independent transcription. See [TEXTUAL_EDITION_STEMMA_REVIEW.md](TEXTUAL_EDITION_STEMMA_REVIEW.md) for the full qualification.
