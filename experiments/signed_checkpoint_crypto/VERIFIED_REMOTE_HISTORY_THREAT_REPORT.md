@@ -42,6 +42,20 @@ Negative remote-history cases include missing records, sequence gaps, session su
 4. Independent security review of the verifier/recovery process boundary and commit-selection policy.
 5. Separate filesystem fault campaign; physical power-loss resistance remains unproven.
 
+
+## Verified CI evidence — commit 30a22f02164d12bf65838f76fd0c4ebb661c3e40beb54c34e27779124657e9a0
+
+The following results were inspected from GitHub Actions job status and decoded job logs for this exact source commit:
+
+- Dedicated workflow run [52295306807](https://github.com/fufek/hyperversal-v/actions/runs/52295306807): all four Python jobs (3.10, 3.11, 3.12, 3.13) succeeded.
+- Each dedicated matrix job ran 33 unit tests successfully (one opt-in live test is skipped during discovery), then ran the separate live API smoke test: 1 test, OK.
+- The live API test successfully fetched commit metadata and its recursive tree from GitHub REST API using the exact Actions commit SHA, and confirmed the expected verifier source path exists in that tree. This is live evidence of API read access and commit/tree resolution only; it does not fetch or verify a real published checkpoint sequence.
+- Independent Ed25519/libsodium cross-implementation test executed successfully in the unit-test run; independent ECMAScript/Node JCS comparison also executed successfully. Neither was skipped.
+- General Python CI run [52295306684](https://github.com/fufek/hyperversal-v/actions/runs/52295306684): all seven jobs succeeded. Python 3.10–3.13 each reported 331 passed and 22 subtests passed; the three manuscript audit jobs also succeeded.
+- The previous dedicated run [52290623372](https://github.com/fufek/hyperversal-v/actions/runs/52290623372) failed because the wrong-public-key negative test supplied a witness/key mismatch to the constructor, so validation failed before the verifier was exercised. The test was corrected to assert rejection at trust-configuration time. This was a test-fixture expectation issue, not evidence of a signature-verification bypass.
+
+These results close the CI and limited live API evidence items for this exact commit. They do not establish physical durability, hostile same-interpreter resistance, GitHub service guarantees, availability/freshness, complete production checkpoint retrieval, or integration readiness.
+
 ## Decision
 
 Experimental prototype only. Do not integrate. Green CI establishes only the tested software behavior. Mocked source tests establish fixture-level logic; the live smoke test establishes limited GitHub API read access. Neither proves physical durability, latestness, or production trust-boundary security. Keep main, PR #149 and existing Grimoria memory unchanged.
