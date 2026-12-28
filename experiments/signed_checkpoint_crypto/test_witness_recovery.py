@@ -6,6 +6,8 @@ import unittest
 from unittest.mock import patch
 from durable_witness import read, write
 from witness_recovery import advance, locked, recover
+from verified_remote_history import VerifiedRemoteHistory, _VERIFIER_SEAL
+from types import MappingProxyType
 
 
 def writer(path, candidate, expected, start, results):
@@ -40,7 +42,40 @@ class RecoveryTests(unittest.TestCase):
     def fixtures(self):
         old = dict(session_id="a"*32, sequence=1, record_hash="b"*64, key_id="c"*64)
         new = dict(old, sequence=2, record_hash="d"*64)
-        return old, new, {1: old["record_hash"], 2: new["record_hash"]}
+        return old, new, VerifiedRemoteHistory(old["session_id"], old["key_id"], MappingProxyType({1: old["record_hash"], 2: new["record_hash"]}), _seal=_VERIFIER_SEAL)
+
+    def test_plain_mapping_is_not_accepted_as_verified_history(self):
+        old, new, _ = self.fixtures()
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "w"
+            write(p, old, expected=None)
+            with self.assertRaises(TypeError):
+                recover(p, old, new, old, {1: old["record_hash"], 2: new["record_hash"]})
+            self.assertEqual(read(p), old)
+
+    def test_unsealed_history_object_is_rejected(self):
+        old, new, _ = self.fixtures()
+        forged = VerifiedRemoteHistory.__new__(VerifiedRemoteHistory)
+        object.__setattr__(forged, "session_id", old["session_id"])
+        object.__setattr__(forged, "key_id", old["key_id"])
+        object.__setattr__(forged, "_records", {1: old["record_hash"], 2: new["record_hash"]})
+        object.__setattr__(forged, "_seal", None)
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "w"
+            write(p, old, expected=None)
+            with self.assertRaises(TypeError):
+                recover(p, old, new, old, forged)
+            self.assertEqual(read(p), old)
+
+    def test_public_write_cannot_bypass_canonical_lock(self):
+        old, new, _ = self.fixtures()
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "w"
+            write(p, old, expected=None)
+            with locked(p):
+                with self.assertRaises(RuntimeError):
+                    write(p, new, expected=old)
+            self.assertEqual(read(p), old)
 
     def test_lock_excludes_second_writer(self):
         with tempfile.TemporaryDirectory() as d:
@@ -92,7 +127,7 @@ class RecoveryTests(unittest.TestCase):
             old, new, remote = self.fixtures()
             write(p, old, expected=None)
             with self.assertRaises(ValueError):
-                recover(p, old, new, old, {1: remote[1]})
+                recover(p, old, new, old, VerifiedRemoteHistory(old["session_id"], old["key_id"], MappingProxyType({1: remote.record_hash(1)}), _seal=_VERIFIER_SEAL))
             self.assertEqual(read(p), old)
 
     def test_restart_recovery_from_old_and_new(self):
@@ -111,7 +146,7 @@ class RecoveryTests(unittest.TestCase):
             p = pathlib.Path(d) / "w"
             old, new, remote = self.fixtures()
             write(p, old, expected=None)
-            remote[2] = "e"*64
+            remote = VerifiedRemoteHistory(old["session_id"], old["key_id"], MappingProxyType({1: old["record_hash"], 2: "e"*64}), _seal=_VERIFIER_SEAL)
             with self.assertRaises(ValueError):
                 recover(p, old, new, old, remote)
             self.assertEqual(read(p), old)
