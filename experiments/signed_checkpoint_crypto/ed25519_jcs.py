@@ -25,7 +25,7 @@ def fingerprint(raw):
 
 HEX64 = re.compile(r"[0-9a-f]{64}", re.ASCII)
 SESSION = re.compile(r"[0-9a-f]{32}", re.ASCII)
-TIMESTAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z", re.ASCII)
+TIMESTAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z", re.ASCII)
 
 def validate_payload(payload):
     if not isinstance(payload, dict) or set(payload) != FIELDS:
