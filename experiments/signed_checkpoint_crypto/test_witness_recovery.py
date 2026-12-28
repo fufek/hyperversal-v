@@ -53,6 +53,20 @@ class RecoveryTests(unittest.TestCase):
                 recover(p, old, new, old, {1: old["record_hash"], 2: new["record_hash"]})
             self.assertEqual(read(p), old)
 
+    def test_unsealed_history_object_is_rejected(self):
+        old, new, _ = self.fixtures()
+        forged = VerifiedRemoteHistory.__new__(VerifiedRemoteHistory)
+        object.__setattr__(forged, "session_id", old["session_id"])
+        object.__setattr__(forged, "key_id", old["key_id"])
+        object.__setattr__(forged, "_records", {1: old["record_hash"], 2: new["record_hash"]})
+        object.__setattr__(forged, "_seal", None)
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "w"
+            write(p, old, expected=None)
+            with self.assertRaises(TypeError):
+                recover(p, old, new, old, forged)
+            self.assertEqual(read(p), old)
+
     def test_lock_excludes_second_writer(self):
         with tempfile.TemporaryDirectory() as d:
             p = pathlib.Path(d) / "w"
