@@ -1,7 +1,7 @@
 name: Signed checkpoint isolated experiment
 on:
   push:
-    branches: [experiment/signed-checkpoint-ed25519-jcs]
+    branches: [experiment/signed-checkpoint-ed25519-jcs, experiment/verified-remote-checkpoint-chain]
     paths:
       - experiments/signed_checkpoint_crypto/**
       - .github/workflows/signed-checkpoint-experiment.yml
