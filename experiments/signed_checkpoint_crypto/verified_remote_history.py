@@ -1,17 +1,11 @@
-"""Fetch and verify a complete signed checkpoint chain from a commit-pinned GitHub ref.
-
-The returned VerifiedRemoteHistory can be consumed by recovery; callers cannot
-substitute a plain dict. This is a prototype boundary, not a sandbox against
-hostile Python code running in the same interpreter.
-"""
+"""Verify the complete checkpoint directory at one immutable Git commit."""
 import base64
 import json
-import urllib.error
+import re
 import urllib.request
 from dataclasses import dataclass
 from types import MappingProxyType
-
-from ed25519_jcs import verify, parse_envelope
+from ed25519_jcs import verify, parse_envelope, fingerprint
 
 
 @dataclass(frozen=True)
@@ -29,86 +23,102 @@ class VerifiedRemoteHistory:
 
 
 class GitHubContentsSource:
-    """Read immutable sequence files from owner/repo at an exact commit SHA."""
+    """Fetch a recursive Git tree and its blobs, pinned to a full commit SHA."""
     def __init__(self, owner, repo, commit_sha, session_id, public_key, *,
                  expected_witness, opener=None, max_records=100000):
-        if not all(isinstance(x, str) and x for x in (owner, repo, commit_sha, session_id)):
-            raise ValueError("owner, repo, commit SHA and session are required")
-        if len(commit_sha) not in (40, 64) or any(c not in "0123456789abcdef" for c in commit_sha):
-            raise ValueError("commit_sha must be a full lowercase Git object id")
-        if len(session_id) != 32 or any(c not in "0123456789abcdef" for c in session_id):
+        if not all(isinstance(v, str) and v for v in (owner, repo, commit_sha, session_id)):
+            raise ValueError("repository, commit and session are required")
+        if not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", commit_sha):
+            raise ValueError("full lowercase commit SHA required")
+        if not re.fullmatch(r"[0-9a-f]{32}", session_id):
             raise ValueError("invalid session id")
+        if not isinstance(public_key, bytes) or len(public_key) != 32:
+            raise ValueError("trusted Ed25519 public key must be 32 bytes")
+        required = {"session_id", "sequence", "record_hash", "key_id"}
+        if not isinstance(expected_witness, dict) or set(expected_witness) != required:
+            raise ValueError("exact independently trusted witness required")
+        if (expected_witness["session_id"] != session_id or
+                expected_witness["key_id"] != fingerprint(public_key) or
+                type(expected_witness["sequence"]) is not int or
+                expected_witness["sequence"] < 1 or
+                not re.fullmatch(r"[0-9a-f]{64}", str(expected_witness["record_hash"]))):
+            raise ValueError("trusted witness identity/shape mismatch")
+        if type(max_records) is not int or max_records < expected_witness["sequence"]:
+            raise ValueError("invalid record limit")
         self.owner, self.repo, self.commit_sha = owner, repo, commit_sha
         self.session_id, self.public_key = session_id, public_key
-        from ed25519_jcs import fingerprint
-        if not isinstance(expected_witness, dict) or set(expected_witness) != {"session_id", "sequence", "record_hash", "key_id"}:
-            raise ValueError("exact expected witness is required")
-        if expected_witness["session_id"] != session_id or expected_witness["key_id"] != fingerprint(public_key):
-            raise ValueError("expected witness identity does not match trusted session/key")
-        if type(expected_witness["sequence"]) is not int or expected_witness["sequence"] < 1:
-            raise ValueError("invalid expected witness sequence")
         self.expected_witness = dict(expected_witness)
         self.opener = opener or urllib.request.urlopen
         self.max_records = max_records
 
-    def _fetch(self, sequence):
-        path = f"checkpoints/{self.session_id}/{sequence:020d}.json"
-        url = (f"https://api.github.com/repos/{self.owner}/{self.repo}/contents/"
-               f"{path}?ref={self.commit_sha}")
-        request = urllib.request.Request(url, headers={
+    def _get_json(self, url):
+        req = urllib.request.Request(url, headers={
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "grimoria-checkpoint-verifier",
-        })
-        try:
-            with self.opener(request, timeout=20) as response:
-                body = response.read(2_000_000)
-        except urllib.error.HTTPError as exc:
-            if exc.code == 404:
-                return None
-            raise
-        metadata = json.loads(body.decode("utf-8"))
-        if metadata.get("type") != "file" or metadata.get("encoding") != "base64":
-            raise ValueError("unexpected GitHub Contents response")
-        raw = base64.b64decode(metadata["content"], validate=False)
-        if len(raw) > 1_000_000:
-            raise ValueError("checkpoint exceeds size limit")
-        return raw
+            "User-Agent": "grimoria-checkpoint-verifier"})
+        with self.opener(req, timeout=20) as response:
+            raw = response.read(20_000_001)
+        if len(raw) > 20_000_000:
+            raise ValueError("GitHub API response exceeds size limit")
+        return json.loads(raw.decode("utf-8"))
 
     def verify_complete_chain(self):
+        base = f"https://api.github.com/repos/{self.owner}/{self.repo}/git"
+        tree = self._get_json(f"{base}/trees/{self.commit_sha}?recursive=1")
+        if tree.get("truncated") is not False:
+            raise ValueError("GitHub tree is truncated or lacks explicit completeness")
+        prefix = f"checkpoints/{self.session_id}/"
+        entries = {}
+        for item in tree.get("tree", []):
+            path = item.get("path", "")
+            if path.startswith(prefix):
+                suffix = path[len(prefix):]
+                if not re.fullmatch(r"[0-9]{20}\.json", suffix):
+                    raise ValueError("unexpected path in checkpoint namespace")
+                seq = int(suffix[:-5])
+                if seq < 1 or seq > self.max_records or item.get("type") != "blob":
+                    raise ValueError("invalid checkpoint tree entry")
+                if seq in entries:
+                    raise ValueError("duplicate checkpoint sequence")
+                entries[seq] = item["sha"]
+        if not entries:
+            raise ValueError("empty remote checkpoint chain")
+        highest = max(entries)
+        if set(entries) != set(range(1, highest + 1)):
+            raise ValueError("remote checkpoint sequence gap")
+        if highest < self.expected_witness["sequence"]:
+            raise ValueError("remote history rolled back behind trusted witness")
+
         records = {}
-        previous_hash = None
-        previous_count = -1
-        for sequence in range(1, self.max_records + 1):
-            raw = self._fetch(sequence)
-            if raw is None:
-                if sequence <= self.expected_witness["sequence"]:
-                    raise ValueError("remote chain is truncated before trusted witness")
-                break
+        previous_hash, previous_count, key_id = None, -1, None
+        for seq in range(1, highest + 1):
+            blob = self._get_json(f"{base}/blobs/{entries[seq]}")
+            if blob.get("encoding") != "base64" or type(blob.get("size")) is not int:
+                raise ValueError("unexpected Git blob representation")
+            try:
+                raw = base64.b64decode(blob["content"], validate=False)
+            except Exception as exc:
+                raise ValueError("invalid Git blob base64") from exc
+            if len(raw) > 1_000_000 or len(raw) != blob["size"]:
+                raise ValueError("checkpoint blob size mismatch/limit")
             envelope = parse_envelope(raw)
             payload = envelope["payload"]
-            if payload["session_id"] != self.session_id:
-                raise ValueError("session substitution")
-            if payload["sequence"] != sequence:
-                raise ValueError("sequence mismatch")
+            if payload["session_id"] != self.session_id or payload["sequence"] != seq:
+                raise ValueError("checkpoint session or sequence mismatch")
             if payload["previous_record_hash"] != previous_hash:
-                raise ValueError("checkpoint chain fork or gap")
+                raise ValueError("checkpoint predecessor mismatch")
             if payload["event_count"] <= previous_count:
-                raise ValueError("event_count did not increase")
-            if sequence > 1 and payload["key_id"] != key_id:
-                raise ValueError("implicit key change")
+                raise ValueError("event_count must increase")
+            if key_id is not None and payload["key_id"] != key_id:
+                raise ValueError("implicit signing-key transition")
             record_hash = verify(envelope, self.public_key)
             key_id = payload["key_id"]
-            records[sequence] = record_hash
+            records[seq] = record_hash
             previous_hash = record_hash
             previous_count = payload["event_count"]
-        else:
-            raise ValueError("checkpoint chain exceeds configured limit")
-        if not records:
-            raise ValueError("empty remote checkpoint chain")
-        if len(records) != self.expected_witness["sequence"]:
-            raise ValueError("remote chain length differs from trusted witness")
-        if records[self.expected_witness["sequence"]] != self.expected_witness["record_hash"]:
-            raise ValueError("remote chain does not reach trusted witness")
+
+        anchor_seq = self.expected_witness["sequence"]
+        if records.get(anchor_seq) != self.expected_witness["record_hash"]:
+            raise ValueError("remote chain does not contain trusted witness head")
         return VerifiedRemoteHistory(self.session_id, key_id,
                                      MappingProxyType(records))
