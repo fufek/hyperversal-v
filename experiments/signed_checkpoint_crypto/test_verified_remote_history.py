@@ -18,21 +18,21 @@ class Response:
 
 
 class FakeGitHub:
-    def __init__(self, tree, blobs, truncated=False):
-        self.tree, self.blobs, self.truncated = tree, blobs, truncated
+    def __init__(self, tree, blobs, commit_sha, truncated=False):
+        self.tree, self.blobs, self.commit_sha, self.truncated = tree, blobs, commit_sha, truncated
         self.calls = []
     def __call__(self, request, timeout=20):
         url = request.full_url
         self.calls.append(url)
         if "/git/commits/" in url:
-            return Response({"tree":{"sha":"a"*40}})
+            return Response({"sha":self.commit_sha, "tree":{"sha":"a"*64}})
         if "/git/trees/" in url:
             return Response({"truncated": self.truncated, "tree": self.tree})
         sha = url.rsplit("/", 1)[-1]
         if sha not in self.blobs:
             raise AssertionError("unexpected blob request")
         raw = self.blobs[sha]
-        return Response({"encoding":"base64", "size":len(raw),
+        return Response({"sha":sha, "encoding":"base64", "size":len(raw),
                          "content":base64.b64encode(raw).decode()})
 
 
@@ -66,8 +66,8 @@ class RemoteHistoryTests(unittest.TestCase):
 
     def source(self, *, tree=None, blobs=None, witness=None, truncated=False, pub=None):
         fake = FakeGitHub(self.tree if tree is None else tree,
-                          self.blobs if blobs is None else blobs, truncated)
-        source = GitHubContentsSource("owner", "repo", "f"*40, self.session,
+                          self.blobs if blobs is None else blobs, "f"*64, truncated)
+        source = GitHubContentsSource("owner", "repo", "f"*64, self.session,
             self.pub if pub is None else pub, expected_witness=self.witness if witness is None else witness,
             opener=fake)
         return source, fake
