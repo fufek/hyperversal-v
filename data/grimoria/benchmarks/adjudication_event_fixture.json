@@ -1,0 +1,56 @@
+{
+  "schema": "grimoria.adjudication_event_fixture.v1",
+  "fixture_status": "synthetic_test_material_not_manuscript_evidence",
+  "session_id": "SESSION-SYNTHETIC-01",
+  "material_id": "FIXTURE-PAGE-01",
+  "considered_annotation_ids": [
+    "ANN-RESEARCHER-A",
+    "ANN-RESEARCHER-B"
+  ],
+  "adjudication_event": {
+    "event_id": "ADJ-SYNTHETIC-001",
+    "adjudicator_id": "REVIEWER-C",
+    "outcome": "disagreement_remains_unresolved",
+    "selected_annotation_ids": [],
+    "evidence_ids": [
+      "FIXTURE-CAPTION-01",
+      "FIXTURE-TEXT-01",
+      "FIXTURE-LAYOUT-01"
+    ],
+    "field_decisions": [
+      {
+        "field": "caption_target_node_id",
+        "outcome": "remains_unresolved",
+        "selected_value": null,
+        "rationale": "The caption's physical position does not establish which image region it labels.",
+        "evidence_ids": [
+          "FIXTURE-CAPTION-01",
+          "FIXTURE-LAYOUT-01"
+        ]
+      },
+      {
+        "field": "reference_target_node_id",
+        "outcome": "remains_unresolved",
+        "selected_value": null,
+        "rationale": "The phrase 'this figure' does not uniquely identify one of the two diagram nodes.",
+        "evidence_ids": [
+          "FIXTURE-TEXT-01",
+          "FIXTURE-LAYOUT-01"
+        ]
+      }
+    ],
+    "rationale": "After considering both first-pass annotations and the cited synthetic page evidence, the reviewer finds insufficient grounds to prefer either reading.",
+    "limitations": [
+      "This is an illustrative adjudication event, not a real human review.",
+      "The fixture does not establish the correct interpretation of any manuscript.",
+      "The event is not automatically inserted into a session or treated as an actual decision."
+    ]
+  },
+  "expected_invariants": {
+    "original_annotations_retained": 2,
+    "original_annotations_mutated": false,
+    "consensus": null,
+    "resolution_status": "unresolved",
+    "event_is_append_only": true
+  }
+}

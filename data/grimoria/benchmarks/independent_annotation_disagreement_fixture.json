@@ -1,0 +1,95 @@
+{
+  "schema": "grimoria.independent_annotation_fixture.v1",
+  "fixture_status": "synthetic_test_material_not_manuscript_evidence",
+  "material": {
+    "material_id": "FIXTURE-PAGE-01",
+    "manuscript_id": "FIXTURE-MSS-01",
+    "folio_locator": "f. 1r",
+    "description": "Fictional page layout created only to test independent annotation and disagreement preservation.",
+    "layout": [
+      {
+        "node_id": "TXT-01",
+        "node_type": "text_unit",
+        "anchor": "column-1-lines-1-8",
+        "description": "A short fictional process paragraph containing the phrase 'as shown in this figure'."
+      },
+      {
+        "node_id": "IMG-01",
+        "node_type": "image_region",
+        "anchor": "upper-right-xywh:620,80,240,220",
+        "description": "A fictional circular diagram adjacent to the paragraph."
+      },
+      {
+        "node_id": "IMG-02",
+        "node_type": "image_region",
+        "anchor": "lower-right-xywh:620,360,240,220",
+        "description": "A second fictional diagram on the same page."
+      },
+      {
+        "node_id": "CAP-01",
+        "node_type": "caption_unit",
+        "anchor": "between-IMG-01-and-IMG-02",
+        "description": "Fictional caption: 'The work is shown here.' Its scope is intentionally ambiguous."
+      }
+    ],
+    "textual_evidence": {
+      "evidence_id": "FIXTURE-TEXT-01",
+      "anchor": "column-1-lines-6-7",
+      "text": "As shown in this figure, the work passes from the first state to the second."
+    },
+    "caption_evidence": {
+      "evidence_id": "FIXTURE-CAPTION-01",
+      "anchor": "caption-between-image-regions",
+      "text": "The work is shown here."
+    },
+    "layout_evidence": {
+      "evidence_id": "FIXTURE-LAYOUT-01",
+      "anchor": "whole-page",
+      "description": "The text block is adjacent to IMG-01; IMG-02 is directly below IMG-01; the caption lies between the two image regions."
+    }
+  },
+  "independent_annotations": [
+    {
+      "annotation_id": "ANN-RESEARCHER-A",
+      "annotator_id": "RESEARCHER-A",
+      "caption_interpretation": "Caption labels IMG-01, the upper diagram.",
+      "caption_target_node_id": "IMG-01",
+      "reference_interpretation": "'This figure' points to the nearest diagram, IMG-01.",
+      "reference_target_node_id": "IMG-01",
+      "proposed_relation_type": "illustrates",
+      "evidence_basis": "explicit_caption",
+      "rationale": "A plausible first-pass reading based on adjacency and nearest-referent interpretation; this is a synthetic interpretation, not a fact."
+    },
+    {
+      "annotation_id": "ANN-RESEARCHER-B",
+      "annotator_id": "RESEARCHER-B",
+      "caption_interpretation": "Caption scope is unresolved; it may label either diagram or the process as a whole.",
+      "caption_target_node_id": null,
+      "reference_interpretation": "'This figure' does not uniquely identify IMG-01 or IMG-02.",
+      "reference_target_node_id": null,
+      "proposed_relation_type": "uncertain",
+      "evidence_basis": "ambiguous_reference",
+      "rationale": "A plausible alternative first-pass reading; proximity alone cannot settle the referent.",
+      "uncertainty_note": "Two candidate image regions and ambiguous caption scope remain."
+    }
+  ],
+  "expected_disagreement_fields": [
+    "caption_interpretation",
+    "caption_target_node_id",
+    "reference_interpretation",
+    "reference_target_node_id",
+    "proposed_relation_type",
+    "evidence_basis"
+  ],
+  "expected_outcome": {
+    "status": "disagreement_detected",
+    "consensus": null,
+    "resolution_status": "unresolved",
+    "rule": "Keep both annotations intact and list exact differing fields; do not select a winner."
+  },
+  "limitations": [
+    "All page elements and readings are synthetic.",
+    "This fixture is not evidence about Sloane MS 1171 or any historical manuscript.",
+    "The exercise tests record preservation and disagreement reporting, not the correctness of either interpretation."
+  ]
+}

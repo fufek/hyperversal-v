@@ -1,0 +1,353 @@
+{
+  "schema": "grimoria.manuscript_case_seed.v1",
+  "record_id": "SLOANE-1171-CASE-SEED",
+  "case_id": "sloane_ms_1171",
+  "title": "Sloane MS 1171 — workshop of knowledge on the Philosopher's Stone",
+  "status": "research_scaffold_not_contents_inventory",
+  "created": "2026-12-27",
+  "scope": {
+    "shelfmark": "British Library, Sloane MS 1171",
+    "folio_count_catalogued": 122,
+    "date_range_catalogued": "16th century",
+    "support_catalogued": "paper",
+    "format_catalogued": "12mo",
+    "catalogue_description": "Collectanea de lapide philosophorum, Latine et Anglice, figuris illustrata",
+    "languages_catalogued": [
+      "Latin",
+      "English"
+    ],
+    "contents_inventory_status": "not_reconstructed"
+  },
+  "evidence_policy": {
+    "catalogue_attestations_are_not_direct_observations": true,
+    "secondary_scholarship_is_not_folio_level_observation": true,
+    "third_party_image_metadata_is_unverified": true,
+    "unknown_folio_content_must_not_be_inferred": true,
+    "no_research_problem_generation_before_inventory_and_relation_review": true
+  },
+  "catalogue_attestations": [
+    {
+      "id": "CAT-SLO-1171-001",
+      "source_id": "SRC-BL-SLOANE-HIER",
+      "claim": "Sloane MS 1171 is a sixteenth-century paper codex in 12mo format with 122 folios and illustrated collections on the Philosopher's Stone in Latin and English.",
+      "status": "catalogue_attestation",
+      "directly_verified_by_grimoria": false
+    },
+    {
+      "id": "CAT-SLO-1171-002",
+      "source_id": "SRC-BL-SLOANE-HIER",
+      "claim": "The catalogue describes Sloane MS 1171 as written in the same hand as the preceding Sloane MS 1170.",
+      "status": "catalogue_attestation",
+      "directly_verified_by_grimoria": false
+    },
+    {
+      "id": "CAT-SLO-1170-001",
+      "source_id": "SRC-BL-SLOANE-1170-1181",
+      "claim": "The catalogue describes Sloane MS 1170 as written in the same hand as Sloane MS 1098 and says it was bound with Sloane MSS 1180 and 1182.",
+      "status": "catalogue_attestation",
+      "directly_verified_by_grimoria": false
+    },
+    {
+      "id": "CAT-SLO-1181-001",
+      "source_id": "SRC-BL-SLOANE-1170-1181",
+      "claim": "The catalogue describes Sloane MS 1181 as written in the same hand as Sloane MSS 1098 and 1170; it lists Collectanea de argento vivo on ff. 2–5 and memoranda for alchemical preparations and processes in English and Latin on ff. 6–38.",
+      "status": "catalogue_attestation",
+      "directly_verified_by_grimoria": false
+    },
+    {
+      "id": "CAT-SLO-1171-003",
+      "source_id": "SRC-BL-SLOANE-1171-CHILD",
+      "claim": "The individual British Library child record 040-002113521 has a blank Digitised Content field and provides no folio-level contents enumeration; its Scope & Content gives only the general codex description.",
+      "status": "catalogue_attestation",
+      "directly_verified_by_grimoria": false
+    }
+  ],
+  "scholarly_leads": [
+    {
+      "id": "SCH-TIM-1171-VERSE-WITNESS",
+      "source_id": "SRC-TIMMERMANN-2013",
+      "claim": "Timmermann includes Sloane MS 1171 among witnesses to the alchemical verse corpus around the Verses upon the Elixir.",
+      "status": "scholarly_secondary_interpretation",
+      "scope": "corpus-level; not a complete contents list for Sloane MS 1171",
+      "folio_locators": [],
+      "direct_collation_by_grimoria": false
+    },
+    {
+      "id": "SCH-TIM-SLOANE-CORPUS-TEXTS",
+      "source_id": "SRC-TIMMERMANN-2013",
+      "claim": "Timmermann discusses recurring corpus texts and editorial labels including Alumen, Exposition, On the ground, Richard Carpenter's Work, Short Work, Verses upon the Elixir, and Wind and Water, with Latin annotations and English explanatory material across a group of Sloane witnesses.",
+      "status": "scholarly_secondary_interpretation",
+      "scope": "multi-manuscript corpus; not established that every item occurs in Sloane MS 1171",
+      "folio_locators": [],
+      "direct_collation_by_grimoria": false
+    },
+    {
+      "id": "SCH-BEN-1171-F4R-TRINITY",
+      "source_id": "SRC-BENTICK-2017",
+      "claim": "A secondary illustration caption identifies a Trinity representation on Sloane MS 1171 f. 4r.",
+      "status": "secondary_image_caption",
+      "folio_locator": "f. 4r",
+      "institutional_image_verified": false,
+      "direct_visual_observation": false
+    },
+    {
+      "id": "SCH-TIM-1171-TCD389-SOURCE-LEAD",
+      "source_id": "SRC-TIMMERMANN-2013",
+      "claim": "Timmermann lists TCD MS 389 ff. 101r–103v as a Version B1 witness to the 'Verses upon the Elixir', while Sloane MS 1171 ff. 6r and 14v are also listed in the Version B witness section. Her broader discussion identifies TCD MS 389 as source material in the physician's compilation history involving Sloane 1098 and 1171; the exact relationship between TCD 389 and the two Sloane 1171 passages requires review of the stemma and apparatus.",
+      "status": "scholarly_secondary_interpretation",
+      "scope": "parallel witness and broader source lead; direct exemplar relationship to Sloane 1171 f. 6r or f. 14v not yet established by Grimoria",
+      "folio_locators": [
+        "f. 6r",
+        "f. 14v"
+      ],
+      "direct_collation_by_grimoria": false
+    },
+    {
+      "id": "SCH-TIM-1171-VERSE-B-FOLIOS",
+      "source_id": "SRC-TIMMERMANN-VERSE-EDITION",
+      "claim": "Timmermann's witness list for the 'Verses upon the Elixir', Version B, explicitly lists BL Sloane MS 1171 f. 6r and f. 14v as witnesses.",
+      "status": "scholarly_secondary_witness_identification",
+      "scope": "specific folio-level witness identification; not yet directly checked against manuscript images",
+      "folio_locators": [
+        "f. 6r",
+        "f. 14v"
+      ],
+      "direct_collation_by_grimoria": false
+    },
+    {
+      "id": "SCH-TIM-1171-VERSE-B-FOLIOS-DETAIL",
+      "source_id": "SRC-TIMMERMANN-VERSE-EDITION",
+      "claim": "The official critical-edition witness list places Sloane MS 1171 f. 6r and f. 14v in the Version B section, without assigning either folio a B1/B2 subtype there; TCD MS 389 ff. 101r–103v is explicitly labelled Version B1.",
+      "status": "scholarly_secondary_witness_identification",
+      "scope": "parallel witnesses to the same poem; direct exemplar relationship not established",
+      "folio_locators": [
+        "f. 6r",
+        "f. 14v",
+        "TCD MS 389 ff. 101r–103v"
+      ],
+      "direct_collation_by_grimoria": false
+    }
+  ],
+  "external_catalogue_relations": [
+    {
+      "id": "CAT-HAR-SLO-120R",
+      "source_id": "SRC-BL-HARLEY-2407",
+      "claim": "British Library catalogue states Harley MS 2407 f. 16v corresponds to Sloane MS 1171 f. 120r.",
+      "status": "catalogue_attestation",
+      "independent_image_comparison": false
+    },
+    {
+      "id": "CAT-HAR-SLO-122R",
+      "source_id": "SRC-BL-HARLEY-2407",
+      "claim": "British Library catalogue states Harley MS 2407 f. 57v corresponds to Sloane MS 1171 f. 122r.",
+      "status": "catalogue_attestation",
+      "independent_image_comparison": false
+    }
+  ],
+  "folio_leads": [
+    {
+      "folio": "f. 4r",
+      "lead_id": "SCH-BEN-1171-F4R-TRINITY",
+      "status": "secondary_caption_unverified"
+    },
+    {
+      "folio": "f. 120r",
+      "lead_id": "CAT-HAR-SLO-120R",
+      "status": "catalogue_correspondence_image_unverified"
+    },
+    {
+      "folio": "f. 120v",
+      "lead_id": "IMG-LEAD-SLO-1171-120V",
+      "status": "third_party_metadata_unverified"
+    },
+    {
+      "folio": "f. 122r",
+      "lead_id": "CAT-HAR-SLO-122R",
+      "status": "catalogue_correspondence_image_unverified"
+    },
+    {
+      "folio": "f. 122 (side unspecified)",
+      "lead_id": "IMG-LEAD-SLO-1171-122",
+      "status": "third_party_metadata_unverified"
+    },
+    {
+      "folio": "f. 122v",
+      "lead_id": "IMG-LEAD-SLO-1171-122V",
+      "status": "third_party_metadata_unverified"
+    },
+    {
+      "folio": "f. 6r",
+      "lead_id": "SCH-TIM-1171-VERSE-B-FOLIOS",
+      "status": "scholarly_witness_identification_not_image_verified"
+    },
+    {
+      "folio": "f. 14v",
+      "lead_id": "SCH-TIM-1171-VERSE-B-FOLIOS",
+      "status": "scholarly_witness_identification_not_image_verified"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "SRC-BL-SLOANE-HIER",
+      "url": "https://searcharchives.bl.uk/catalog/032-002112337",
+      "type": "institutional_catalogue_hierarchy"
+    },
+    {
+      "source_id": "SRC-BL-HARLEY-2407",
+      "url": "https://searcharchives.bl.uk/catalog/040-002048238",
+      "type": "institutional_catalogue"
+    },
+    {
+      "source_id": "SRC-BL-SLOANE-1170-1181",
+      "url": "https://searcharchives.bl.uk/?page=10&per_page=100&q=032-002112337&sort=date",
+      "type": "institutional_catalogue_search_record"
+    },
+    {
+      "source_id": "SRC-TIMMERMANN-2013",
+      "url": "https://brill.com/display/book/9789004254831/9789004254831_webready_content_text.pdf",
+      "type": "scholarly_monograph"
+    },
+    {
+      "source_id": "SRC-BENTICK-2017",
+      "url": "https://www.w.rexresearch1.com/AlchemyArchives/BentickLiteraturesAlchemy.pdf#page=137",
+      "type": "scholarly_monograph_secondary_image_caption"
+    },
+    {
+      "source_id": "SRC-TCD-MS389-TIM",
+      "url": "https://dokumen.pub/verse-and-transmutation-a-corpus-of-middle-english-alchemical-poetry-critical-editions-and-studies-illustrated-9004254846-9789004254848.html",
+      "type": "scholarly_monograph_mirror_for_discovery_only",
+      "note": "Use the official Brill open-access edition as the authoritative publication; this indexed mirror was used only to locate the passage and must not be treated as the preferred citation."
+    },
+    {
+      "source_id": "SRC-TIMMERMANN-VERSE-EDITION",
+      "url": "https://brill.com/display/book/9789004254831/B9789004254831_011.pdf#page=3",
+      "type": "scholarly_monograph_critical_edition_witness_list",
+      "note": "Official Brill open-access critical edition, 'Verses upon the Elixir', Version B witness list, pp. 217–218. Sloane 1171 f.6r and f.14v are listed in Version B; TCD 389 ff.101r–103v is explicitly labelled Version B1."
+    },
+    {
+      "source_id": "SRC-BL-SLOANE-1171-CHILD",
+      "url": "https://searcharchives.bl.uk/catalog/040-002113521",
+      "type": "individual_institutional_catalogue_record",
+      "note": "Exact child record. Digitised Content field is empty; no folio-level Scope & Content inventory is supplied."
+    },
+    {
+      "source_id": "SRC-BL-IMAGE-ACCESS",
+      "url": "https://www.bl.uk/services/digitisation",
+      "type": "institutional_digitisation_guidance",
+      "note": "Reference and digitisation routes, exact folio-side requirements, surrogate scanning and paid image ordering."
+    },
+    {
+      "source_id": "SRC-BL-IMAGING-TERMS",
+      "url": "https://www.bl.uk/terms/imaging-services",
+      "type": "institutional_imaging_terms",
+      "note": "Imaging terms updated January 2026; 30 working days standard turnaround after payment."
+    },
+    {
+      "source_id": "SRC-TCD-DIGITISED-PROJECTS",
+      "url": "https://www.tcd.ie/library/research-collections/projects/medieval/manuscripts.php",
+      "type": "institutional_digitisation_project_index",
+      "note": "Selected project manuscripts, digitisation ongoing; TCD MS 389 not listed on page inspected. Absence from this page does not prove no digital copy elsewhere."
+    },
+    {
+      "source_id": "SRC-TCD-CATALOGUE-GUIDANCE",
+      "url": "https://onprem.tcd.ie/library/research-collections/guide.php",
+      "type": "institutional_catalogue_and_contact_guidance",
+      "note": "Online catalogue covers many but not all collections; enquiries invited at rescoll@tcd.ie."
+    },
+    {
+      "source_id": "SRC-TCD-DIGITAL-RIGHTS",
+      "url": "https://www.tcd.ie/library/dris/copyright.php",
+      "type": "institutional_digital_rights_guidance",
+      "note": "Contact Digital.Collections@tcd.ie for image licensing and reuse questions."
+    }
+  ],
+  "open_questions": [
+    "Does an institutional digitisation or IIIF manifest exist for Sloane MS 1171?",
+    "What is the complete folio-level Scope & Content description in the child catalogue record?",
+    "Which specific corpus texts and variants occur in Sloane MS 1171, and on which folios?",
+    "Can the reported f. 4r Trinity image be authenticated against an institutional image?",
+    "Can the catalogue's f. 120r and f. 122r diagram correspondences be independently verified?",
+    "What is the relation, if any, between Sloane 1171 and other notebooks attributed to the same compiler?",
+    "Which exact passage(s) in Sloane MS 1171 derive from or are collated against Trinity College Dublin MS 389, and where are they located?",
+    "Do Sloane MS 1171 f. 6r and f. 14v preserve separate excerpts, variants or sections of Version B of the 'Verses upon the Elixir'?",
+    "What precise textual relationship, if any, connects the Sloane MS 1171 Version B witnesses at ff. 6r and 14v with TCD MS 389 ff. 101r–103v (Version B1)?",
+    "What exact B1/B2 readings occur on Sloane MS 1171 f.6r and f.14v, and can they be assigned a subtype from the full apparatus?",
+    "Does the critical edition's stemma support a direct TCD MS 389 → Sloane MS 1171 relationship for either folio, or only a shared textual tradition?",
+    "Can institutional images of Sloane MS 1171 f.6r and f.14v be obtained despite the empty Digitised Content field in the BL child record?",
+    "Does the British Library hold an existing surrogate or unpublished digital image of Sloane MS 1171 ff. 6r and 14v, and what would reference-quality images cost if not?",
+    "Does Trinity College Dublin hold a digital surrogate or catalogue finding aid for MS 389, and can ff. 101r–103v be supplied for non-commercial research?",
+    "Can TCD MS 389 be viewed in the Universal Viewer or Digital Collections despite not appearing in the selected Digitised Manuscripts project list?"
+  ],
+  "non_claims": [
+    "This file is not a contents inventory.",
+    "No Sloane MS 1171 folio has been directly inspected by Grimoria in this case study.",
+    "No text has been identified by direct collation.",
+    "No new manuscript relationship has been established.",
+    "No research problem has been generated.",
+    "The BL child record 040-002113521 currently provides no digital image link or folio-by-folio contents enumeration.",
+    "TCD MS 389 is a parallel Version B1 witness; direct copying to Sloane MS 1171 f.6r or f.14v has not been established.",
+    "No Sloane 1171 or TCD MS 389 images were acquired in this access investigation.",
+    "The absence of TCD MS 389 from the selected public Digitised Manuscripts project list does not prove that no digital copy exists elsewhere in TCD systems."
+  ],
+  "access_investigation": {
+    "status": "institutional_enquiries_sent_awaiting_response_no_images_acquired",
+    "date": "2026-12-27",
+    "targets": [
+      {
+        "target": "BL Sloane MS 1171 f.6r",
+        "image_located": false,
+        "route": "no_cost_reference_enquiry_then_quote_if_no_existing_surrogate",
+        "paid_order_authorized": false
+      },
+      {
+        "target": "BL Sloane MS 1171 f.14v",
+        "image_located": false,
+        "route": "no_cost_reference_enquiry_then_quote_if_no_existing_surrogate",
+        "paid_order_authorized": false
+      },
+      {
+        "target": "TCD MS 389 ff.101r-103v",
+        "public_item_level_image_link_located": false,
+        "route": "enquire_with_TCD_Special_Collections_and_Digital_Collections",
+        "paid_order_authorized": false
+      }
+    ],
+    "identity_safeguard": "TCD MS 389 (Dublin) is distinct from Trinity College Cambridge MS R.14.56 (Trinity Compendium).",
+    "no_images_acquired": true,
+    "no_transcription_or_collation_performed": true,
+    "no_fees_incurred": true,
+    "enquiries": [
+      {
+        "institution": "British Library",
+        "target": "Sloane MS 1171 f.6r and f.14v",
+        "sent_date": "2026-12-27",
+        "to": [
+          "customer@bl.uk"
+        ],
+        "subject": "Research enquiry: existing digital images of Sloane MS 1171, folios 6r and 14v",
+        "purpose": "Ask whether existing digital photographs, microfilm scans or other surrogates exist; request non-commercial reference access conditions and an indicative quotation only if no suitable surrogate exists.",
+        "status": "sent_awaiting_response",
+        "paid_order_placed": false,
+        "paid_work_authorized": false,
+        "fees_incurred": false
+      },
+      {
+        "institution": "Trinity College Dublin",
+        "target": "MS 389 ff.101r–103v",
+        "sent_date": "2026-12-27",
+        "to": [
+          "rescoll@tcd.ie"
+        ],
+        "cc": [
+          "Digital.Collections@tcd.ie"
+        ],
+        "subject": "Research enquiry: digital access to Trinity College Dublin MS 389, folios 101r–103v",
+        "purpose": "Ask whether the manuscript has been digitised or has an existing surrogate; request non-commercial research access, catalogue/finding-aid information and applicable conditions.",
+        "status": "sent_awaiting_response",
+        "paid_order_placed": false,
+        "paid_work_authorized": false,
+        "fees_incurred": false
+      }
+    ]
+  }
+}
