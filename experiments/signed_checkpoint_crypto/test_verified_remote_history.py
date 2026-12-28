@@ -24,6 +24,8 @@ class FakeGitHub:
     def __call__(self, request, timeout=20):
         url = request.full_url
         self.calls.append(url)
+        if "/git/commits/" in url:
+            return Response({"tree":{"sha":"a"*40}})
         if "/git/trees/" in url:
             return Response({"truncated": self.truncated, "tree": self.tree})
         sha = url.rsplit("/", 1)[-1]
@@ -75,7 +77,7 @@ class RemoteHistoryTests(unittest.TestCase):
         result = source.verify_complete_chain()
         self.assertEqual(result.highest_sequence, 3)
         self.assertEqual(result.record_hash(2), self.witness["record_hash"])
-        self.assertEqual(len(fake.calls), 4)
+        self.assertEqual(len(fake.calls), 5)
 
     def test_sequence_gap_rejected_before_blob_verification(self):
         tree = [self.tree[0], self.tree[2]]
