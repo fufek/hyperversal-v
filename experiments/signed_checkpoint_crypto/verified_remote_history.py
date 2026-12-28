@@ -1,5 +1,6 @@
 """Verify the complete checkpoint directory at one immutable Git commit."""
 import base64
+import hashlib
 import json
 import re
 import urllib.request
@@ -80,8 +81,11 @@ class GitHubContentsSource:
     def verify_complete_chain(self):
         base = f"https://api.github.com/repos/{self.owner}/{self.repo}/git"
         commit = self._get_json(f"{base}/commits/{self.commit_sha}")
+        object_id_pattern = r"[0-9a-f]{64}" if len(self.commit_sha) == 64 else r"[0-9a-f]{40}"
+        if commit.get("sha") != self.commit_sha:
+            raise ValueError("GitHub returned a different commit than the pinned SHA")
         tree_sha = commit.get("tree", {}).get("sha")
-        if not isinstance(tree_sha, str) or not re.fullmatch(r"[0-9a-f]{40,64}", tree_sha):
+        if not isinstance(tree_sha, str) or not re.fullmatch(object_id_pattern, tree_sha):
             raise ValueError("commit response lacks a valid tree SHA")
         tree = self._get_json(f"{base}/trees/{tree_sha}?recursive=1")
         if tree.get("truncated") is not False:
@@ -95,11 +99,13 @@ class GitHubContentsSource:
                 if not re.fullmatch(r"[0-9]{20}\.json", suffix):
                     raise ValueError("unexpected path in checkpoint namespace")
                 seq = int(suffix[:-5])
-                if seq < 1 or seq > self.max_records or item.get("type") != "blob":
+                blob_sha = item.get("sha")
+                if (seq < 1 or seq > self.max_records or item.get("type") != "blob" or
+                        not isinstance(blob_sha, str) or not re.fullmatch(object_id_pattern, blob_sha)):
                     raise ValueError("invalid checkpoint tree entry")
                 if seq in entries:
                     raise ValueError("duplicate checkpoint sequence")
-                entries[seq] = item["sha"]
+                entries[seq] = blob_sha
         if not entries:
             raise ValueError("empty remote checkpoint chain")
         highest = max(entries)
@@ -111,15 +117,23 @@ class GitHubContentsSource:
         records = {}
         previous_hash, previous_count, key_id = None, -1, None
         for seq in range(1, highest + 1):
-            blob = self._get_json(f"{base}/blobs/{entries[seq]}")
-            if blob.get("encoding") != "base64" or type(blob.get("size")) is not int:
-                raise ValueError("unexpected Git blob representation")
+            expected_blob_sha = entries[seq]
+            blob = self._get_json(f"{base}/blobs/{expected_blob_sha}")
+            if (blob.get("sha") != expected_blob_sha or blob.get("encoding") != "base64" or
+                    type(blob.get("size")) is not int):
+                raise ValueError("unexpected Git blob identity/representation")
             try:
-                raw = base64.b64decode(blob["content"], validate=False)
+                encoded = re.sub(r"\s+", "", blob["content"])
+                raw = base64.b64decode(encoded, validate=True)
             except Exception as exc:
                 raise ValueError("invalid Git blob base64") from exc
             if len(raw) > 1_000_000 or len(raw) != blob["size"]:
                 raise ValueError("checkpoint blob size mismatch/limit")
+            hash_name = "sha256" if len(self.commit_sha) == 64 else "sha1"
+            git_blob_header = b"blob " + str(len(raw)).encode("ascii") + b"\x00"
+            computed_blob_sha = hashlib.new(hash_name, git_blob_header + raw).hexdigest()
+            if computed_blob_sha != expected_blob_sha:
+                raise ValueError("Git blob content does not match pinned tree object ID")
             envelope = parse_envelope(raw)
             payload = envelope["payload"]
             if payload["session_id"] != self.session_id or payload["sequence"] != seq:
