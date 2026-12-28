@@ -5,6 +5,11 @@ on:
     paths:
       - experiments/signed_checkpoint_crypto/**
       - .github/workflows/signed-checkpoint-experiment.yml
+  pull_request:
+    branches: [experiment/signed-checkpoint-ed25519-jcs]
+    paths:
+      - experiments/signed_checkpoint_crypto/**
+      - .github/workflows/signed-checkpoint-experiment.yml
   workflow_dispatch:
 permissions:
   contents: read
