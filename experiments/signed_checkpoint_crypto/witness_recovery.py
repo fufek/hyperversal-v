@@ -1,9 +1,11 @@
-"""Single-host POSIX locking and fail-closed witness reconciliation."""
+"""Single-host POSIX locking and recovery gated by cryptographically verified history."""
 import fcntl
 import os
 from contextlib import contextmanager
 from pathlib import Path
 from durable_witness import read, validate, write
+from verified_remote_history import VerifiedRemoteHistory
+
 
 @contextmanager
 def locked(path):
@@ -18,20 +20,28 @@ def locked(path):
     finally:
         os.close(fd)
 
+
 def advance(path, candidate, expected):
     with locked(path):
         write(path, candidate, expected=expected)
 
+
 def recover(path, old, candidate, offline, verified_remote):
-    """verified_remote is a mapping of sequence to record hash from independently verified chain."""
+    """Only a verifier-produced history object may authorize witness recovery."""
+    if not isinstance(verified_remote, VerifiedRemoteHistory):
+        raise TypeError("recovery requires VerifiedRemoteHistory, not a caller-supplied mapping")
     for witness in (old, candidate, offline):
         validate(witness)
-        if witness["session_id"] != old["session_id"] or witness["key_id"] != old["key_id"]:
-            raise ValueError("epoch mismatch")
-        if verified_remote.get(witness["sequence"]) != witness["record_hash"]:
-            raise ValueError("witness not in verified remote chain")
-    if candidate["sequence"] != old["sequence"] + 1 or offline["sequence"] > old["sequence"]:
-        raise ValueError("invalid recovery bounds")
+        if witness["session_id"] != verified_remote.session_id or witness["key_id"] != verified_remote.key_id:
+            raise ValueError("witness epoch differs from verified remote history")
+        if verified_remote.record_hash(witness["sequence"]) != witness["record_hash"]:
+            raise ValueError("witness is not present in verified remote history")
+    if candidate["sequence"] != old["sequence"] + 1:
+        raise ValueError("candidate must advance exactly one sequence")
+    if offline["sequence"] > old["sequence"]:
+        raise ValueError("offline witness cannot be ahead of active predecessor")
+    if verified_remote.highest_sequence != candidate["sequence"]:
+        raise ValueError("remote history must end exactly at recovery candidate")
     with locked(path):
         active = read(path)
         if active != old and active != candidate:
@@ -39,7 +49,6 @@ def recover(path, old, candidate, offline, verified_remote):
         if active == old:
             write(path, candidate, expected=old)
         else:
-            # Prior rename may not have reached durable directory storage.
             directory = os.open(Path(path).parent, os.O_RDONLY)
             try:
                 os.fsync(directory)
