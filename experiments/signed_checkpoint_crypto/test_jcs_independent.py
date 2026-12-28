@@ -16,15 +16,14 @@ class IndependentJcsTests(unittest.TestCase):
         js = r"""
 const x = JSON.parse(process.argv[1]);
 function canonical(v) {
-  if (Array.isArray(v)) return v.map(canonical);
+  if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
   if (v !== null && typeof v === "object") {
-    const out = {};
-    for (const k of Object.keys(v).sort()) out[k] = canonical(v[k]);
-    return out;
+    return "{" + Object.keys(v).sort().map(k =>
+      JSON.stringify(k) + ":" + canonical(v[k])).join(",") + "}";
   }
-  return v;
+  return JSON.stringify(v);
 }
-process.stdout.write(JSON.stringify(canonical(x)));
+process.stdout.write(canonical(x));
 """
         result = subprocess.run(["node", "-e", js, payload], check=True,
                                 capture_output=True, text=True)
