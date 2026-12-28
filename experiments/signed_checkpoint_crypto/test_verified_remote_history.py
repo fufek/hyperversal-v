@@ -99,7 +99,7 @@ class RemoteHistoryTests(unittest.TestCase):
         other = Ed25519PrivateKey.generate()
         env = sign(dict(self.envelopes[1][0]["payload"], key_id=fingerprint(public_bytes(other.public_key()))), other)
         raw = json.dumps(env).encode()
-        digest = hashlib.sha1(raw).hexdigest()
+        digest = hashlib.sha256(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
         tree = [dict(x) for x in self.tree]; tree[1]["sha"] = digest
         blobs = dict(self.blobs); blobs[digest] = raw
         source, _ = self.source(tree=tree, blobs=blobs)
@@ -109,7 +109,7 @@ class RemoteHistoryTests(unittest.TestCase):
         env = dict(self.envelopes[2][0])
         env["signature"] = base64.b64encode(b"x"*64).decode()
         raw = json.dumps(env).encode()
-        digest = hashlib.sha1(raw).hexdigest()
+        digest = hashlib.sha256(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
         tree = [dict(x) for x in self.tree]; tree[2]["sha"] = digest
         blobs = dict(self.blobs); blobs[digest] = raw
         source, _ = self.source(tree=tree, blobs=blobs)
