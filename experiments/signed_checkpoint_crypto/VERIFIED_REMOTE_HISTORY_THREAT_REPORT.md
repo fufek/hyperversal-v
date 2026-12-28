@@ -59,3 +59,33 @@ These results close the CI and limited live API evidence items for this exact co
 ## Decision
 
 Experimental prototype only. Do not integrate. Green CI establishes only the tested software behavior. Mocked source tests establish fixture-level logic; the live smoke test establishes limited GitHub API read access. Neither proves physical durability, latestness, or production trust-boundary security. Keep main, PR #149 and existing Grimoria memory unchanged.
+
+
+## Verified evidence — commit 7293b425d174816b3615fe83e4feee8b489ab2034efed7a0073b7f71f260a3c6
+
+Inspected complete job statuses and relevant log output for this exact commit:
+
+### Dedicated signed-checkpoint workflow
+
+Run [52295856090](https://github.com/fufek/hyperversal-v/actions/runs/52295856090) completed successfully. All four Python jobs (3.10, 3.11, 3.12, 3.13) succeeded.
+
+Each matrix job:
+- ran 35 unit tests; one opt-in live test is skipped during unit discovery by design;
+- executed the independent Ed25519/libsodium comparison (the log explicitly reports it as `ok`);
+- executed the ECMAScript/Node JCS comparison (the log explicitly reports it as `ok`);
+- executed RFC 8032 vectors and local real-Ed25519 remote-chain tests;
+- then separately ran the opt-in live GitHub API smoke test, which reported one test and `OK`.
+
+The live test retrieved the exact Actions commit, its recursive tree, the verifier source blob, and verified the Git object ID from the downloaded blob bytes. This is live evidence for commit/tree/blob API reads and Git object identity. It is not evidence that a complete production checkpoint history has been published and retrieved from GitHub.
+
+### General Python CI
+
+Run [52295856071](https://github.com/fufek/hyperversal-v/actions/runs/52295856071) completed with overall conclusion `failure`, but the failure was isolated to the unrelated `ash-mole-page350` external-source job. Its log shows HTTP 500 from the Internet Archive PDF host `dn760005.eu.archive.org` while retrieving the Ashmole 1652 source.
+
+All four general Python matrix jobs succeeded, each reporting 331 passed and 22 subtests passed. The Sloane source-trace and legacy-catalogue jobs also succeeded. The failing Ashmole retrieval produced no report artifact because the download step failed; this is an external retrieval failure, not a Python test failure.
+
+### Interpretation
+
+The dedicated cryptographic, witness, remote-history and live GitHub blob smoke tests are green for this exact commit. The general CI is not fully green because of an external manuscript-source endpoint failure. Do not describe the overall Python CI run as successful.
+
+This evidence does not establish physical power-loss durability, security against hostile code in the same Python interpreter, complete live retrieval of a signed checkpoint sequence, GitHub availability guarantees, or production readiness. No integration or migration was performed.
