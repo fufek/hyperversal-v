@@ -67,6 +67,16 @@ class RecoveryTests(unittest.TestCase):
                 recover(p, old, new, old, forged)
             self.assertEqual(read(p), old)
 
+    def test_public_write_cannot_bypass_canonical_lock(self):
+        old, new, _ = self.fixtures()
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "w"
+            write(p, old, expected=None)
+            with locked(p):
+                with self.assertRaises(RuntimeError):
+                    write(p, new, expected=old)
+            self.assertEqual(read(p), old)
+
     def test_lock_excludes_second_writer(self):
         with tempfile.TemporaryDirectory() as d:
             p = pathlib.Path(d) / "w"
