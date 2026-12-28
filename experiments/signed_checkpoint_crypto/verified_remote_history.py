@@ -8,11 +8,26 @@ from types import MappingProxyType
 from ed25519_jcs import verify, parse_envelope, fingerprint
 
 
-@dataclass(frozen=True)
+_VERIFIER_SEAL = object()
+
+@dataclass(frozen=True, init=False)
 class VerifiedRemoteHistory:
     session_id: str
     key_id: str
     _records: object
+
+    _seal: object
+
+    def __init__(self, session_id, key_id, records, *, _seal=None):
+        if _seal is not _VERIFIER_SEAL:
+            raise TypeError("VerifiedRemoteHistory can only be issued by the verifier")
+        object.__setattr__(self, "session_id", session_id)
+        object.__setattr__(self, "key_id", key_id)
+        object.__setattr__(self, "_records", records)
+        object.__setattr__(self, "_seal", _seal)
+
+    def is_authentic(self):
+        return self._seal is _VERIFIER_SEAL
 
     def record_hash(self, sequence):
         return self._records.get(sequence)
@@ -121,4 +136,4 @@ class GitHubContentsSource:
         if records.get(anchor_seq) != self.expected_witness["record_hash"]:
             raise ValueError("remote chain does not contain trusted witness head")
         return VerifiedRemoteHistory(self.session_id, key_id,
-                                     MappingProxyType(records))
+                                     MappingProxyType(records), _seal=_VERIFIER_SEAL)
