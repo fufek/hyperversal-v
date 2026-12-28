@@ -53,7 +53,7 @@ class RemoteHistoryTests(unittest.TestCase):
                        "created_at_claim":"2026-12-28T00:00:00Z"}
             env = sign(payload, self.key)
             raw = json.dumps(env, separators=(",", ":"), ensure_ascii=False).encode()
-            digest = hashlib.sha256(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
+            digest = hashlib.sha256(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
             self.envelopes.append((env, raw))
             self.blobs[digest] = raw
             self.tree.append({"path":f"checkpoints/{self.session}/{seq:020d}.json",
@@ -103,7 +103,7 @@ class RemoteHistoryTests(unittest.TestCase):
         altered = dict(env)
         altered["payload"] = dict(env["payload"], session_id="b"*32)
         raw = json.dumps(altered).encode()
-        digest = hashlib.sha256(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
+        digest = hashlib.sha256(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
         tree = [dict(x) for x in self.tree]
         tree[1]["sha"] = digest
         blobs = dict(self.blobs); blobs[digest] = raw
