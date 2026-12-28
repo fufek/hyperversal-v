@@ -204,3 +204,16 @@ The project currently has a usable **catalogue-and-scholarship lead register**, 
 It does **not** yet have the manuscript images, a folio-level contents inventory, direct transcriptions, direct collation, verified image provenance, or established text–image relations.
 
 Accordingly, the empirical study is at the **access and evidence-inventory stage**. No statement in this document should be cited as a direct observation of Sloane MS 1171.
+
+
+## 11. Update after review of Timmermann's critical edition (2026-12-28)
+
+A separate review, [TEXTUAL_EDITION_STEMMA_REVIEW.md](TEXTUAL_EDITION_STEMMA_REVIEW.md), refines the earlier transmission-status wording.
+
+The Version B witness list identifies Sloane 1171 ff. 6r and 14v as Version B witnesses and TCD MS 389 ff. 101r–103v as Version B1. It does not assign B1 to either Sloane folio.
+
+Importantly, Timmermann's Chapter 6 discussion of the Sloane notebook compiler argues that Sloane MS 1171 was based on the Dublin volume (TCD MS 389), while other Sloane notebooks used the distinct Trinity College Cambridge MS R.14.56, called the Trinity Compendium. This is a published scholarly transmission argument, not a direct observation or independent collation by Grimoria. The precise folio-level path for Sloane 1171 f. 6r and f. 14v still requires checking Diagram VII, the apparatus and authenticated manuscript images.
+
+Accordingly, the earlier open question should now read: **What is the exact folio-level and textual scope of Timmermann's proposed TCD MS 389 → Sloane MS 1171 relationship, and do the apparatus and direct collation support it?** Do not state that no scholarly relationship has been proposed; equally, do not present the proposal as independently verified.
+
+The TCD automatic reply received 2026-12-27 is not confirmation of digitisation or image availability. The BL enquiry remained unanswered at the last mailbox check on 2026-12-28.
